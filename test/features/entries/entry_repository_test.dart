@@ -191,4 +191,20 @@ void main() {
       expect(await ids(const EntrySearch(text: 'sun')), ['park']);
     });
   });
+
+  test('pages are numbered from the oldest, without deleted ones', () async {
+    await repo.saveEntry(entry(id: 'new', date: DateTime(2026, 12, 20)));
+    await repo.saveEntry(entry(id: 'old', date: DateTime(2026, 12)));
+    await repo.saveEntry(entry(id: 'gone', date: DateTime(2026, 12, 5)));
+    await repo.deleteEntry('gone');
+    expect(await repo.watchPageNumbers().first, {'old': 1, 'new': 2});
+  });
+
+  test('watchDays includes the first and last day', () async {
+    for (final day in [12, 13, 19, 20]) {
+      await repo.saveEntry(entry(id: '$day', date: DateTime(2026, 12, day)));
+    }
+    final week = await repo.watchDays(DateTime(2026, 12, 13), DateTime(2026, 12, 19)).first;
+    expect(week.map((e) => e.id), ['19', '13']);
+  });
 }

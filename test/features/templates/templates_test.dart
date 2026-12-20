@@ -50,14 +50,14 @@ void main() {
       final template = await TemplateRepository().load(id);
 
       await pumpMyDay(tester);
-      await tester.tap(find.bySemanticsLabel('New entry'));
+      await tester.tap(find.bySemanticsLabel('New page'));
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel(template.name));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Use this template'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(BackButton), findsOneWidget);
+      expect(find.byTooltip('Back'), findsOneWidget);
       expect(find.text('Add mood'), findsOneWidget);
       for (final prompt in template.createBlocks().whereType<PromptBlock>()) {
         expect(find.text(prompt.prompt), findsOneWidget);
@@ -67,11 +67,11 @@ void main() {
 
   testWidgets('group chips filter the templates', (tester) async {
     await pumpMyDay(tester);
-    await tester.tap(find.bySemanticsLabel('New entry'));
+    await tester.tap(find.bySemanticsLabel('New page'));
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('Dear diary'), findsOneWidget);
 
-    await tester.tap(find.text('Feelings'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Feelings'));
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('Dear diary'), findsNothing);
     expect(find.bySemanticsLabel('Blank page'), findsOneWidget);

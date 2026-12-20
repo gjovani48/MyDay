@@ -446,7 +446,7 @@ class _Swatch extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: selected ? colors.coral : colors.line,
+                    color: selected ? colors.charcoal : colors.line,
                     width: selected ? 3 : 1,
                   ),
                 ),

@@ -7,6 +7,7 @@ class SettingsRepository {
   final AppDatabase _db;
 
   static const themeModeKey = 'themeMode';
+  static const displayNameKey = 'displayName';
 
   Stream<String?> watch(String key) => (_db.select(
     _db.settings,

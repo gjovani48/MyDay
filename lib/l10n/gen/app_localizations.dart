@@ -103,28 +103,34 @@ abstract class AppLocalizations {
   /// **'Home'**
   String get tabHome;
 
-  /// No description provided for @tabCalendar.
+  /// No description provided for @tabJournal.
   ///
   /// In en, this message translates to:
-  /// **'Calendar'**
-  String get tabCalendar;
+  /// **'Journal'**
+  String get tabJournal;
 
-  /// No description provided for @tabSearch.
+  /// No description provided for @tabTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Templates'**
+  String get tabTemplates;
+
+  /// No description provided for @tabProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get tabProfile;
+
+  /// No description provided for @search.
   ///
   /// In en, this message translates to:
   /// **'Search'**
-  String get tabSearch;
-
-  /// No description provided for @tabSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings'**
-  String get tabSettings;
+  String get search;
 
   /// No description provided for @newEntry.
   ///
   /// In en, this message translates to:
-  /// **'New entry'**
+  /// **'New page'**
   String get newEntry;
 
   /// No description provided for @greetingMorning.
@@ -151,17 +157,77 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1-day streak} other{{count}-day streak}}'**
   String streakDays(int count);
 
-  /// No description provided for @howWasYourDay.
+  /// No description provided for @homeNote.
   ///
   /// In en, this message translates to:
-  /// **'How was your day?'**
-  String get howWasYourDay;
+  /// **'One page\nat a time'**
+  String get homeNote;
 
-  /// No description provided for @howWasYourDayHint.
+  /// No description provided for @tagline.
   ///
   /// In en, this message translates to:
-  /// **'Tap to start today\'s page'**
-  String get howWasYourDayHint;
+  /// **'Every day deserves a page.'**
+  String get tagline;
+
+  /// No description provided for @dayNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}'**
+  String dayNumber(int day);
+
+  /// No description provided for @pageNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'p. {page}'**
+  String pageNumber(int page);
+
+  /// No description provided for @ofSevenDays.
+  ///
+  /// In en, this message translates to:
+  /// **'of 7 days'**
+  String get ofSevenDays;
+
+  /// No description provided for @weekSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of 7 days written this week'**
+  String weekSemantics(int count);
+
+  /// No description provided for @weekRising.
+  ///
+  /// In en, this message translates to:
+  /// **'Your week is rising'**
+  String get weekRising;
+
+  /// No description provided for @weekNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Write today to start your week'**
+  String get weekNotStarted;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// No description provided for @todaysPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s pages'**
+  String get todaysPages;
+
+  /// No description provided for @progressOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String progressOf(int done, int total);
+
+  /// No description provided for @writtenAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{group} · {time}'**
+  String writtenAt(String group, String time);
 
   /// No description provided for @recentPages.
   ///
@@ -172,13 +238,13 @@ abstract class AppLocalizations {
   /// No description provided for @homeEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your diary is empty'**
+  /// **'Your first page is waiting'**
   String get homeEmptyTitle;
 
   /// No description provided for @homeEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Write your first page. It only takes a minute.'**
+  /// **'It only takes a minute.'**
   String get homeEmptyBody;
 
   /// No description provided for @startWriting.
@@ -751,6 +817,12 @@ abstract class AppLocalizations {
   /// **'Share as a story'**
   String get shareStory;
 
+  /// No description provided for @storyDayStamp.
+  ///
+  /// In en, this message translates to:
+  /// **'DAY'**
+  String get storyDayStamp;
+
   /// No description provided for @storyCoverAndQuote.
   ///
   /// In en, this message translates to:
@@ -835,11 +907,35 @@ abstract class AppLocalizations {
   /// **'Start a page'**
   String get templatePickerTitle;
 
+  /// No description provided for @templatePickerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a template or start blank.'**
+  String get templatePickerHint;
+
+  /// No description provided for @templateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ways\nto begin'**
+  String templateNote(int count);
+
+  /// No description provided for @allTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'All templates'**
+  String get allTemplates;
+
   /// No description provided for @blankPage.
   ///
   /// In en, this message translates to:
   /// **'Blank page'**
   String get blankPage;
+
+  /// No description provided for @blankPageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your default style, nothing else'**
+  String get blankPageHint;
 
   /// No description provided for @useThisTemplate.
   ///
@@ -919,6 +1015,48 @@ abstract class AppLocalizations {
   /// **'Rate {value} of 5'**
   String setRating(int value);
 
+  /// No description provided for @journalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Look back. Write forward.'**
+  String get journalHint;
+
+  /// No description provided for @journalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Good\nday :)'**
+  String get journalNote;
+
+  /// No description provided for @openMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Open month calendar'**
+  String get openMonth;
+
+  /// No description provided for @photoCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo} other{{count} photos}}'**
+  String photoCount(int count);
+
+  /// No description provided for @readMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min read'**
+  String readMinutes(int count);
+
+  /// No description provided for @previousWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get previousWeek;
+
+  /// No description provided for @nextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get nextWeek;
+
   /// No description provided for @previousMonth.
   ///
   /// In en, this message translates to:
@@ -949,6 +1087,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{no pages} =1{1 page} other{{count} pages}}'**
   String dayPageCount(int count);
 
+  /// No description provided for @dayHasPage.
+  ///
+  /// In en, this message translates to:
+  /// **'has a page'**
+  String get dayHasPage;
+
   /// No description provided for @today.
   ///
   /// In en, this message translates to:
@@ -973,12 +1117,6 @@ abstract class AppLocalizations {
   /// **'No pages match'**
   String get searchNoResults;
 
-  /// No description provided for @anyMood.
-  ///
-  /// In en, this message translates to:
-  /// **'Any mood'**
-  String get anyMood;
-
   /// No description provided for @anyMonth.
   ///
   /// In en, this message translates to:
@@ -990,6 +1128,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear search'**
   String get clearSearch;
+
+  /// No description provided for @yourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get yourName;
+
+  /// No description provided for @yourNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What should we call you?'**
+  String get yourNameHint;
+
+  /// No description provided for @yourNameHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Used in your greeting. It stays on this phone.'**
+  String get yourNameHelp;
 
   /// No description provided for @settingsAppearance.
   ///

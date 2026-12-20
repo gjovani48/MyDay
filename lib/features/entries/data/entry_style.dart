@@ -112,7 +112,7 @@ class EntryStyle {
     this.fontSize = 22,
     this.ink = 0xFF2B2A33,
     this.background = const PageBackground.paper('lined'),
-    this.coverStyle = CoverStyle.full,
+    this.coverStyle = CoverStyle.polaroid,
     this.extra = const {},
   });
 

@@ -2,67 +2,61 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/routes.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/utils/clock.dart';
 import '../../../core/utils/dates.dart';
 import '../../../l10n/l10n.dart';
 import '../../entries/application/entries_providers.dart';
 import '../../entries/data/entry.dart';
-import '../../entries/presentation/entry_card.dart';
 
-/// A month grid with a dot on every day that has a page. Tapping a day
-/// shows its pages below.
-class CalendarScreen extends ConsumerStatefulWidget {
-  const CalendarScreen({super.key});
+/// Shows a month with a dot on every day that has a page. Returns the day
+/// tapped, or null if dismissed.
+Future<DateTime?> showMonthSheet(BuildContext context, {required DateTime selected}) =>
+    showModalBottomSheet<DateTime>(
+      context: context,
+      isScrollControlled: true,
+      // Over the nav bar, not behind it.
+      useRootNavigator: true,
+      builder: (_) => _MonthSheet(selected: selected),
+    );
+
+class _MonthSheet extends ConsumerStatefulWidget {
+  const _MonthSheet({required this.selected});
+
+  final DateTime selected;
 
   @override
-  ConsumerState<CalendarScreen> createState() => _CalendarScreenState();
+  ConsumerState<_MonthSheet> createState() => _MonthSheetState();
 }
 
-class _CalendarScreenState extends ConsumerState<CalendarScreen> {
-  late DateTime _month;
-  late DateTime _selected;
+class _MonthSheetState extends ConsumerState<_MonthSheet> {
+  late var _month = DateTime(widget.selected.year, widget.selected.month);
 
-  @override
-  void initState() {
-    super.initState();
-    final today = dateOnly(ref.read(clockProvider)());
-    _month = DateTime(today.year, today.month);
-    _selected = today;
-  }
-
-  void _changeMonth(int delta) => setState(() {
-    _month = DateTime(_month.year, _month.month + delta);
-  });
+  void _changeMonth(int delta) =>
+      setState(() => _month = DateTime(_month.year, _month.month + delta));
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toString();
-    final today = dateOnly(ref.watch(clockProvider)());
     final entries = ref.watch(monthEntriesProvider(_month)).value ?? const <Entry>[];
-
     final countByDay = <String, int>{};
     for (final e in entries) {
-      final key = toDayKey(e.entryDate);
-      countByDay[key] = (countByDay[key] ?? 0) + 1;
+      countByDay.update(toDayKey(e.entryDate), (n) => n + 1, ifAbsent: () => 1);
     }
-    final selectedEntries = entries.where((e) => isSameDay(e.entryDate, _selected)).toList()
-      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
-    final canWriteForSelected = !_selected.isAfter(today);
 
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(Space.screen, Space.lg, Space.screen, Space.xxl),
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(Space.screen, 0, Space.screen, Space.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Row(
               children: [
                 Expanded(
                   child: Text(
                     DateFormat.yMMMM(locale).format(_month),
-                    style: context.text.headlineSmall,
+                    style: context.text.titleMedium,
                   ),
                 ),
                 IconButton(
@@ -80,33 +74,11 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             const SizedBox(height: Space.md),
             MonthGrid(
               month: _month,
-              today: today,
-              selected: _selected,
+              today: dateOnly(ref.watch(clockProvider)()),
+              selected: widget.selected,
               countByDay: countByDay,
-              onSelect: (day) => setState(() => _selected = day),
+              onSelect: (day) => Navigator.pop(context, day),
             ),
-            const SizedBox(height: Space.xl),
-            Text(DateFormat.MMMMEEEEd(locale).format(_selected), style: context.text.titleMedium),
-            const SizedBox(height: Space.md),
-            if (selectedEntries.isEmpty)
-              Text(l10n.nothingWrittenThisDay, style: context.text.bodySmall)
-            else
-              for (final entry in selectedEntries)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: Space.md),
-                  child: EntryCard(entry: entry, onTap: () => openEntry(context, entry.id)),
-                ),
-            if (canWriteForSelected) ...[
-              const SizedBox(height: Space.md),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
-                  onPressed: () => openNewEntry(context, date: _selected),
-                  icon: const Icon(Icons.edit_outlined, size: 18),
-                  label: Text(l10n.writeAboutThisDay),
-                ),
-              ),
-            ],
           ],
         ),
       ),
@@ -214,11 +186,11 @@ class _DayCell extends StatelessWidget {
         radius: 24,
         child: Center(
           child: Container(
-            width: 40,
-            height: 40,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isSelected ? colors.coral : null,
+              color: isSelected ? colors.charcoal : null,
               // A honey ring marks today.
               border: isToday ? Border.all(color: colors.honey, width: 2) : null,
             ),
@@ -245,7 +217,7 @@ class _DayCell extends StatelessWidget {
                           margin: const EdgeInsets.symmetric(horizontal: 1),
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: isSelected ? onPrimary : colors.coral,
+                            color: isSelected ? colors.honey : colors.sage,
                           ),
                         ),
                     ],

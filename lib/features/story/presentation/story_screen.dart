@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../app/widgets/journal_paper.dart';
 import '../../../l10n/l10n.dart';
 import '../../entries/data/entry.dart';
 import '../application/story_capture.dart';
@@ -27,7 +28,22 @@ class StoryScreen extends ConsumerWidget {
       data: AppTheme.dark(),
       child: Builder(
         builder: (context) => Scaffold(
-          appBar: AppBar(title: Text(context.l10n.shareStory), centerTitle: true),
+          appBar: AppBar(
+            toolbarHeight: 64,
+            leadingWidth: kTouchTarget + Space.lg,
+            leading: Padding(
+              padding: const EdgeInsets.only(left: Space.lg),
+              child: Center(
+                child: CircleButton(
+                  icon: Icons.close_rounded,
+                  tooltip: context.l10n.close,
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+              ),
+            ),
+            title: Text(context.l10n.shareStory),
+            centerTitle: true,
+          ),
           body: switch (async) {
             AsyncData(value: final entry?) => _StoryEditor(entry: entry),
             AsyncData() || AsyncError() => Center(child: Text(context.l10n.loadError)),
@@ -107,6 +123,8 @@ class _StoryEditorState extends ConsumerState<_StoryEditor> {
           Expanded(
             child: PageView(
               controller: _pages,
+              // The tape and the tilt reach past the page's edge.
+              clipBehavior: Clip.none,
               // The image is taken from the page on screen, so stay on it.
               physics: _busy ? const NeverScrollableScrollPhysics() : null,
               onPageChanged: (i) => setState(() => _index = i),
@@ -118,8 +136,7 @@ class _StoryEditorState extends ConsumerState<_StoryEditor> {
                       label: l10n.storyPreviewOf(_layoutLabel(l10n, layout)),
                       excludeSemantics: true,
                       child: FittedBox(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(Radii.card),
+                        child: _TapedPreview(
                           child: RepaintBoundary(
                             key: _keys[layout],
                             child: StoryCanvas(
@@ -143,13 +160,14 @@ class _StoryEditorState extends ConsumerState<_StoryEditor> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 for (var i = 0; i < _layouts.length; i++)
-                  Container(
-                    width: 8,
-                    height: 8,
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    width: i == _index ? 20 : 6,
+                    height: 6,
                     margin: const EdgeInsets.symmetric(horizontal: Space.xs),
                     decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: i == _index ? colors.coral : colors.line,
+                      borderRadius: BorderRadius.circular(Radii.button),
+                      color: i == _index ? colors.ink : colors.mutedInk,
                     ),
                   ),
               ],
@@ -225,3 +243,27 @@ String _layoutLabel(AppLocalizations l10n, StoryLayout layout) => switch (layout
   StoryLayout.fullPage => l10n.storyFullPage,
   StoryLayout.collage => l10n.storyCollage,
 };
+
+/// Tapes the story to the screen at a slight tilt. Only the preview is
+/// tilted: the saved image is straight, without the tape.
+class _TapedPreview extends StatelessWidget {
+  const _TapedPreview({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(14),
+    child: Transform.rotate(
+      angle: -0.026,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.topCenter,
+        children: [
+          ClipRRect(borderRadius: BorderRadius.circular(8), child: child),
+          const Positioned(top: -9, child: WashiTape(width: 96, angle: -0.07)),
+        ],
+      ),
+    ),
+  );
+}

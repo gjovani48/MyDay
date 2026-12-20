@@ -153,7 +153,7 @@ class _BlockContent extends StatelessWidget {
   }
 
   Widget _photo(BuildContext context, PhotoBlock photo, Color ink) {
-    final radius = BorderRadius.circular(Radii.card);
+    final radius = BorderRadius.circular(Radii.photo);
     if (!photo.hasPhoto) {
       return Container(
         height: 120,

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/app_theme.dart';
 import '../../../../app/theme/tokens.dart';
 import '../../../../l10n/l10n.dart';
 import '../../application/editor_controller.dart';
@@ -33,21 +34,18 @@ class SaveIndicator extends StatelessWidget {
               liveRegion: true,
               label: label,
               excludeSemantics: true,
-              // On its own pill so it's readable on any page background.
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.xs),
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  borderRadius: BorderRadius.circular(Radii.button),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (icon != null) Icon(icon, size: 18, color: color),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 14, color: color),
                     const SizedBox(width: Space.xs),
-                    Text(label, style: context.text.labelSmall?.copyWith(color: color)),
                   ],
-                ),
+                  Text(
+                    label,
+                    style: context.text.labelSmall?.copyWith(color: color).weight(FontWeight.w600),
+                  ),
+                ],
               ),
             ),
     );

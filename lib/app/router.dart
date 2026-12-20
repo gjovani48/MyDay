@@ -1,13 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/utils/clock.dart';
 import '../core/utils/dates.dart';
-import '../features/calendar/presentation/calendar_screen.dart';
+import '../features/calendar/presentation/journal_screen.dart';
 import '../features/editor/application/editor_controller.dart';
 import '../features/editor/presentation/editor_screen.dart';
 import '../features/entries/presentation/home_screen.dart';
 import '../features/search/presentation/search_screen.dart';
-import '../features/settings/presentation/settings_screen.dart';
+import '../features/settings/presentation/profile_screen.dart';
 import '../features/story/presentation/story_screen.dart';
 import '../features/templates/presentation/template_picker_screen.dart';
 import 'app_shell.dart';
@@ -25,21 +26,26 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [GoRoute(path: Routes.home, builder: (_, _) => const HomeScreen())],
           ),
           StatefulShellBranch(
-            routes: [GoRoute(path: Routes.calendar, builder: (_, _) => const CalendarScreen())],
+            routes: [GoRoute(path: Routes.journal, builder: (_, _) => const JournalScreen())],
           ),
           StatefulShellBranch(
-            routes: [GoRoute(path: Routes.search, builder: (_, _) => const SearchScreen())],
+            routes: [
+              GoRoute(path: Routes.templates, builder: (_, _) => const TemplatePickerScreen()),
+            ],
           ),
           StatefulShellBranch(
-            routes: [GoRoute(path: Routes.settings, builder: (_, _) => const SettingsScreen())],
+            routes: [GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen())],
           ),
         ],
       ),
+      GoRoute(path: Routes.search, builder: (_, _) => const SearchScreen()),
       GoRoute(
-        path: Routes.templates,
+        path: Routes.newPage,
         builder: (context, state) {
           final date = state.uri.queryParameters['date'];
-          return TemplatePickerScreen(date: date == null ? DateTime.now() : fromDayKey(date));
+          return TemplatePickerScreen(
+            date: date == null ? ref.read(clockProvider)() : fromDayKey(date),
+          );
         },
       ),
       GoRoute(

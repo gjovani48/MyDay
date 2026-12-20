@@ -16,16 +16,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabHome => 'Home';
 
   @override
-  String get tabCalendar => 'Calendar';
+  String get tabJournal => 'Journal';
 
   @override
-  String get tabSearch => 'Search';
+  String get tabTemplates => 'Templates';
 
   @override
-  String get tabSettings => 'Settings';
+  String get tabProfile => 'Profile';
 
   @override
-  String get newEntry => 'New entry';
+  String get search => 'Search';
+
+  @override
+  String get newEntry => 'New page';
 
   @override
   String get greetingMorning => 'Good morning';
@@ -48,19 +51,59 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get howWasYourDay => 'How was your day?';
+  String get homeNote => 'One page\nat a time';
 
   @override
-  String get howWasYourDayHint => 'Tap to start today\'s page';
+  String get tagline => 'Every day deserves a page.';
+
+  @override
+  String dayNumber(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String pageNumber(int page) {
+    return 'p. $page';
+  }
+
+  @override
+  String get ofSevenDays => 'of 7 days';
+
+  @override
+  String weekSemantics(int count) {
+    return '$count of 7 days written this week';
+  }
+
+  @override
+  String get weekRising => 'Your week is rising';
+
+  @override
+  String get weekNotStarted => 'Write today to start your week';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get todaysPages => 'Today\'s pages';
+
+  @override
+  String progressOf(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String writtenAt(String group, String time) {
+    return '$group · $time';
+  }
 
   @override
   String get recentPages => 'Recent pages';
 
   @override
-  String get homeEmptyTitle => 'Your diary is empty';
+  String get homeEmptyTitle => 'Your first page is waiting';
 
   @override
-  String get homeEmptyBody => 'Write your first page. It only takes a minute.';
+  String get homeEmptyBody => 'It only takes a minute.';
 
   @override
   String get startWriting => 'Start writing';
@@ -352,6 +395,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareStory => 'Share as a story';
 
   @override
+  String get storyDayStamp => 'DAY';
+
+  @override
   String get storyCoverAndQuote => 'Cover and quote';
 
   @override
@@ -397,7 +443,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get templatePickerTitle => 'Start a page';
 
   @override
+  String get templatePickerHint => 'Pick a template or start blank.';
+
+  @override
+  String templateNote(int count) {
+    return '$count ways\nto begin';
+  }
+
+  @override
+  String get allTemplates => 'All templates';
+
+  @override
   String get blankPage => 'Blank page';
+
+  @override
+  String get blankPageHint => 'Your default style, nothing else';
 
   @override
   String get useThisTemplate => 'Use this template';
@@ -443,6 +503,37 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get journalHint => 'Look back. Write forward.';
+
+  @override
+  String get journalNote => 'Good\nday :)';
+
+  @override
+  String get openMonth => 'Open month calendar';
+
+  @override
+  String photoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String readMinutes(int count) {
+    return '$count min read';
+  }
+
+  @override
+  String get previousWeek => 'Previous week';
+
+  @override
+  String get nextWeek => 'Next week';
+
+  @override
   String get previousMonth => 'Previous month';
 
   @override
@@ -467,6 +558,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get dayHasPage => 'has a page';
+
+  @override
   String get today => 'Today';
 
   @override
@@ -479,13 +573,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchNoResults => 'No pages match';
 
   @override
-  String get anyMood => 'Any mood';
-
-  @override
   String get anyMonth => 'Any month';
 
   @override
   String get clearSearch => 'Clear search';
+
+  @override
+  String get yourName => 'Your name';
+
+  @override
+  String get yourNameHint => 'What should we call you?';
+
+  @override
+  String get yourNameHelp => 'Used in your greeting. It stays on this phone.';
 
   @override
   String get settingsAppearance => 'Appearance';

@@ -18,3 +18,14 @@ final themeModeProvider = StreamProvider<ThemeMode>(
 
 Future<void> setThemeMode(WidgetRef ref, ThemeMode mode) =>
     ref.read(settingsRepositoryProvider).set(SettingsRepository.themeModeKey, mode.name);
+
+/// What to call the user, or empty. Only used in greetings on this phone.
+final displayNameProvider = StreamProvider<String>(
+  (ref) => ref
+      .watch(settingsRepositoryProvider)
+      .watch(SettingsRepository.displayNameKey)
+      .map((v) => v ?? ''),
+);
+
+Future<void> setDisplayName(WidgetRef ref, String name) =>
+    ref.read(settingsRepositoryProvider).set(SettingsRepository.displayNameKey, name.trim());

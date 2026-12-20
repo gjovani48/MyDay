@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/tokens.dart';
+import '../../../app/widgets/journal_paper.dart';
 import '../../../l10n/l10n.dart';
 import '../data/entry_style.dart';
 import 'page_photo.dart';
@@ -22,21 +23,28 @@ class PageCover extends StatelessWidget {
       CoverStyle.full => photo,
       CoverStyle.rounded => Padding(
         padding: const EdgeInsets.fromLTRB(Space.screen, Space.sm, Space.screen, 0),
-        child: ClipRRect(borderRadius: BorderRadius.circular(Radii.card), child: photo),
+        child: ClipRRect(borderRadius: BorderRadius.circular(Radii.photo), child: photo),
       ),
       CoverStyle.polaroid => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Space.xxl, vertical: Space.lg),
+        padding: const EdgeInsets.fromLTRB(Space.xl, Space.xl, Space.xl, Space.md),
         child: Transform.rotate(
-          angle: -0.02,
-          child: DecoratedBox(
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              boxShadow: [BoxShadow(color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 3))],
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(Space.sm, Space.sm, Space.sm, Space.xxl),
-              child: photo,
-            ),
+          angle: -0.0175,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              DecoratedBox(
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.all(Radius.circular(4)),
+                  boxShadow: [
+                    BoxShadow(color: Color(0x261F2421), blurRadius: 12, offset: Offset(0, 4)),
+                  ],
+                ),
+                child: Padding(padding: const EdgeInsets.all(6), child: photo),
+              ),
+              const Positioned(left: -16, top: 2, child: WashiTape(width: 56, angle: -0.66)),
+              const Positioned(right: -16, top: 2, child: WashiTape(width: 56, angle: 0.66)),
+            ],
           ),
         ),
       ),

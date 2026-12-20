@@ -19,8 +19,7 @@ DateTime fromDayKey(String key) {
 String toMonthKey(int year, int month) =>
     '${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}';
 
-bool isSameDay(DateTime a, DateTime b) =>
-    a.year == b.year && a.month == b.month && a.day == b.day;
+bool isSameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
 
 /// Number of days in a row, ending today, that have at least one entry.
 ///
@@ -40,4 +39,16 @@ int writingStreak(Iterable<DateTime> writtenDays, DateTime today) {
     cursor = DateTime(cursor.year, cursor.month, cursor.day - 1);
   }
   return streak;
+}
+
+/// 1 for 1 January, up to 365 or 366. Counted in UTC, where every day has 24
+/// hours.
+int dayOfYear(DateTime d) =>
+    DateTime.utc(d.year, d.month, d.day).difference(DateTime.utc(d.year)).inDays + 1;
+
+/// The seven days of the week [day] is in. [firstWeekday] is 0 for Sunday, as
+/// in `MaterialLocalizations.firstDayOfWeekIndex`.
+List<DateTime> weekOf(DateTime day, int firstWeekday) {
+  final back = (day.weekday % 7 - firstWeekday) % 7;
+  return [for (var i = 0; i < 7; i++) DateTime(day.year, day.month, day.day - back + i)];
 }

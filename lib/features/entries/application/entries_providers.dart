@@ -33,12 +33,24 @@ final startupCleanupProvider = FutureProvider<void>((ref) async {
 
 /// Newest entries for Home.
 final recentEntriesProvider = StreamProvider.autoDispose<List<Entry>>(
-  (ref) => ref.watch(entryRepositoryProvider).watchRecent(limit: 30),
+  (ref) => ref.watch(entryRepositoryProvider).watchRecent(limit: 10),
 );
 
 /// Entries in one month, keyed by the first day of that month.
 final monthEntriesProvider = StreamProvider.autoDispose.family<List<Entry>, DateTime>(
   (ref, month) => ref.watch(entryRepositoryProvider).watchMonth(month.year, month.month),
+);
+
+/// Entries in the seven days starting on a given day.
+final weekEntriesProvider = StreamProvider.autoDispose.family<List<Entry>, DateTime>(
+  (ref, first) => ref
+      .watch(entryRepositoryProvider)
+      .watchDays(first, DateTime(first.year, first.month, first.day + 6)),
+);
+
+/// Page numbers by entry id.
+final pageNumbersProvider = StreamProvider.autoDispose<Map<String, int>>(
+  (ref) => ref.watch(entryRepositoryProvider).watchPageNumbers(),
 );
 
 /// Days in a row with an entry, ending today.

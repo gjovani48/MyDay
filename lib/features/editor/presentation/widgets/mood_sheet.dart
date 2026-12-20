@@ -46,9 +46,9 @@ Future<MoodChoice?> showMoodSheet(BuildContext context, {int? current}) {
                           padding: const EdgeInsets.all(Space.sm),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(Radii.card),
-                            color: mood == current ? colors.coral.withValues(alpha: 0.15) : null,
+                            color: mood == current ? colors.sageTint : null,
                             border: Border.all(
-                              color: mood == current ? colors.coral : Colors.transparent,
+                              color: mood == current ? colors.charcoal : Colors.transparent,
                             ),
                           ),
                           child: Column(

@@ -62,13 +62,13 @@ void main() {
   testWidgets('switches and quotes change the story', (tester) async {
     await openStory(tester);
     expect(find.text('“We walked to the sea.”'), findsOneWidget);
-    expect(find.text('December 20, 2026'), findsWidgets);
+    expect(find.text('Sun, Dec 20'), findsWidgets);
 
     await tester.tap(find.text('Another quote'));
     await tester.tap(find.widgetWithText(FilterChip, 'Date'));
     await tester.pumpAndSettle();
     expect(find.text('“It was freezing cold!”'), findsOneWidget);
-    expect(find.text('December 20, 2026'), findsNothing);
+    expect(find.text('Sun, Dec 20'), findsNothing);
     // No mood was picked, so there's nothing to switch.
     expect(find.text('Mood'), findsNothing);
   });

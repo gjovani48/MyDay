@@ -46,7 +46,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Great'));
     await tester.pumpAndSettle();
     expect(find.text('Great'), findsOneWidget);
-    expect(find.text('😄'), findsOneWidget);
+    expect(find.text('Add mood'), findsNothing);
   });
 
   testWidgets('adding a checklist block from the toolbar', (tester) async {
@@ -69,11 +69,11 @@ void main() {
     final db = await pumpMyDay(tester);
     await openBlankPage(tester);
 
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
 
     expect(await readDb(tester, () => EntryRepository(db).watchAll().first), isEmpty);
-    expect(find.text('Your diary is empty'), findsOneWidget);
+    expect(find.text('Your first page is waiting'), findsOneWidget);
   });
 
   testWidgets('the style sheet changes the page as you pick', (tester) async {

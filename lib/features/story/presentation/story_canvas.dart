@@ -1,7 +1,10 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../app/widgets/sunrise.dart';
+import '../../../core/utils/dates.dart';
 import '../../../l10n/l10n.dart';
 import '../../entries/data/entry.dart';
 import '../../entries/data/entry_style.dart';
@@ -44,6 +47,8 @@ class StoryCanvas extends StatelessWidget {
   );
 }
 
+/// The photo like a polaroid on the page's own paper, with a honey day stamp,
+/// the title and a line from the page.
 class _CoverAndQuote extends StatelessWidget {
   const _CoverAndQuote({required this.entry, required this.options});
 
@@ -54,63 +59,125 @@ class _CoverAndQuote extends StatelessWidget {
   Widget build(BuildContext context) {
     final photo = storyPhotos(entry).firstOrNull;
     final styles = PageTextStyles.of(entry.style);
-    final ink = photo == null ? styles.body.color! : Colors.white;
     final quotes = storyQuotes(entry);
     final quote = quotes.isEmpty ? null : quotes[options.quoteIndex % quotes.length];
     final title = entry.title.trim();
+    final stamp = options.showDate ? _DayStamp(day: dayOfYear(entry.entryDate)) : null;
+
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (title.isNotEmpty)
+          Text(
+            title,
+            style: styles.title.copyWith(fontSize: 38, height: 1.15),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        if (quote != null) ...[
+          const SizedBox(height: Space.sm),
+          Text(
+            '“$quote”',
+            // Long quotes are set smaller so they always fit.
+            style: styles.body.copyWith(fontSize: quote.length > 90 ? 20 : 26, height: 1.25),
+            maxLines: 5,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ],
+    );
 
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (photo == null)
-          PageBackdrop(style: entry.style)
-        else ...[
-          PagePhoto(photoId: photo),
-          // Darkens the photo enough for white text to be readable.
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0x1A000000), Color(0x8C000000), Color(0xCC000000)],
-                stops: [0, 0.45, 1],
-              ),
-            ),
-          ),
-        ],
+        PageBackdrop(style: entry.style),
         Padding(
-          padding: const EdgeInsets.fromLTRB(28, _safeArea, 28, _safeArea),
+          padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, _safeArea),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: photo == null ? MainAxisAlignment.center : MainAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (title.isNotEmpty)
-                Text(
-                  title,
-                  style: styles.heading.copyWith(color: ink, fontSize: 24, height: 1.25),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              if (quote != null) ...[
-                const SizedBox(height: Space.md),
-                Text(
-                  '“$quote”',
-                  style: styles.title.copyWith(
-                    color: ink,
-                    // Long quotes are set smaller so they always fit.
-                    fontSize: quote.length > 90 ? 24 : 32,
-                    height: 1.35,
+              Expanded(
+                child: photo == null
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: Space.md),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (stamp != null) ...[stamp, const SizedBox(height: Space.xl)],
+                            words,
+                          ],
+                        ),
+                      )
+                    : Stack(
+                        clipBehavior: Clip.none,
+                        fit: StackFit.expand,
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(5),
+                            child: PagePhoto(photoId: photo),
+                          ),
+                          if (stamp != null) Positioned(right: 6, bottom: -40, child: stamp),
+                        ],
+                      ),
+              ),
+              if (photo != null)
+                Padding(
+                  // Clear of the stamp, which hangs over the photo's edge.
+                  padding: EdgeInsets.fromLTRB(
+                    Space.md,
+                    stamp == null ? Space.lg : Space.xxxl,
+                    Space.md,
+                    0,
                   ),
-                  maxLines: 9,
-                  overflow: TextOverflow.ellipsis,
+                  child: words,
                 ),
-              ],
-              const SizedBox(height: Space.xl),
-              _Footer(entry: entry, options: options, color: ink),
+              const SizedBox(height: Space.lg),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.md),
+                child: _Footer(entry: entry, options: options, color: styles.body.color!),
+              ),
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+/// "DAY 354" on a round honey stamp.
+class _DayStamp extends StatelessWidget {
+  const _DayStamp({required this.day});
+
+  final int day;
+
+  @override
+  Widget build(BuildContext context) {
+    const ink = Color(0xFF1F2421);
+    return Transform.rotate(
+      angle: 0.17,
+      child: Container(
+        width: 84,
+        height: 84,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: MyDayColors.light.honey,
+          border: Border.all(color: MyDayColors.light.paper, width: 4),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              context.l10n.storyDayStamp,
+              style: context.text.labelSmall!
+                  .copyWith(color: ink, letterSpacing: 1)
+                  .weight(FontWeight.w800),
+            ),
+            Text('$day', style: context.text.headlineSmall!.copyWith(color: ink, height: 1)),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -289,15 +356,18 @@ class _Footer extends StatelessWidget {
         Expanded(
           child: Text(
             [
-              if (options.showDate) DateFormat.yMMMMd(locale).format(entry.entryDate),
-              if (mood != null) '${moodEmoji(mood)} ${moodLabel(context, mood)}',
-            ].join('  ·  '),
+              if (options.showDate) DateFormat.MMMEd(locale).format(entry.entryDate),
+              if (mood != null) moodLabel(context, mood),
+            ].join(' · '),
             style: style,
             maxLines: 2,
           ),
         ),
-        if (options.showTag)
-          Text(context.l10n.appTitle, style: style.copyWith(fontWeight: FontWeight.w700)),
+        if (options.showTag) ...[
+          const HalfSun(width: 18),
+          const SizedBox(width: 6),
+          Text(context.l10n.appTitle, style: style.weight(FontWeight.w800)),
+        ],
       ],
     );
   }

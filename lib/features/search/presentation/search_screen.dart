@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../app/widgets/journal_paper.dart';
 import '../../../core/utils/clock.dart';
 import '../../../l10n/l10n.dart';
 import '../../entries/application/entries_providers.dart';
@@ -78,85 +79,100 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final words = _search.text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
 
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Space.screen, Space.lg, Space.screen, Space.sm),
-              child: TextField(
-                controller: _textController,
-                onChanged: (t) => _update(text: t),
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  hintText: l10n.searchHint,
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  suffixIcon: _search.text.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: l10n.clearSearch,
-                          icon: const Icon(Icons.close_rounded),
-                          onPressed: () {
-                            _textController.clear();
-                            _update(text: '');
-                          },
+      body: DotGridPaper(
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Space.screen, Space.sm, Space.screen, Space.sm),
+                child: Row(
+                  spacing: Space.sm,
+                  children: [
+                    CircleButton(
+                      icon: Icons.chevron_left_rounded,
+                      tooltip: l10n.back,
+                      onPressed: () => Navigator.of(context).maybePop(),
+                    ),
+                    Expanded(
+                      child: TextField(
+                        autofocus: true,
+                        controller: _textController,
+                        onChanged: (t) => _update(text: t),
+                        textInputAction: TextInputAction.search,
+                        decoration: InputDecoration(
+                          hintText: l10n.searchHint,
+                          prefixIcon: const Icon(Icons.search_rounded),
+                          suffixIcon: _search.text.isEmpty
+                              ? null
+                              : IconButton(
+                                  tooltip: l10n.clearSearch,
+                                  icon: const Icon(Icons.close_rounded),
+                                  onPressed: () {
+                                    _textController.clear();
+                                    _update(text: '');
+                                  },
+                                ),
                         ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-            SizedBox(
-              height: kTouchTarget,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: Space.screen),
-                children: [
-                  FilterChip(
-                    label: Text(
-                      _search.month == null
-                          ? l10n.anyMonth
-                          : DateFormat.yMMM(locale).format(_search.month!),
-                    ),
-                    selected: _search.month != null,
-                    onSelected: (_) => _pickMonth(),
-                  ),
-                  const SizedBox(width: Space.sm),
-                  for (final mood in moodValues) ...[
+              SizedBox(
+                height: kTouchTarget,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+                  children: [
                     FilterChip(
-                      label: Text('${moodEmoji(mood)} ${moodLabel(context, mood)}'),
-                      selected: _search.mood == mood,
-                      onSelected: (on) => _update(mood: () => on ? mood : null),
+                      label: Text(
+                        _search.month == null
+                            ? l10n.anyMonth
+                            : DateFormat.yMMM(locale).format(_search.month!),
+                      ),
+                      selected: _search.month != null,
+                      onSelected: (_) => _pickMonth(),
                     ),
                     const SizedBox(width: Space.sm),
+                    for (final mood in moodValues) ...[
+                      FilterChip(
+                        label: Text(moodLabel(context, mood)),
+                        selected: _search.mood == mood,
+                        onSelected: (on) => _update(mood: () => on ? mood : null),
+                      ),
+                      const SizedBox(width: Space.sm),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-            const SizedBox(height: Space.sm),
-            Expanded(
-              child: _search.isEmpty
-                  ? _Message(l10n.searchPrompt)
-                  : results.when(
-                      data: (list) => list.isEmpty
-                          ? _Message(l10n.searchNoResults)
-                          : ListView.separated(
-                              padding: const EdgeInsets.fromLTRB(
-                                Space.screen,
-                                Space.sm,
-                                Space.screen,
-                                Space.xxl,
+              const SizedBox(height: Space.sm),
+              Expanded(
+                child: _search.isEmpty
+                    ? _Message(l10n.searchPrompt)
+                    : results.when(
+                        data: (list) => list.isEmpty
+                            ? _Message(l10n.searchNoResults)
+                            : ListView.separated(
+                                padding: const EdgeInsets.fromLTRB(
+                                  Space.screen,
+                                  Space.sm,
+                                  Space.screen,
+                                  Space.xxl,
+                                ),
+                                itemCount: list.length,
+                                separatorBuilder: (_, _) => const SizedBox(height: Space.md),
+                                itemBuilder: (context, i) => EntryCard(
+                                  entry: list[i],
+                                  onTap: () => openEntry(context, list[i].id),
+                                  preview: _preview(context, list[i], words),
+                                ),
                               ),
-                              itemCount: list.length,
-                              separatorBuilder: (_, _) => const SizedBox(height: Space.md),
-                              itemBuilder: (context, i) => EntryCard(
-                                entry: list[i],
-                                onTap: () => openEntry(context, list[i].id),
-                                preview: _preview(context, list[i], words),
-                              ),
-                            ),
-                      loading: () => const SizedBox.shrink(),
-                      error: (_, _) => _Message(l10n.loadError),
-                    ),
-            ),
-          ],
+                        loading: () => const SizedBox.shrink(),
+                        error: (_, _) => _Message(l10n.loadError),
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
     );

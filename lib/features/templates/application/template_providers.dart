@@ -9,3 +9,8 @@ final templateRepositoryProvider = Provider<TemplateRepository>((ref) => Templat
 final templatesProvider = FutureProvider<List<PageTemplate>>(
   (ref) => ref.watch(templateRepositoryProvider).loadAll(),
 );
+
+/// The template with a given id, once they're loaded.
+final templateProvider = Provider.family<PageTemplate?, String?>(
+  (ref, id) => ref.watch(templatesProvider).value?.where((t) => t.id == id).firstOrNull,
+);

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -14,12 +15,19 @@ import 'test_app.dart';
 Future<AppDatabase> pumpMyDay(
   WidgetTester tester, {
   AppDatabase? db,
+  Directory? documents,
   List<Override> overrides = const [],
 }) async {
   GoogleFonts.config.allowRuntimeFetching = false;
   final database = db ?? memoryDatabase();
   await tester.pumpWidget(
-    ProviderScope(overrides: [...testOverrides(database), ...overrides], child: const MyDayApp()),
+    ProviderScope(
+      overrides: [
+        ...testOverrides(database, documents: documents),
+        ...overrides,
+      ],
+      child: const MyDayApp(),
+    ),
   );
   await tester.pumpAndSettle();
   addTearDown(() async {
@@ -40,9 +48,9 @@ Future<AppDatabase> pumpMyDay(
 Future<T> readDb<T>(WidgetTester tester, Future<T> Function() read) async =>
     (await tester.runAsync(read)) as T;
 
-/// Taps New entry, then Blank page in the template picker.
+/// Taps New page, then Blank page in the template picker.
 Future<void> openBlankPage(WidgetTester tester) async {
-  await tester.tap(find.bySemanticsLabel('New entry'));
+  await tester.tap(find.bySemanticsLabel('New page'));
   await tester.pumpAndSettle();
   await tester.tap(find.bySemanticsLabel('Blank page'));
   await tester.pumpAndSettle();

@@ -23,6 +23,7 @@ Stream<LicenseEntry> _fontLicences() async* {
   const files = {
     'Caveat': 'Caveat-OFL',
     'Dancing Script': 'DancingScript-OFL',
+    'Manrope': 'Manrope-OFL',
     'Patrick Hand': 'PatrickHand-OFL',
     'Playfair Display': 'PlayfairDisplay-OFL',
     'Poppins': 'Poppins-OFL',

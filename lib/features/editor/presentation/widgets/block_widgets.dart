@@ -173,7 +173,7 @@ class _PageTextFieldState extends State<PageTextField> {
       textCapitalization: TextCapitalization.sentences,
       onChanged: widget.onChanged,
       onSubmitted: widget.onSubmitted,
-      cursorColor: context.colors.coral,
+      cursorColor: widget.style.color,
       decoration: InputDecoration(
         hintText: widget.hint,
         hintStyle: widget.hintStyle,

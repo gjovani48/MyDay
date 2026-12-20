@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/app_shell.dart';
 import '../../../app/routes.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../app/widgets/journal_paper.dart';
+import '../../../core/utils/clock.dart';
 import '../../../l10n/l10n.dart';
-import '../../entries/data/blocks.dart';
-import '../../entries/data/entry_style.dart';
 import '../application/template_providers.dart';
 import '../data/page_template.dart';
 import 'page_preview.dart';
@@ -21,10 +23,11 @@ String templateGroupLabel(AppLocalizations l10n, TemplateGroup group) => switch 
 
 /// Where every new page starts: a blank page, or one of the templates.
 class TemplatePickerScreen extends ConsumerStatefulWidget {
-  const TemplatePickerScreen({super.key, required this.date});
+  const TemplatePickerScreen({super.key, this.date});
 
-  /// The day the new page is for.
-  final DateTime date;
+  /// The day the new page is for, when opened by New page. Null on the
+  /// Templates tab, where a new page is for today.
+  final DateTime? date;
 
   @override
   ConsumerState<TemplatePickerScreen> createState() => _TemplatePickerScreenState();
@@ -38,12 +41,18 @@ class _TemplatePickerScreenState extends ConsumerState<TemplatePickerScreen> {
     final use = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
+      // Over the nav bar, not behind it.
+      useRootNavigator: true,
       builder: (_) => _PreviewSheet(template: template),
     );
-    if (use == true && mounted) {
-      startPage(context, date: widget.date, templateId: template.id);
-    }
+    if (use == true && mounted) _start(template.id);
   }
+
+  void _start([String? templateId]) => switch (widget.date) {
+    // The tab stays where it is, so Back returns to it.
+    null => openPage(context, date: ref.read(clockProvider)(), templateId: templateId),
+    final date => startPage(context, date: date, templateId: templateId),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -54,93 +63,197 @@ class _TemplatePickerScreenState extends ConsumerState<TemplatePickerScreen> {
         if (_group == null || t.group == _group) t,
     ];
     // Taller tiles when the phone's text is larger, so names still fit.
-    final nameHeight = MediaQuery.textScalerOf(context).scale(20) * 2 + Space.sm;
+    final scaler = MediaQuery.textScalerOf(context);
+    final labelHeight = scaler.scale(20) + scaler.scale(16) + Space.sm;
+    final colors = context.colors;
+    final isTab = widget.date == null;
+    final total = async.value?.length ?? 0;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.templatePickerTitle)),
-      body: Column(
-        children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: Space.screen),
-            child: Row(
-              children: [
-                for (final group in [null, ...TemplateGroup.values])
-                  Padding(
-                    padding: const EdgeInsets.only(right: Space.sm),
-                    child: ChoiceChip(
-                      label: Text(group == null ? l10n.groupAll : templateGroupLabel(l10n, group)),
-                      showCheckmark: false,
-                      selected: _group == group,
-                      onSelected: (_) => setState(() => _group = group),
-                    ),
+      body: DotGridPaper(
+        child: SafeArea(
+          bottom: false,
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(Space.screen, Space.sm, Space.screen, 0),
+                  child: Row(
+                    spacing: Space.md,
+                    children: [
+                      if (!isTab)
+                        CircleButton(
+                          icon: Icons.close_rounded,
+                          tooltip: l10n.close,
+                          onPressed: () => Navigator.of(context).maybePop(),
+                        ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(l10n.templatePickerTitle, style: context.text.headlineSmall),
+                            Text(l10n.templatePickerHint, style: context.text.bodySmall),
+                          ],
+                        ),
+                      ),
+                      if (total > 0) MarginNote(l10n.templateNote(total)),
+                    ],
                   ),
-              ],
-            ),
-          ),
-          if (async.hasError)
-            Padding(padding: const EdgeInsets.all(Space.screen), child: Text(l10n.loadError)),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final tileWidth = (box.maxWidth - Space.screen * 2 - Space.lg) / 2;
-                return GridView.builder(
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.fromLTRB(
                     Space.screen,
-                    Space.md,
+                    Space.lg,
                     Space.screen,
-                    Space.xxl,
+                    Space.md,
                   ),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: Space.lg,
-                    mainAxisSpacing: Space.md,
-                    mainAxisExtent: tileWidth * 1.25 + nameHeight,
+                  child: Row(
+                    spacing: Space.sm,
+                    children: [
+                      for (final group in [null, ...TemplateGroup.values])
+                        ChoiceChip(
+                          label: Text(
+                            group == null ? l10n.groupAll : templateGroupLabel(l10n, group),
+                          ),
+                          labelStyle: context.text.labelMedium?.copyWith(
+                            color: _group == group ? colors.onCharcoal : colors.ink,
+                          ),
+                          selectedColor: colors.charcoal,
+                          showCheckmark: false,
+                          selected: _group == group,
+                          onSelected: (_) => setState(() => _group = group),
+                        ),
+                    ],
                   ),
-                  itemCount: templates.length + 1,
-                  itemBuilder: (context, i) {
-                    if (i == 0) {
-                      return _TemplateTile(
-                        name: l10n.blankPage,
-                        style: const EntryStyle(),
-                        blocks: const [],
-                        icon: Icons.add_rounded,
-                        onTap: () => startPage(context, date: widget.date),
-                      );
-                    }
-                    final template = templates[i - 1];
-                    return _TemplateTile(
-                      key: ValueKey(template.id),
-                      name: template.name,
-                      style: template.style,
-                      blocks: template.createBlocks(),
-                      onTap: () => _preview(template),
-                    );
-                  },
-                );
-              },
-            ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+                sliver: SliverList.list(
+                  children: [
+                    _BlankPageRow(onTap: _start),
+                    const SizedBox(height: 18),
+                    Text(
+                      _group == null ? l10n.allTemplates : templateGroupLabel(l10n, _group!),
+                      style: context.text.titleMedium,
+                    ),
+                    const SizedBox(height: Space.md),
+                    if (async.hasError) Text(l10n.loadError),
+                  ],
+                ),
+              ),
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  Space.screen,
+                  0,
+                  Space.screen,
+                  isTab ? navBarInset(context) : Space.xxxl,
+                ),
+                sliver: SliverGrid.builder(
+                  gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 260,
+                    crossAxisSpacing: Space.md,
+                    mainAxisSpacing: Space.lg,
+                    mainAxisExtent: 150 + labelHeight,
+                  ),
+                  itemCount: templates.length,
+                  itemBuilder: (context, i) => _TemplateTile(
+                    key: ValueKey(templates[i].id),
+                    template: templates[i],
+                    onTap: () => _preview(templates[i]),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _TemplateTile extends StatelessWidget {
-  const _TemplateTile({
-    super.key,
-    required this.name,
-    required this.style,
-    required this.blocks,
-    required this.onTap,
-    this.icon,
-  });
+/// Always first: start with nothing on the page.
+class _BlankPageRow extends StatelessWidget {
+  const _BlankPageRow({required this.onTap});
 
-  final String name;
-  final EntryStyle style;
-  final List<Block> blocks;
-  final IconData? icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final l10n = context.l10n;
+    return Semantics(
+      button: true,
+      label: l10n.blankPage,
+      hint: l10n.blankPageHint,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: CustomPaint(
+        foregroundPainter: _DashedBorderPainter(colors.mutedInk),
+        child: Material(
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(Radii.card),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(Space.lg),
+              child: Row(
+                children: [
+                  const NewPageIcon(size: 46),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.blankPage, style: context.text.titleSmall),
+                        Text(l10n.blankPageHint, style: context.text.bodySmall),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.chevron_right_rounded, size: 20, color: colors.mutedInk),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DashedBorderPainter extends CustomPainter {
+  const _DashedBorderPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final outline = Path()
+      ..addRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(Radii.card)));
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    for (final edge in outline.computeMetrics()) {
+      for (var at = 0.0; at < edge.length; at += 9) {
+        canvas.drawPath(edge.extractPath(at, at + 5), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedBorderPainter old) => old.color != color;
+}
+
+/// The top of the template's page, with a folded corner.
+class _TemplateTile extends StatelessWidget {
+  const _TemplateTile({super.key, required this.template, required this.onTap});
+
+  final PageTemplate template;
   final VoidCallback onTap;
 
   @override
@@ -148,7 +261,7 @@ class _TemplateTile extends StatelessWidget {
     final colors = context.colors;
     return Semantics(
       button: true,
-      label: name,
+      label: template.name,
       excludeSemantics: true,
       onTap: onTap,
       child: GestureDetector(
@@ -158,33 +271,23 @@ class _TemplateTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: DecoratedBox(
-                position: DecorationPosition.foreground,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(Radii.card),
-                  border: Border.all(color: colors.line),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(Radii.card),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      PagePreview(style: style, blocks: blocks),
-                      if (icon != null) Icon(icon, size: 40, color: MyDayColors.light.coral),
-                    ],
-                  ),
-                ),
+              child: DogEar(
+                foldColor: colors.track,
+                borderColor: colors.line,
+                child: PagePreview(style: template.style, blocks: template.createBlocks()),
               ),
             ),
             const SizedBox(height: Space.sm),
-            SizedBox(
-              height: MediaQuery.textScalerOf(context).scale(20) * 2,
-              child: Text(
-                name,
-                style: context.text.labelMedium,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
+            Text(
+              template.name,
+              style: context.text.labelMedium?.weight(FontWeight.w700),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            Text(
+              templateGroupLabel(context.l10n, template.group),
+              style: context.text.labelSmall,
+              maxLines: 1,
             ),
           ],
         ),

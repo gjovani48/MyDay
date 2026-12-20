@@ -55,4 +55,19 @@ void main() {
       matches(RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')),
     );
   });
+
+  test('dayOfYear counts from 1 January, leap years included', () {
+    expect(dayOfYear(DateTime(2026)), 1);
+    expect(dayOfYear(DateTime(2026, 12, 20, 23, 59)), 354);
+    expect(dayOfYear(DateTime(2028, 12, 31)), 366);
+  });
+
+  test('weekOf starts on the chosen day and crosses months', () {
+    // 1 December 2026 is a Tuesday.
+    final sunday = weekOf(DateTime(2026, 12), 0);
+    expect(sunday.first, DateTime(2026, 11, 29));
+    expect(sunday.last, DateTime(2026, 12, 5));
+    expect(weekOf(DateTime(2026, 12, 20), 1).first, DateTime(2026, 12, 14));
+    expect(weekOf(DateTime(2026, 12, 20), 0).first, DateTime(2026, 12, 20));
+  });
 }

@@ -3,17 +3,21 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../app/widgets/journal_paper.dart';
 import '../../../core/utils/clock.dart';
+import '../../../core/utils/dates.dart';
 import '../../../l10n/l10n.dart';
+import '../../entries/application/entries_providers.dart';
 import '../../entries/data/blocks.dart';
 import '../../entries/data/entry.dart';
-import '../../entries/data/entry_style.dart';
 import '../../entries/data/page_palette.dart';
 import '../../entries/presentation/mood.dart';
 import '../../entries/presentation/page_background.dart';
 import '../../entries/presentation/page_cover.dart';
 import '../../entries/presentation/page_text_styles.dart';
+import '../../templates/application/template_providers.dart';
 import '../application/editor_controller.dart';
 import '../data/photo_picker.dart';
 import 'widgets/block_widgets.dart';
@@ -130,57 +134,117 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     final l10n = context.l10n;
     final async = ref.watch(editorControllerProvider(widget.args));
     final editor = async.value;
-    final style = editor?.entry.style ?? const EntryStyle();
-    // A photo background can be anything, so the bar takes the veil's side.
-    final barColor = style.background.kind == BackgroundKind.photo
-        ? (isLightColor(style.ink) ? const Color(0xFF2B2A33) : const Color(0xFFFFFDF8))
-        : Color(style.background.baseColor);
-
     return PopScope(
       // Finish saving (and drop the page if it was left empty) on the way out.
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) _controller.close();
       },
       child: Scaffold(
-        backgroundColor: barColor,
-        appBar: AppBar(
-          backgroundColor: barColor,
-          foregroundColor: Color(style.ink),
-          leading: BackButton(onPressed: () => Navigator.of(context).maybePop()),
-          title: editor == null ? null : SaveIndicator(status: editor.status),
-          centerTitle: true,
-          actions: [
-            if (editor != null)
-              IconButton(
-                tooltip: l10n.shareStory,
-                icon: const Icon(Icons.ios_share_rounded),
-                // Nothing to share until something is written.
-                onPressed: editor.status == SaveStatus.idle ? null : _shareStory,
-              ),
-            if (editor != null)
-              PopupMenuButton<String>(
-                tooltip: l10n.moreOptions,
-                onSelected: (_) => _confirmDelete(),
-                itemBuilder: (context) => [
-                  PopupMenuItem(value: 'delete', child: Text(l10n.deleteEntry)),
-                ],
-              ),
-          ],
-        ),
-        body: switch (async) {
-          AsyncData(value: final state) => _EditorBody(
-            entry: state.entry,
-            focusBlockId: _focusBlockId,
-            onPickMood: () => _pickMood(state.entry.mood),
-            onPickDate: () => _pickDate(state.entry.entryDate),
-            onAddBlock: _addBlock,
-            onOpenStyle: _openStyle,
-            onFillPhoto: _fillPhoto,
-            onBlockFocused: (id) => _lastBlockId = id,
+        body: DotGridPaper(
+          child: SafeArea(
+            child: Column(
+              children: [
+                _Header(
+                  editor: editor,
+                  onPickDate: _pickDate,
+                  onShare: _shareStory,
+                  onDelete: _confirmDelete,
+                ),
+                Expanded(
+                  child: switch (async) {
+                    AsyncData(value: final state) => _EditorBody(
+                      entry: state.entry,
+                      focusBlockId: _focusBlockId,
+                      onPickMood: () => _pickMood(state.entry.mood),
+                      onAddBlock: _addBlock,
+                      onOpenStyle: _openStyle,
+                      onFillPhoto: _fillPhoto,
+                      onBlockFocused: (id) => _lastBlockId = id,
+                    ),
+                    AsyncError() => Center(child: Text(l10n.loadError)),
+                    _ => const Center(child: CircularProgressIndicator()),
+                  },
+                ),
+              ],
+            ),
           ),
-          AsyncError() => Center(child: Text(l10n.loadError)),
-          _ => const Center(child: CircularProgressIndicator()),
-        },
+        ),
+      ),
+    );
+  }
+}
+
+/// Back, the date with the save state under it, share and more.
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.editor,
+    required this.onPickDate,
+    required this.onShare,
+    required this.onDelete,
+  });
+
+  final EditorState? editor;
+  final ValueChanged<DateTime> onPickDate;
+  final VoidCallback onShare;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toString();
+    final editor = this.editor;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.xs),
+      child: Row(
+        children: [
+          CircleButton(
+            icon: Icons.chevron_left_rounded,
+            tooltip: l10n.back,
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+          Expanded(
+            child: editor == null
+                ? const SizedBox.shrink()
+                : Column(
+                    children: [
+                      Semantics(
+                        button: true,
+                        hint: l10n.changeDate,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(Radii.button),
+                          onTap: () => onPickDate(editor.entry.entryDate),
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(Space.md, Space.sm, Space.md, 2),
+                            child: Text(
+                              DateFormat.MMMEd(locale).format(editor.entry.entryDate),
+                              style: context.text.titleSmall,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SaveIndicator(status: editor.status),
+                    ],
+                  ),
+          ),
+          if (editor != null) ...[
+            CircleButton(
+              icon: Icons.ios_share_rounded,
+              tooltip: l10n.shareStory,
+              // Nothing to share until something is written.
+              onPressed: editor.status == SaveStatus.idle ? null : onShare,
+            ),
+            PopupMenuButton<String>(
+              tooltip: l10n.moreOptions,
+              icon: const Icon(Icons.more_horiz_rounded, size: 22),
+              onSelected: (_) => onDelete(),
+              itemBuilder: (context) => [
+                PopupMenuItem(value: 'delete', child: Text(l10n.deleteEntry)),
+              ],
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -191,7 +255,6 @@ class _EditorBody extends ConsumerWidget {
     required this.entry,
     required this.focusBlockId,
     required this.onPickMood,
-    required this.onPickDate,
     required this.onAddBlock,
     required this.onOpenStyle,
     required this.onFillPhoto,
@@ -201,7 +264,6 @@ class _EditorBody extends ConsumerWidget {
   final Entry entry;
   final String? focusBlockId;
   final VoidCallback onPickMood;
-  final VoidCallback onPickDate;
   final void Function(Block block, String? afterId) onAddBlock;
   final ValueChanged<StyleTab> onOpenStyle;
   final ValueChanged<String> onFillPhoto;
@@ -215,102 +277,109 @@ class _EditorBody extends ConsumerWidget {
     final styles = PageTextStyles.of(style);
     final scaler = MediaQuery.textScalerOf(context);
     final lineHeight = styles.lineHeight(scaler);
-    final locale = Localizations.localeOf(context).toString();
+    final template = ref.watch(templateProvider(entry.templateId));
+    final page = ref.watch(pageNumbersProvider).value?[entry.id];
     final isNew = entry.isEmpty && entry.blocks.length == 1;
     final blocks = entry.blocks;
 
     return Column(
       children: [
         Expanded(
-          child: Stack(
-            children: [
-              Positioned.fill(child: PageBackdrop(style: style)),
-              Positioned.fill(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (entry.coverPhotoId case final cover?)
-                        PageCover(photoId: cover, frame: style.coverStyle),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          Space.xxl,
-                          Space.sm,
-                          Space.screen,
-                          Space.xxxl * 2,
+          child: _BoundPage(
+            backdrop: PageBackdrop(style: style),
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (entry.coverPhotoId case final cover?)
+                    PageCover(photoId: cover, frame: style.coverStyle),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      Space.xxl,
+                      Space.sm,
+                      Space.screen,
+                      Space.xxxl,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _MoodAndTemplate(
+                          mood: entry.mood,
+                          templateName: template?.name,
+                          onPickMood: onPickMood,
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _DateAndMood(
-                              date: DateFormat.yMMMEd(locale).format(entry.entryDate),
-                              mood: entry.mood,
-                              onPickDate: onPickDate,
-                              onPickMood: onPickMood,
-                            ),
-                            const SizedBox(height: Space.lg),
-                            PageTextField(
-                              text: entry.title,
-                              style: styles.title,
-                              hint: context.l10n.editorTitleHint,
-                              hintStyle: styles.title.copyWith(color: styles.hint.color),
-                              autofocus: isNew,
-                              maxLines: 3,
-                              textInputAction: TextInputAction.next,
-                              onChanged: controller.setTitle,
-                            ),
-                            const SizedBox(height: Space.md),
-                            CustomPaint(
-                              painter: style.background.texture == 'lined'
-                                  ? RuledLinesPainter(
-                                      textStyle: styles.body,
-                                      textScaler: scaler,
-                                      lineHeight: lineHeight,
-                                      isLight: isLightColor(style.background.baseColor),
-                                      leftInset: Space.xxl,
-                                      rightInset: Space.screen,
-                                    )
-                                  : null,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  for (final (i, block) in blocks.indexed)
-                                    Focus(
-                                      key: ValueKey(block.id),
-                                      canRequestFocus: false,
-                                      skipTraversal: true,
-                                      onFocusChange: (focused) {
-                                        if (focused) onBlockFocused(block.id);
-                                      },
-                                      child: SnapToLines(
-                                        lineHeight: lineHeight,
-                                        child: BlockView(
-                                          block: block,
-                                          styles: styles,
-                                          autofocus: block.id == focusBlockId,
-                                          showMenu: blocks.length > 1,
-                                          canMoveUp: i > 0,
-                                          canMoveDown: i < blocks.length - 1,
-                                          actions: BlockActions(
-                                            onChanged: controller.updateBlock,
-                                            onRemove: () => controller.removeBlock(block.id),
-                                            onMove: (d) => controller.moveBlock(block.id, d),
-                                            onPickPhoto: () => onFillPhoto(block.id),
-                                          ),
-                                        ),
+                        const SizedBox(height: Space.sm),
+                        PageTextField(
+                          text: entry.title,
+                          style: styles.title,
+                          hint: context.l10n.editorTitleHint,
+                          hintStyle: styles.title.copyWith(color: styles.hint.color),
+                          autofocus: isNew,
+                          maxLines: 3,
+                          textInputAction: TextInputAction.next,
+                          onChanged: controller.setTitle,
+                        ),
+                        const SizedBox(height: Space.md),
+                        CustomPaint(
+                          painter: style.background.texture == 'lined'
+                              ? RuledLinesPainter(
+                                  textStyle: styles.body,
+                                  textScaler: scaler,
+                                  lineHeight: lineHeight,
+                                  isLight: isLightColor(style.background.baseColor),
+                                  leftInset: Space.xxl,
+                                  rightInset: Space.screen,
+                                )
+                              : null,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (final (i, block) in blocks.indexed)
+                                Focus(
+                                  key: ValueKey(block.id),
+                                  canRequestFocus: false,
+                                  skipTraversal: true,
+                                  onFocusChange: (focused) {
+                                    if (focused) onBlockFocused(block.id);
+                                  },
+                                  child: SnapToLines(
+                                    lineHeight: lineHeight,
+                                    child: BlockView(
+                                      block: block,
+                                      styles: styles,
+                                      autofocus: block.id == focusBlockId,
+                                      showMenu: blocks.length > 1,
+                                      canMoveUp: i > 0,
+                                      canMoveDown: i < blocks.length - 1,
+                                      actions: BlockActions(
+                                        onChanged: controller.updateBlock,
+                                        onRemove: () => controller.removeBlock(block.id),
+                                        onMove: (d) => controller.moveBlock(block.id, d),
+                                        onPickPhoto: () => onFillPhoto(block.id),
                                       ),
                                     ),
-                                ],
-                              ),
-                            ),
-                          ],
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Space.lg),
+                    child: Text(
+                      [
+                        if (page != null) context.l10n.pageNumber(page),
+                        context.l10n.dayNumber(dayOfYear(entry.entryDate)),
+                      ].join(' · '),
+                      textAlign: TextAlign.center,
+                      style: scribbleStyle(Color(style.ink).withValues(alpha: 0.75), size: 17),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
         _EditorToolbar(
@@ -324,44 +393,116 @@ class _EditorBody extends ConsumerWidget {
   }
 }
 
-/// Date and mood chips at the top of the page.
-class _DateAndMood extends StatelessWidget {
-  const _DateAndMood({
-    required this.date,
+/// The page itself: a sheet with a bound left edge and a ribbon bookmark.
+class _BoundPage extends StatelessWidget {
+  const _BoundPage({required this.backdrop, required this.child});
+
+  final Widget backdrop;
+  final Widget child;
+
+  /// Keeps lines a comfortable length on tablets.
+  static const _maxWidth = 680.0;
+
+  static const _shape = BorderRadius.horizontal(
+    left: Radius.circular(8),
+    right: Radius.circular(26),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _maxWidth),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: _shape,
+                    boxShadow: [
+                      BoxShadow(color: colors.track, offset: const Offset(-4, 0)),
+                      const BoxShadow(
+                        color: Color(0x0F1F2421),
+                        blurRadius: 24,
+                        offset: Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+                    borderRadius: _shape,
+                    border: Border.all(color: colors.line),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: _shape,
+                    child: Stack(
+                      children: [
+                        Positioned.fill(child: backdrop),
+                        Positioned.fill(child: child),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const Positioned(right: 24, top: -6, child: RibbonBookmark()),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The mood chip, and which template the page came from.
+class _MoodAndTemplate extends StatelessWidget {
+  const _MoodAndTemplate({
     required this.mood,
-    required this.onPickDate,
+    required this.templateName,
     required this.onPickMood,
   });
 
-  final String date;
   final int? mood;
-  final VoidCallback onPickDate;
+  final String? templateName;
   final VoidCallback onPickMood;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colors = context.colors;
     return Wrap(
       spacing: Space.sm,
-      runSpacing: Space.sm,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         ActionChip(
-          avatar: const Icon(Icons.event_outlined, size: 18),
-          label: Text(date),
-          tooltip: l10n.changeDate,
-          onPressed: onPickDate,
-        ),
-        ActionChip(
-          avatar: mood == null ? const Icon(Icons.mood_outlined, size: 18) : Text(moodEmoji(mood!)),
-          label: Text(mood == null ? l10n.addMood : moodLabel(context, mood!)),
+          avatar: mood == null ? Icon(Icons.mood_outlined, size: 18, color: colors.sage) : null,
+          label: mood == null
+              ? Text(l10n.addMood)
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 6,
+                  children: [const MoodDot(), Text(moodLabel(context, mood!))],
+                ),
+          backgroundColor: colors.sageTint,
+          side: BorderSide.none,
           onPressed: onPickMood,
         ),
+        if (templateName case final name?)
+          Chip(label: Text(name), backgroundColor: colors.paper, side: BorderSide.none),
       ],
     );
   }
 }
 
-/// The bar above the keyboard: font, background, cover, photos, mood, blocks.
+/// The dark pill above the keyboard: font, background, cover, photos, mood
+/// and, in honey, adding a block.
 class _EditorToolbar extends StatelessWidget {
   const _EditorToolbar({
     required this.onPickMood,
@@ -370,7 +511,6 @@ class _EditorToolbar extends StatelessWidget {
   });
 
   final ValueChanged<StyleTab> onOpenStyle;
-
   final VoidCallback onPickMood;
   final ValueChanged<Block> onAddBlock;
 
@@ -378,43 +518,60 @@ class _EditorToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.colors;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        border: Border(top: BorderSide(color: colors.line)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Space.sm),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              for (final (icon, label, tab) in [
-                (Icons.text_fields_rounded, l10n.fontAndInk, StyleTab.font),
-                (Icons.palette_outlined, l10n.tabBackground, StyleTab.background),
-                (Icons.panorama_outlined, l10n.coverPhoto, StyleTab.cover),
-                (Icons.add_photo_alternate_outlined, l10n.tabPhotos, StyleTab.photos),
-              ])
-                IconButton(tooltip: label, icon: Icon(icon), onPressed: () => onOpenStyle(tab)),
-              IconButton(
-                tooltip: l10n.addMood,
-                icon: const Icon(Icons.mood_outlined),
-                onPressed: onPickMood,
-              ),
-              PopupMenuButton<Block Function()>(
-                tooltip: l10n.addBlock,
-                icon: const Icon(Icons.add_box_outlined),
-                onSelected: (make) => onAddBlock(make()),
-                itemBuilder: (context) => [
-                  _blockItem(Icons.notes_rounded, l10n.blockParagraph, ParagraphBlock.empty),
-                  _blockItem(Icons.title_rounded, l10n.blockHeading, HeadingBlock.empty),
-                  _blockItem(Icons.checklist_rounded, l10n.blockChecklist, ChecklistBlock.empty),
-                  _blockItem(Icons.star_outline_rounded, l10n.blockRating, RatingBlock.empty),
-                  _blockItem(Icons.horizontal_rule_rounded, l10n.blockDivider, DividerBlock.create),
-                ],
-              ),
-            ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Space.md),
+      child: Material(
+        color: colors.charcoal,
+        shape: const StadiumBorder(),
+        elevation: 6,
+        shadowColor: const Color(0x59243029),
+        child: IconTheme.merge(
+          data: IconThemeData(color: colors.onCharcoal, size: 22),
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final (icon, label, tab) in [
+                  (Icons.text_fields_rounded, l10n.fontAndInk, StyleTab.font),
+                  (Icons.palette_outlined, l10n.tabBackground, StyleTab.background),
+                  (Icons.panorama_outlined, l10n.coverPhoto, StyleTab.cover),
+                  (Icons.add_photo_alternate_outlined, l10n.tabPhotos, StyleTab.photos),
+                ])
+                  IconButton(
+                    tooltip: label,
+                    color: colors.onCharcoal,
+                    icon: Icon(icon),
+                    onPressed: () => onOpenStyle(tab),
+                  ),
+                IconButton(
+                  tooltip: l10n.addMood,
+                  color: colors.onCharcoal,
+                  icon: const Icon(Icons.mood_outlined),
+                  onPressed: onPickMood,
+                ),
+                PopupMenuButton<Block Function()>(
+                  tooltip: l10n.addBlock,
+                  icon: const Icon(Icons.add_rounded, color: Color(0xFF1F2421)),
+                  style: IconButton.styleFrom(
+                    backgroundColor: colors.honey,
+                    fixedSize: const Size.square(kTouchTarget),
+                  ),
+                  onSelected: (make) => onAddBlock(make()),
+                  itemBuilder: (context) => [
+                    _blockItem(Icons.notes_rounded, l10n.blockParagraph, ParagraphBlock.empty),
+                    _blockItem(Icons.title_rounded, l10n.blockHeading, HeadingBlock.empty),
+                    _blockItem(Icons.checklist_rounded, l10n.blockChecklist, ChecklistBlock.empty),
+                    _blockItem(Icons.star_outline_rounded, l10n.blockRating, RatingBlock.empty),
+                    _blockItem(
+                      Icons.horizontal_rule_rounded,
+                      l10n.blockDivider,
+                      DividerBlock.create,
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

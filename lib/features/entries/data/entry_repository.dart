@@ -60,6 +60,25 @@ class EntryRepository {
     return (_liveEntries()..where((e) => e.entryDate.like(prefix))).map(_fromRow).watch();
   }
 
+  /// Entries from [first] to [last], both days included.
+  Stream<List<Entry>> watchDays(DateTime first, DateTime last) =>
+      (_liveEntries()..where((e) => e.entryDate.isBetweenValues(toDayKey(first), toDayKey(last))))
+          .map(_fromRow)
+          .watch();
+
+  /// Each page's number in the diary, oldest first, like a bound book.
+  Stream<Map<String, int>> watchPageNumbers() {
+    final e = _db.entries;
+    final query = _db.selectOnly(e)
+      ..addColumns([e.id])
+      ..where(e.deletedAt.isNull())
+      ..orderBy([OrderingTerm.asc(e.entryDate), OrderingTerm.asc(e.createdAt)]);
+    return query
+        .map((row) => row.read(e.id)!)
+        .watch()
+        .map((ids) => {for (final (i, id) in ids.indexed) id: i + 1});
+  }
+
   /// The distinct days that have at least one entry (for the streak).
   Stream<List<DateTime>> watchWrittenDays() {
     final query = _db.selectOnly(_db.entries, distinct: true)
