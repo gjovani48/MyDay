@@ -1,0 +1,92 @@
+{
+  "id": "run-splits",
+  "name": "Run splits",
+  "group": "premium",
+  "tags": [
+    "moody"
+  ],
+  "title": "Morning run",
+  "style": {
+    "font": "Manrope",
+    "fontSize": 16,
+    "ink": 4294439914,
+    "background": {
+      "kind": "design",
+      "design": "run-splits"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "Syne",
+    "titleScale": 1.4,
+    "accent": 4294091390
+  },
+  "blocks": [
+    {
+      "type": "stats",
+      "items": [
+        {
+          "label": "Distance"
+        },
+        {
+          "label": "Time"
+        },
+        {
+          "label": "Average /km"
+        },
+        {
+          "label": "Average bpm"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "columns": [
+        "Km",
+        "Split"
+      ],
+      "widths": [
+        1,
+        3
+      ],
+      "rowLabels": true,
+      "rows": [
+        [
+          "1",
+          ""
+        ],
+        [
+          "2",
+          ""
+        ],
+        [
+          "3",
+          ""
+        ],
+        [
+          "4",
+          ""
+        ],
+        [
+          "5",
+          ""
+        ]
+      ]
+    },
+    {
+      "type": "paragraph"
+    },
+    {
+      "type": "stats",
+      "items": [
+        {
+          "label": "Weather"
+        },
+        {
+          "label": "Shoes"
+        },
+        {
+          "label": "Playlist"
+        }
+      ]
+    }
+  ]
+}

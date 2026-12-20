@@ -1,0 +1,80 @@
+{
+  "id": "lift-log",
+  "name": "Lift log",
+  "group": "premium",
+  "tags": [
+    "minimal"
+  ],
+  "title": "Lift log",
+  "style": {
+    "font": "Manrope",
+    "fontSize": 15,
+    "ink": 4280230945,
+    "background": {
+      "kind": "design",
+      "design": "lift-log"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "Syne",
+    "titleScale": 1.6,
+    "accent": 4284112473
+  },
+  "blocks": [
+    {
+      "type": "table",
+      "columns": [
+        "Exercise",
+        "Sets",
+        "Load"
+      ],
+      "widths": [
+        5,
+        3,
+        3
+      ],
+      "rowLabels": false,
+      "rows": [
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "type": "stats",
+      "items": [
+        {
+          "label": "Total volume"
+        },
+        {
+          "label": "New best"
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "prompt": "How it felt"
+    }
+  ]
+}

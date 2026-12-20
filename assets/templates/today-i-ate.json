@@ -1,0 +1,72 @@
+{
+  "id": "today-i-ate",
+  "name": "Today I ate",
+  "group": "premium",
+  "tags": [
+    "playful"
+  ],
+  "title": "Today I ate",
+  "style": {
+    "font": "Manrope",
+    "fontSize": 15,
+    "ink": 4281285162,
+    "background": {
+      "kind": "design",
+      "design": "today-i-ate"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "Playfair Display",
+    "titleScale": 1.4,
+    "accent": 4283785802
+  },
+  "blocks": [
+    {
+      "type": "table",
+      "columns": [
+        "Meal",
+        "What I had"
+      ],
+      "widths": [
+        3,
+        5
+      ],
+      "rowLabels": true,
+      "rows": [
+        [
+          "Breakfast",
+          ""
+        ],
+        [
+          "Lunch",
+          ""
+        ],
+        [
+          "Merienda",
+          ""
+        ],
+        [
+          "Dinner",
+          ""
+        ]
+      ]
+    },
+    {
+      "type": "photo",
+      "shape": "rounded"
+    },
+    {
+      "type": "stats",
+      "items": [
+        {
+          "label": "Glasses of water"
+        },
+        {
+          "label": "Veg"
+        },
+        {
+          "label": "I feel"
+        }
+      ]
+    }
+  ]
+}

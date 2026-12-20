@@ -1,0 +1,90 @@
+{
+  "id": "recipe-card",
+  "name": "Recipe card",
+  "group": "premium",
+  "tags": [
+    "storyReady",
+    "playful"
+  ],
+  "title": "Today's recipe",
+  "style": {
+    "font": "Caveat",
+    "fontSize": 23,
+    "ink": 4282067488,
+    "background": {
+      "kind": "design",
+      "design": "recipe-card"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "DM Serif Display",
+    "titleScale": 1.1,
+    "accent": 4289216559
+  },
+  "blocks": [
+    {
+      "type": "photo",
+      "shape": "rounded"
+    },
+    {
+      "type": "stats",
+      "items": [
+        {
+          "label": "Serves"
+        },
+        {
+          "label": "Time"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "You need"
+    },
+    {
+      "type": "checklist",
+      "items": [
+        {},
+        {},
+        {}
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Steps"
+    },
+    {
+      "type": "table",
+      "columns": [
+        "",
+        "What to do"
+      ],
+      "widths": [
+        1,
+        8
+      ],
+      "rowLabels": true,
+      "rows": [
+        [
+          "1",
+          ""
+        ],
+        [
+          "2",
+          ""
+        ],
+        [
+          "3",
+          ""
+        ],
+        [
+          "4",
+          ""
+        ]
+      ]
+    },
+    {
+      "type": "rating",
+      "label": "Would I make it again?"
+    }
+  ]
+}

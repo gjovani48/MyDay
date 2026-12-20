@@ -1,0 +1,46 @@
+{
+  "id": "swiss-grid",
+  "name": "Swiss grid",
+  "group": "premium",
+  "tags": [
+    "storyReady",
+    "minimal"
+  ],
+  "title": "{weekday} {day}",
+  "style": {
+    "font": "Manrope",
+    "fontSize": 16,
+    "ink": 4280230945,
+    "background": {
+      "kind": "design",
+      "design": "swiss-grid"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "Manrope",
+    "titleScale": 1.8,
+    "accent": 4283389264
+  },
+  "blocks": [
+    {
+      "type": "paragraph"
+    },
+    {
+      "type": "photo",
+      "shape": "square"
+    },
+    {
+      "type": "stats",
+      "items": [
+        {
+          "label": "Walked"
+        },
+        {
+          "label": "Sunrise"
+        },
+        {
+          "label": "Feeling"
+        }
+      ]
+    }
+  ]
+}

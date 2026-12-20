@@ -1,0 +1,53 @@
+{
+  "id": "ride-report",
+  "name": "Ride report",
+  "group": "premium",
+  "tags": [
+    "storyReady",
+    "playful"
+  ],
+  "title": "Ride report",
+  "style": {
+    "font": "Caveat",
+    "fontSize": 23,
+    "ink": 4279648085,
+    "background": {
+      "kind": "design",
+      "design": "ride-report"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "Bodoni Moda",
+    "titleScale": 1.2,
+    "accent": 4280245370
+  },
+  "blocks": [
+    {
+      "type": "stats",
+      "items": [
+        {
+          "label": "Distance"
+        },
+        {
+          "label": "Average speed"
+        },
+        {
+          "label": "Ride time"
+        },
+        {
+          "label": "Elevation"
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "prompt": "The route"
+    },
+    {
+      "type": "photo",
+      "shape": "rounded"
+    },
+    {
+      "type": "paragraph"
+    }
+  ]
+}

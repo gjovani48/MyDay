@@ -1,0 +1,36 @@
+{
+  "id": "in-bloom",
+  "name": "Arched window",
+  "group": "premium",
+  "tags": [
+    "minimal"
+  ],
+  "title": "In bloom",
+  "style": {
+    "font": "Cormorant Garamond",
+    "fontSize": 21,
+    "ink": 4281680431,
+    "background": {
+      "kind": "design",
+      "design": "in-bloom"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "Italiana",
+    "titleScale": 1.4,
+    "accent": 4283194438,
+    "centered": true
+  },
+  "blocks": [
+    {
+      "type": "paragraph"
+    },
+    {
+      "type": "prompt",
+      "prompt": "What is growing in my life?"
+    },
+    {
+      "type": "prompt",
+      "prompt": "What I gave time to today"
+    }
+  ]
+}

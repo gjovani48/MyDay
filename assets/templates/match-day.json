@@ -1,0 +1,83 @@
+{
+  "id": "match-day",
+  "name": "Match day",
+  "group": "premium",
+  "tags": [
+    "moody",
+    "playful"
+  ],
+  "title": "Match day",
+  "style": {
+    "font": "Manrope",
+    "fontSize": 16,
+    "ink": 4294374378,
+    "background": {
+      "kind": "design",
+      "design": "match-day"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "Syne",
+    "titleScale": 1.3,
+    "accent": 4294107047
+  },
+  "blocks": [
+    {
+      "type": "stats",
+      "items": [
+        {
+          "label": "My team"
+        },
+        {
+          "label": "Rivals"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "columns": [
+        "Min",
+        "What happened"
+      ],
+      "widths": [
+        1,
+        5
+      ],
+      "rowLabels": false,
+      "rows": [
+        [
+          "",
+          ""
+        ],
+        [
+          "",
+          ""
+        ],
+        [
+          "",
+          ""
+        ],
+        [
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "type": "stats",
+      "items": [
+        {
+          "label": "Goals"
+        },
+        {
+          "label": "Assists"
+        },
+        {
+          "label": "My rating"
+        }
+      ]
+    },
+    {
+      "type": "paragraph"
+    }
+  ]
+}

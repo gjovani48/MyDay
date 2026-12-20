@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/theme/tokens.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../entries/data/blocks.dart';
+import '../../../entries/presentation/data_blocks.dart';
 import '../../../entries/presentation/page_photo.dart';
 import '../../../entries/presentation/page_text_styles.dart';
+import '../../../entries/presentation/photo_frame.dart';
 
 /// Callbacks a block uses to change the page.
 class BlockActions {
@@ -52,6 +54,7 @@ class BlockView extends StatelessWidget {
       ParagraphBlock b => PageTextField(
         text: b.text,
         style: styles.body,
+        textAlign: styles.align,
         hint: l10n.editorBodyHint,
         hintStyle: styles.hint,
         autofocus: autofocus,
@@ -60,6 +63,7 @@ class BlockView extends StatelessWidget {
       HeadingBlock b => PageTextField(
         text: b.text,
         style: styles.heading,
+        textAlign: styles.align,
         hint: l10n.editorHeadingHint,
         hintStyle: styles.heading.copyWith(color: styles.hint.color),
         autofocus: autofocus,
@@ -79,6 +83,13 @@ class BlockView extends StatelessWidget {
         child: Divider(color: styles.body.color!.withValues(alpha: 0.3), thickness: 1.5),
       ),
       PhotoBlock b => _PhotoView(block: b, styles: styles, actions: actions),
+      StatsBlock b => _StatsView(block: b, styles: styles, onChanged: actions.onChanged),
+      TableBlock b => _TableView(block: b, styles: styles, onChanged: actions.onChanged),
+      HoursBlock b => HoursGrid(
+        block: b,
+        styles: styles,
+        onTapHour: (hour) => actions.onChanged(b.next(hour)),
+      ),
       UnknownBlock _ => const SizedBox.shrink(),
     };
 
@@ -201,12 +212,13 @@ class _PromptView extends StatelessWidget {
       // Rounded up to a whole line, which leaves a gap before the next prompt.
       padding: const EdgeInsets.only(bottom: Space.sm),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(block.prompt, style: styles.body.copyWith(fontWeight: FontWeight.w700)),
+          Text(block.prompt, style: styles.question, textAlign: styles.align),
           PageTextField(
             text: block.answer,
             style: styles.body,
+            textAlign: styles.align,
             hint: context.l10n.editorAnswerHint,
             hintStyle: styles.hint,
             onChanged: (t) => actions.onChanged(block.copyWith(answer: t)),
@@ -350,7 +362,7 @@ class RatingView extends StatelessWidget {
       children: [
         PageTextField(
           text: block.label,
-          style: styles.body.copyWith(fontWeight: FontWeight.w700),
+          style: styles.question,
           hint: l10n.editorRatingHint,
           hintStyle: styles.hint,
           maxLines: 1,
@@ -359,7 +371,8 @@ class RatingView extends StatelessWidget {
         Semantics(
           label: l10n.ratingValue(block.value),
           container: true,
-          child: Row(
+          // Wraps on small phones, so the stars stay big enough to tap.
+          child: Wrap(
             children: [
               for (var star = 1; star <= 5; star++)
                 IconButton(
@@ -392,54 +405,50 @@ class _PhotoView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final ink = styles.body.color!;
-    final radius = BorderRadius.circular(Radii.card);
+    final isPolaroid = block.shape == PhotoShape.polaroid;
+    final captionStyle = isPolaroid ? PhotoFrame.captionStyle : styles.caption;
+    // An empty polaroid is white, whatever the page's ink.
+    final ink = isPolaroid ? captionStyle.color! : styles.body.color!;
 
-    final Widget content = block.hasPhoto
-        ? Column(
-            children: [
-              ClipRRect(
-                borderRadius: radius,
-                child: PagePhoto(
-                  photoId: block.photoId,
-                  label: block.caption.trim().isEmpty ? l10n.photo : block.caption,
-                ),
-              ),
-              const SizedBox(height: Space.xs),
-              PageTextField(
-                text: block.caption,
-                style: styles.caption,
-                hint: l10n.photoCaptionHint,
-                hintStyle: styles.caption.copyWith(color: styles.hint.color),
-                textAlign: TextAlign.center,
-                onChanged: (t) => actions.onChanged(block.copyWith(caption: t)),
-              ),
-            ],
-          )
-        : Material(
-            color: ink.withValues(alpha: 0.06),
-            shape: RoundedRectangleBorder(
-              borderRadius: radius,
-              side: BorderSide(color: ink.withValues(alpha: 0.3)),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: actions.onPickPhoto,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 120),
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.add_a_photo_outlined, color: ink),
-                      const SizedBox(height: Space.xs),
-                      Text(l10n.addPhoto, style: context.text.labelMedium?.copyWith(color: ink)),
-                    ],
+    final content = PhotoFrame(
+      block: block,
+      photo: block.hasPhoto
+          ? PagePhoto(
+              photoId: block.photoId,
+              label: block.caption.trim().isEmpty ? l10n.photo : block.caption,
+            )
+          : Material(
+              color: ink.withValues(alpha: 0.1),
+              child: InkWell(
+                onTap: actions.onPickPhoto,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: block.shape == PhotoShape.arch ? 200 : 120,
+                  ),
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.add_a_photo_outlined, color: ink),
+                        const SizedBox(height: Space.xs),
+                        Text(l10n.addPhoto, style: context.text.labelMedium?.copyWith(color: ink)),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          );
+      caption: block.hasPhoto
+          ? PageTextField(
+              text: block.caption,
+              style: captionStyle,
+              hint: l10n.photoCaptionHint,
+              hintStyle: captionStyle.copyWith(color: ink.withValues(alpha: 0.5)),
+              textAlign: TextAlign.center,
+              onChanged: (t) => actions.onChanged(block.copyWith(caption: t)),
+            )
+          : null,
+    );
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: Space.sm),
@@ -448,6 +457,164 @@ class _PhotoView extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Numbers side by side; both the number and its name can be changed.
+class _StatsView extends StatelessWidget {
+  const _StatsView({required this.block, required this.styles, required this.onChanged});
+
+  final StatsBlock block;
+  final PageTextStyles styles;
+  final ValueChanged<Block> onChanged;
+
+  void _set(int index, {String? value, String? label}) => onChanged(
+    block.copyWith(
+      items: [
+        for (final (i, item) in block.items.indexed)
+          i == index ? (value: value ?? item.value, label: label ?? item.label) : item,
+      ],
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final items = block.items;
+    return Column(
+      children: [
+        StatsLayout(
+          styles: styles,
+          count: items.length,
+          value: (i) => Semantics(
+            label: items[i].label,
+            child: PageTextField(
+              text: items[i].value,
+              style: styles.figure,
+              hint: '–',
+              hintStyle: styles.figure.copyWith(color: styles.hint.color),
+              maxLines: 1,
+              textInputAction: TextInputAction.next,
+              onChanged: (t) => _set(i, value: t),
+            ),
+          ),
+          label: (i) => PageTextField(
+            text: items[i].label,
+            style: styles.label,
+            hint: l10n.statLabelHint,
+            hintStyle: styles.label.copyWith(color: styles.hint.color),
+            maxLines: 2,
+            onChanged: (t) => _set(i, label: t),
+          ),
+        ),
+        _AddRemoveRow(
+          ink: styles.body.color!,
+          addLabel: l10n.addNumber,
+          removeLabel: l10n.removeLastNumber,
+          onAdd: items.length >= StatsBlock.maxItems
+              ? null
+              : () => onChanged(block.copyWith(items: [...items, (value: '', label: '')])),
+          onRemove: items.length <= 1
+              ? null
+              : () => onChanged(block.copyWith(items: items.sublist(0, items.length - 1))),
+        ),
+      ],
+    );
+  }
+}
+
+class _TableView extends StatelessWidget {
+  const _TableView({required this.block, required this.styles, required this.onChanged});
+
+  final TableBlock block;
+  final PageTextStyles styles;
+  final ValueChanged<Block> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final rows = block.rows;
+    return Column(
+      children: [
+        TableLayout(
+          block: block,
+          styles: styles,
+          header: (column) => PageTextField(
+            text: block.columns[column],
+            style: styles.label,
+            hint: l10n.tableColumnHint,
+            hintStyle: styles.label.copyWith(color: styles.hint.color),
+            maxLines: 1,
+            onChanged: (t) => onChanged(
+              block.copyWith(
+                columns: [for (final (c, name) in block.columns.indexed) c == column ? t : name],
+              ),
+            ),
+          ),
+          cell: (row, column) => Semantics(
+            label: block.columns[column],
+            child: PageTextField(
+              text: block.cell(row, column),
+              style: styles.body,
+              hint: '–',
+              hintStyle: styles.hint,
+              onChanged: (t) => onChanged(block.withCell(row, column, t)),
+            ),
+          ),
+        ),
+        _AddRemoveRow(
+          ink: styles.body.color!,
+          addLabel: l10n.addRow,
+          removeLabel: l10n.removeLastRow,
+          onAdd: () =>
+              onChanged(block.copyWith(rows: [...rows, List.filled(block.columns.length, '')])),
+          onRemove: rows.length <= 1
+              ? null
+              : () => onChanged(block.copyWith(rows: rows.sublist(0, rows.length - 1))),
+        ),
+      ],
+    );
+  }
+}
+
+/// Add and Remove last, under numbers and tables.
+class _AddRemoveRow extends StatelessWidget {
+  const _AddRemoveRow({
+    required this.ink,
+    required this.addLabel,
+    required this.removeLabel,
+    required this.onAdd,
+    required this.onRemove,
+  });
+
+  final Color ink;
+  final String addLabel;
+  final String removeLabel;
+  final VoidCallback? onAdd;
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Flexible(
+        child: TextButton.icon(
+          onPressed: onAdd,
+          style: TextButton.styleFrom(
+            foregroundColor: ink,
+            disabledForegroundColor: ink.withValues(alpha: 0.4),
+          ),
+          icon: const Icon(Icons.add_rounded, size: 18),
+          label: Text(addLabel),
+        ),
+      ),
+      IconButton(
+        tooltip: removeLabel,
+        onPressed: onRemove,
+        color: ink,
+        disabledColor: ink.withValues(alpha: 0.4),
+        icon: const Icon(Icons.remove_rounded, size: 18),
+      ),
+    ],
+  );
 }
 
 class _BlockMenu extends StatelessWidget {
@@ -481,6 +648,11 @@ class _BlockMenu extends StatelessWidget {
         'up' => onMove(-1),
         'down' => onMove(1),
         'width' => onChanged(photo!.copyWith(halfWidth: !photo!.halfWidth)),
+        'shape' => onChanged(
+          photo!.copyWith(
+            shape: PhotoShape.values[(photo!.shape.index + 1) % PhotoShape.values.length],
+          ),
+        ),
         _ => onRemove(),
       },
       itemBuilder: (context) => [
@@ -489,6 +661,7 @@ class _BlockMenu extends StatelessWidget {
             value: 'width',
             child: Text(photo.halfWidth ? l10n.photoFullWidth : l10n.photoHalfWidth),
           ),
+        if (photo != null) PopupMenuItem(value: 'shape', child: Text(l10n.photoNextFrame)),
         PopupMenuItem(value: 'up', enabled: canMoveUp, child: Text(l10n.blockMoveUp)),
         PopupMenuItem(value: 'down', enabled: canMoveDown, child: Text(l10n.blockMoveDown)),
         PopupMenuItem(value: 'remove', child: Text(l10n.blockRemove)),

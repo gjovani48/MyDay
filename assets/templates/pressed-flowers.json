@@ -1,0 +1,41 @@
+{
+  "id": "pressed-flowers",
+  "name": "Pressed flowers",
+  "group": "premium",
+  "tags": [
+    "minimal"
+  ],
+  "title": "Small joys",
+  "style": {
+    "font": "Cormorant Garamond",
+    "fontSize": 21,
+    "ink": 4282337850,
+    "background": {
+      "kind": "design",
+      "design": "pressed-flowers"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "Cormorant Garamond",
+    "titleScale": 1.5,
+    "titleItalic": true,
+    "accent": 4286534978,
+    "centered": true
+  },
+  "blocks": [
+    {
+      "type": "prompt",
+      "prompt": "i."
+    },
+    {
+      "type": "prompt",
+      "prompt": "ii."
+    },
+    {
+      "type": "prompt",
+      "prompt": "iii."
+    },
+    {
+      "type": "paragraph"
+    }
+  ]
+}

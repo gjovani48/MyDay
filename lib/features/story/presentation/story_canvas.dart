@@ -12,6 +12,7 @@ import '../../entries/presentation/mood.dart';
 import '../../entries/presentation/page_background.dart';
 import '../../entries/presentation/page_blocks.dart';
 import '../../entries/presentation/page_cover.dart';
+import '../../entries/presentation/page_design_art.dart';
 import '../../entries/presentation/page_photo.dart';
 import '../../entries/presentation/page_text_styles.dart';
 import '../application/story_capture.dart';
@@ -222,14 +223,15 @@ class _FullPage extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: Space.lg),
-                      ],
+                      ] else
+                        DesignBanner(style: entry.style),
                       Padding(
                         padding: const EdgeInsets.only(left: left, right: right),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             if (title.isNotEmpty) ...[
-                              Text(title, style: styles.title),
+                              Text(title, style: styles.title, textAlign: styles.align),
                               const SizedBox(height: Space.sm),
                             ],
                             PageBlocks(

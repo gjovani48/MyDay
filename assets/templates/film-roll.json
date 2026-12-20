@@ -1,0 +1,44 @@
+{
+  "id": "film-roll",
+  "name": "Film roll",
+  "group": "premium",
+  "tags": [
+    "storyReady",
+    "moody"
+  ],
+  "title": "Film roll",
+  "style": {
+    "font": "Space Mono",
+    "fontSize": 15,
+    "ink": 4294177260,
+    "background": {
+      "kind": "design",
+      "design": "film-roll"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "Syne",
+    "titleScale": 1.4,
+    "accent": 4292453441
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Roll {dayOfYear}"
+    },
+    {
+      "type": "photo",
+      "shape": "square"
+    },
+    {
+      "type": "photo",
+      "shape": "square"
+    },
+    {
+      "type": "photo",
+      "shape": "square"
+    },
+    {
+      "type": "paragraph"
+    }
+  ]
+}

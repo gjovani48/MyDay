@@ -1,0 +1,57 @@
+{
+  "id": "bake-notes",
+  "name": "Bake notes",
+  "group": "premium",
+  "tags": [
+    "playful"
+  ],
+  "title": "Bake notes",
+  "style": {
+    "font": "Caveat",
+    "fontSize": 23,
+    "ink": 4284101664,
+    "background": {
+      "kind": "design",
+      "design": "bake-notes"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "DM Serif Display",
+    "titleScale": 1.3,
+    "accent": 4288302880
+  },
+  "blocks": [
+    {
+      "type": "stats",
+      "items": [
+        {
+          "label": "Oven"
+        },
+        {
+          "label": "Bake"
+        },
+        {
+          "label": "Makes"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "What I changed this time"
+    },
+    {
+      "type": "checklist",
+      "items": [
+        {},
+        {},
+        {}
+      ]
+    },
+    {
+      "type": "rating",
+      "label": "How it turned out"
+    },
+    {
+      "type": "paragraph"
+    }
+  ]
+}

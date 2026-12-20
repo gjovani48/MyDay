@@ -5,9 +5,11 @@ import '../../../l10n/l10n.dart';
 import '../data/blocks.dart';
 import '../data/entry_style.dart';
 import '../data/page_palette.dart';
+import 'data_blocks.dart';
 import 'page_background.dart';
 import 'page_photo.dart';
 import 'page_text_styles.dart';
+import 'photo_frame.dart';
 
 /// A page's blocks, read-only: for template previews and stories.
 class PageBlocks extends StatelessWidget {
@@ -82,16 +84,16 @@ class _BlockContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final ink = styles.body.color!;
     return switch (block) {
-      ParagraphBlock(:final text) => Text(text, style: styles.body),
-      HeadingBlock(:final text) => Text(text, style: styles.heading),
+      ParagraphBlock(:final text) => Text(text, style: styles.body, textAlign: styles.align),
+      HeadingBlock(:final text) => Text(text, style: styles.heading, textAlign: styles.align),
       PromptBlock(:final prompt, :final answer) => Padding(
         // Rounded up to a whole line, which leaves a gap before the next one.
         padding: const EdgeInsets.only(bottom: Space.sm),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(prompt, style: styles.body.copyWith(fontWeight: FontWeight.w700)),
-            if (answer.isNotEmpty) Text(answer, style: styles.body),
+            Text(prompt, style: styles.question, textAlign: styles.align),
+            if (answer.isNotEmpty) Text(answer, style: styles.body, textAlign: styles.align),
           ],
         ),
       ),
@@ -118,8 +120,7 @@ class _BlockContent extends StatelessWidget {
       RatingBlock(:final label, :final value) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (label.isNotEmpty)
-            Text(label, style: styles.body.copyWith(fontWeight: FontWeight.w700)),
+          if (label.isNotEmpty) Text(label, style: styles.question),
           Row(
             children: [
               for (var star = 1; star <= 5; star++)
@@ -143,39 +144,43 @@ class _BlockContent extends StatelessWidget {
             constraints: BoxConstraints(maxWidth: maxPhotoWidth),
             child: FractionallySizedBox(
               widthFactor: b.halfWidth ? 0.5 : 1,
-              child: _photo(context, b, ink),
+              child: _photo(context, b),
             ),
           ),
         ),
       ),
+      StatsBlock(:final items) => StatsLayout(
+        styles: styles,
+        count: items.length,
+        value: (i) => Text(items[i].value.isEmpty ? '–' : items[i].value, style: styles.figure),
+        label: (i) => Text(items[i].label, style: styles.label),
+      ),
+      TableBlock b => TableLayout(
+        block: b,
+        styles: styles,
+        header: (c) => Text(b.columns[c], style: styles.label),
+        cell: (r, c) => Text(b.cell(r, c), style: styles.body),
+      ),
+      HoursBlock b => HoursGrid(block: b, styles: styles),
       UnknownBlock() => const SizedBox.shrink(),
     };
   }
 
-  Widget _photo(BuildContext context, PhotoBlock photo, Color ink) {
-    final radius = BorderRadius.circular(Radii.photo);
-    if (!photo.hasPhoto) {
-      return Container(
-        height: 120,
-        decoration: BoxDecoration(color: ink.withValues(alpha: 0.1), borderRadius: radius),
-        child: Icon(Icons.photo_outlined, color: ink),
-      );
-    }
+  Widget _photo(BuildContext context, PhotoBlock photo) {
     final caption = photo.caption.trim();
-    return Column(
-      children: [
-        ClipRRect(
-          borderRadius: radius,
-          child: PagePhoto(
-            photoId: photo.photoId,
-            label: caption.isEmpty ? context.l10n.photo : caption,
-          ),
-        ),
-        if (caption.isNotEmpty) ...[
-          const SizedBox(height: Space.xs),
-          Text(caption, style: styles.caption, textAlign: TextAlign.center),
-        ],
-      ],
+    final isPolaroid = photo.shape == PhotoShape.polaroid;
+    return PhotoFrame(
+      block: photo,
+      photo: photo.hasPhoto
+          ? PagePhoto(photoId: photo.photoId, label: caption.isEmpty ? context.l10n.photo : caption)
+          : SampleScene(shape: photo.shape),
+      caption: caption.isEmpty
+          ? null
+          : Text(
+              caption,
+              style: isPolaroid ? PhotoFrame.captionStyle : styles.caption,
+              textAlign: TextAlign.center,
+            ),
     );
   }
 }

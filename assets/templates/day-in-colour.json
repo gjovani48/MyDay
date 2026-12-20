@@ -1,0 +1,34 @@
+{
+  "id": "day-in-colour",
+  "name": "Day in colour",
+  "group": "premium",
+  "tags": [
+    "playful"
+  ],
+  "title": "24 hours, in colour",
+  "style": {
+    "font": "Caveat",
+    "fontSize": 23,
+    "ink": 4280230945,
+    "background": {
+      "kind": "design",
+      "design": "day-in-colour"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "DM Serif Display",
+    "titleScale": 1.1,
+    "accent": 4283389264
+  },
+  "blocks": [
+    {
+      "type": "hours"
+    },
+    {
+      "type": "prompt",
+      "prompt": "The best part"
+    },
+    {
+      "type": "paragraph"
+    }
+  ]
+}

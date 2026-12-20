@@ -216,6 +216,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get blockDivider => 'Divider';
 
   @override
+  String get blockNumbers => 'Numbers';
+
+  @override
+  String get blockTable => 'Table';
+
+  @override
+  String get statLabelHint => 'Name';
+
+  @override
+  String get addNumber => 'Add number';
+
+  @override
+  String get removeLastNumber => 'Remove last number';
+
+  @override
+  String get tableColumnHint => 'Column';
+
+  @override
+  String get addRow => 'Add row';
+
+  @override
+  String get removeLastRow => 'Remove last row';
+
+  @override
+  String get hourAsleep => 'Asleep';
+
+  @override
+  String get hourBright => 'Bright';
+
+  @override
+  String get hourCalm => 'Calm';
+
+  @override
+  String get hourFocused => 'Focused';
+
+  @override
+  String get hourLoved => 'Loved';
+
+  @override
+  String get hourWindingDown => 'Winding down';
+
+  @override
+  String get hourNone => 'not coloured';
+
+  @override
+  String hourSemantics(int hour, String mood) {
+    return '$hour:00, $mood';
+  }
+
+  @override
   String get blockOptions => 'Block options';
 
   @override
@@ -244,6 +294,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoHalfWidth => 'Half width';
+
+  @override
+  String get photoNextFrame => 'Change frame';
 
   @override
   String get photoError =>
@@ -291,6 +344,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backgroundPapers => 'Paper';
+
+  @override
+  String get backgroundDesigns => 'Designs';
 
   @override
   String get backgroundPhoto => 'Your photo';
@@ -482,6 +538,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupLife => 'Life';
+
+  @override
+  String get groupPremium => 'Premium';
+
+  @override
+  String get premiumHint => 'Designed pages, made to be shared.';
+
+  @override
+  String get tagStoryReady => 'Story-ready';
+
+  @override
+  String get tagMinimal => 'Minimal';
+
+  @override
+  String get tagMoody => 'Moody';
+
+  @override
+  String get tagPlayful => 'Playful';
 
   @override
   String get checklistItemDone => 'Done';

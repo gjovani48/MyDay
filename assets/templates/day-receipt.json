@@ -1,0 +1,78 @@
+{
+  "id": "day-receipt",
+  "name": "Day receipt",
+  "group": "premium",
+  "tags": [
+    "storyReady",
+    "playful"
+  ],
+  "title": "My day",
+  "style": {
+    "font": "Space Mono",
+    "fontSize": 15,
+    "ink": 4280230945,
+    "background": {
+      "kind": "design",
+      "design": "day-receipt"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "Space Mono",
+    "titleScale": 1.1,
+    "accent": 4284112473
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "{date} · Day #{dayOfYear}"
+    },
+    {
+      "type": "table",
+      "columns": [
+        "Qty",
+        "Item"
+      ],
+      "widths": [
+        1,
+        4
+      ],
+      "rowLabels": false,
+      "rows": [
+        [
+          "",
+          ""
+        ],
+        [
+          "",
+          ""
+        ],
+        [
+          "",
+          ""
+        ],
+        [
+          "",
+          ""
+        ],
+        [
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "prompt",
+      "prompt": "Total"
+    },
+    {
+      "type": "prompt",
+      "prompt": "Paid with"
+    },
+    {
+      "type": "paragraph",
+      "text": "Thank you, come again tomorrow."
+    }
+  ]
+}

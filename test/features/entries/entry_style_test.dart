@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:myday/features/entries/data/entry_style.dart';
+import 'package:myday/features/entries/data/page_designs.dart';
 import 'package:myday/features/entries/data/page_palette.dart';
 
 void main() {
@@ -19,6 +20,7 @@ void main() {
       PageBackground.gradient('ocean'),
       PageBackground.paper('grid', color: 0xFFFFF0C9),
       PageBackground.photo('photo-1'),
+      PageBackground.design('film-roll'),
     ]) {
       expect(PageBackground.fromJson(background.toJson()), background);
     }
@@ -28,6 +30,24 @@ void main() {
     const lined = PageBackground.paper('lined');
     expect(PageBackground.fromJson({'kind': 'gradient', 'gradient': 'lava'}), lined);
     expect(PageBackground.fromJson({'kind': 'paper', 'texture': 'silk'}), lined);
+    expect(PageBackground.fromJson({'kind': 'design', 'design': 'lava'}), lined);
+  });
+
+  test('a designed style survives a round trip, and a new font replaces its title font', () {
+    const style = EntryStyle(
+      background: PageBackground.design('moon-journal'),
+      titleFont: 'Italiana',
+      titleScale: 1.2,
+      accent: 0xFFE9D9A6,
+      centered: true,
+    );
+    final read = EntryStyle.fromJson(style.toJson());
+    expect(read.toJson(), style.toJson());
+    expect(read.titleFont, 'Italiana');
+    expect(read.withFont('Caveat').titleFont, isNull);
+    // Light gold can't be read on cream, so labels fall back to the ink.
+    final onCream = read.withBackground(const PageBackground.color(0xFFFFFDF8));
+    expect(onCream.readableAccent, onCream.ink);
   });
 
   test('text is readable with any ink on any background', () {
@@ -35,6 +55,7 @@ void main() {
       for (final c in pageColors.values) PageBackground.color(c),
       for (final g in pageGradients.keys) PageBackground.gradient(g),
       for (final t in pageTextures) PageBackground.paper(t),
+      for (final d in pageDesigns.keys) PageBackground.design(d),
       const PageBackground.photo('p'),
     ];
     for (final background in backgrounds) {

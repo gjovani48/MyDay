@@ -1,0 +1,40 @@
+{
+  "id": "golden-hour",
+  "name": "Golden hour",
+  "group": "premium",
+  "tags": [
+    "storyReady",
+    "minimal"
+  ],
+  "title": "Golden hour",
+  "style": {
+    "font": "Cormorant Garamond",
+    "fontSize": 21,
+    "ink": 4283051554,
+    "background": {
+      "kind": "design",
+      "design": "golden-hour"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "Bodoni Moda",
+    "titleScale": 1.2,
+    "accent": 4285218604,
+    "centered": true
+  },
+  "blocks": [
+    {
+      "type": "photo",
+      "shape": "arch"
+    },
+    {
+      "type": "paragraph"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "prompt",
+      "prompt": "The light today was…"
+    }
+  ]
+}

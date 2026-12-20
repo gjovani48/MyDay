@@ -19,6 +19,14 @@ String templateGroupLabel(AppLocalizations l10n, TemplateGroup group) => switch 
   TemplateGroup.growth => l10n.groupGrowth,
   TemplateGroup.moments => l10n.groupMoments,
   TemplateGroup.life => l10n.groupLife,
+  TemplateGroup.premium => l10n.groupPremium,
+};
+
+String _tagLabel(AppLocalizations l10n, TemplateTag tag) => switch (tag) {
+  TemplateTag.storyReady => l10n.tagStoryReady,
+  TemplateTag.minimal => l10n.tagMinimal,
+  TemplateTag.moody => l10n.tagMoody,
+  TemplateTag.playful => l10n.tagPlayful,
 };
 
 /// Where every new page starts: a blank page, or one of the templates.
@@ -37,16 +45,22 @@ class _TemplatePickerScreenState extends ConsumerState<TemplatePickerScreen> {
   /// Null shows every group.
   TemplateGroup? _group;
 
+  /// Narrows down the premium templates; null shows them all.
+  TemplateTag? _tag;
+
   Future<void> _preview(PageTemplate template) async {
     final use = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       // Over the nav bar, not behind it.
       useRootNavigator: true,
-      builder: (_) => _PreviewSheet(template: template),
+      builder: (_) => _PreviewSheet(template: template, date: _date),
     );
     if (use == true && mounted) _start(template.id);
   }
+
+  /// The day a new page would be for.
+  DateTime get _date => widget.date ?? ref.read(clockProvider)();
 
   void _start([String? templateId]) => switch (widget.date) {
     // The tab stays where it is, so Back returns to it.
@@ -60,7 +74,7 @@ class _TemplatePickerScreenState extends ConsumerState<TemplatePickerScreen> {
     final async = ref.watch(templatesProvider);
     final templates = [
       for (final t in async.value ?? const <PageTemplate>[])
-        if (_group == null || t.group == _group) t,
+        if ((_group == null || t.group == _group) && (_tag == null || t.tags.contains(_tag))) t,
     ];
     // Taller tiles when the phone's text is larger, so names still fit.
     final scaler = MediaQuery.textScalerOf(context);
@@ -68,6 +82,7 @@ class _TemplatePickerScreenState extends ConsumerState<TemplatePickerScreen> {
     final colors = context.colors;
     final isTab = widget.date == null;
     final total = async.value?.length ?? 0;
+    final isPremium = _group == TemplateGroup.premium;
 
     return Scaffold(
       body: DotGridPaper(
@@ -113,7 +128,11 @@ class _TemplatePickerScreenState extends ConsumerState<TemplatePickerScreen> {
                   child: Row(
                     spacing: Space.sm,
                     children: [
-                      for (final group in [null, ...TemplateGroup.values])
+                      for (final group in [
+                        null,
+                        TemplateGroup.premium,
+                        ...TemplateGroup.values.where((g) => g != TemplateGroup.premium),
+                      ])
                         ChoiceChip(
                           label: Text(
                             group == null ? l10n.groupAll : templateGroupLabel(l10n, group),
@@ -124,7 +143,10 @@ class _TemplatePickerScreenState extends ConsumerState<TemplatePickerScreen> {
                           selectedColor: colors.charcoal,
                           showCheckmark: false,
                           selected: _group == group,
-                          onSelected: (_) => setState(() => _group = group),
+                          onSelected: (_) => setState(() {
+                            _group = group;
+                            _tag = null;
+                          }),
                         ),
                     ],
                   ),
@@ -140,6 +162,21 @@ class _TemplatePickerScreenState extends ConsumerState<TemplatePickerScreen> {
                       _group == null ? l10n.allTemplates : templateGroupLabel(l10n, _group!),
                       style: context.text.titleMedium,
                     ),
+                    if (isPremium) ...[
+                      Text(l10n.premiumHint, style: context.text.bodySmall),
+                      const SizedBox(height: Space.sm),
+                      Wrap(
+                        spacing: Space.sm,
+                        children: [
+                          for (final tag in TemplateTag.values)
+                            FilterChip(
+                              label: Text(_tagLabel(l10n, tag)),
+                              selected: _tag == tag,
+                              onSelected: (on) => setState(() => _tag = on ? tag : null),
+                            ),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: Space.md),
                     if (async.hasError) Text(l10n.loadError),
                   ],
@@ -157,12 +194,14 @@ class _TemplatePickerScreenState extends ConsumerState<TemplatePickerScreen> {
                     maxCrossAxisExtent: 260,
                     crossAxisSpacing: Space.md,
                     mainAxisSpacing: Space.lg,
-                    mainAxisExtent: 150 + labelHeight,
+                    // Premium pages are worth a longer look.
+                    mainAxisExtent: (isPremium ? 226 : 150) + labelHeight,
                   ),
                   itemCount: templates.length,
                   itemBuilder: (context, i) => _TemplateTile(
                     key: ValueKey(templates[i].id),
                     template: templates[i],
+                    date: _date,
                     onTap: () => _preview(templates[i]),
                   ),
                 ),
@@ -251,9 +290,10 @@ class _DashedBorderPainter extends CustomPainter {
 
 /// The top of the template's page, with a folded corner.
 class _TemplateTile extends StatelessWidget {
-  const _TemplateTile({super.key, required this.template, required this.onTap});
+  const _TemplateTile({super.key, required this.template, required this.date, required this.onTap});
 
   final PageTemplate template;
+  final DateTime date;
   final VoidCallback onTap;
 
   @override
@@ -274,7 +314,11 @@ class _TemplateTile extends StatelessWidget {
               child: DogEar(
                 foldColor: colors.track,
                 borderColor: colors.line,
-                child: PagePreview(style: template.style, blocks: template.createBlocks()),
+                child: PagePreview(
+                  style: template.style,
+                  title: template.titleFor(date),
+                  blocks: template.createBlocks(date),
+                ),
               ),
             ),
             const SizedBox(height: Space.sm),
@@ -297,9 +341,10 @@ class _TemplateTile extends StatelessWidget {
 }
 
 class _PreviewSheet extends StatelessWidget {
-  const _PreviewSheet({required this.template});
+  const _PreviewSheet({required this.template, required this.date});
 
   final PageTemplate template;
+  final DateTime date;
 
   @override
   Widget build(BuildContext context) {
@@ -322,7 +367,11 @@ class _PreviewSheet extends StatelessWidget {
               Expanded(
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(Radii.card),
-                  child: PagePreview(style: template.style, blocks: template.createBlocks()),
+                  child: PagePreview(
+                    style: template.style,
+                    title: template.titleFor(date),
+                    blocks: template.createBlocks(date),
+                  ),
                 ),
               ),
               const SizedBox(height: Space.lg),

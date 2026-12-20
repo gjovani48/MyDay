@@ -1,0 +1,50 @@
+{
+  "id": "slow-morning",
+  "name": "Coffee notes",
+  "group": "premium",
+  "tags": [
+    "storyReady",
+    "minimal"
+  ],
+  "title": "Slow morning",
+  "style": {
+    "font": "Caveat",
+    "fontSize": 23,
+    "ink": 4283118628,
+    "background": {
+      "kind": "design",
+      "design": "slow-morning"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "DM Serif Display",
+    "titleScale": 1.2,
+    "accent": 4285419321
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Before the day began"
+    },
+    {
+      "type": "photo",
+      "shape": "arch"
+    },
+    {
+      "type": "paragraph"
+    },
+    {
+      "type": "stats",
+      "items": [
+        {
+          "label": "Cups"
+        },
+        {
+          "label": "Pages read"
+        },
+        {
+          "label": "Playing"
+        }
+      ]
+    }
+  ]
+}

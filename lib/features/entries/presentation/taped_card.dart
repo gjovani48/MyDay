@@ -2,7 +2,6 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
-import '../../../app/theme/page_fonts.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../app/widgets/journal_paper.dart';
 import '../../../l10n/l10n.dart';
@@ -71,11 +70,11 @@ class TapedCard extends StatelessWidget {
                       const SizedBox(height: Space.sm),
                       Text(
                         title,
-                        style: pageFontStyle(
-                          entry.style.font,
-                          fontSize: entry.style.font == 'Caveat' ? 22 : 17,
+                        style: PageTextStyles.of(entry.style).title.copyWith(
+                          fontSize: (entry.style.titleFont ?? entry.style.font) == 'Caveat'
+                              ? 22
+                              : 17,
                           color: colors.ink,
-                          fontWeight: FontWeight.w700,
                           height: 1.2,
                         ),
                         maxLines: 1,

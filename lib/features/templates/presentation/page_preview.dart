@@ -5,18 +5,22 @@ import '../../entries/data/blocks.dart';
 import '../../entries/data/entry_style.dart';
 import '../../entries/presentation/page_background.dart';
 import '../../entries/presentation/page_blocks.dart';
+import '../../entries/presentation/page_design_art.dart';
+import '../../entries/presentation/page_text_styles.dart';
 
 /// A read-only look at a page, drawn at phone width and shrunk to fit.
 class PagePreview extends StatelessWidget {
-  const PagePreview({super.key, required this.style, required this.blocks});
+  const PagePreview({super.key, required this.style, required this.blocks, this.title = ''});
 
   final EntryStyle style;
   final List<Block> blocks;
+  final String title;
 
   static const _pageWidth = 340.0;
 
   @override
   Widget build(BuildContext context) {
+    final styles = PageTextStyles.of(style);
     final page = PageBlocks(
       style: style,
       blocks: blocks,
@@ -45,8 +49,30 @@ class PagePreview extends StatelessWidget {
                     // Long pages just run off the bottom.
                     SingleChildScrollView(
                       physics: const NeverScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(Space.xxl, Space.xl, Space.screen, 0),
-                      child: page,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          DesignBanner(style: style),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              Space.xxl,
+                              Space.xl,
+                              Space.screen,
+                              0,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (title.isNotEmpty) ...[
+                                  Text(title, style: styles.title, textAlign: styles.align),
+                                  const SizedBox(height: Space.md),
+                                ],
+                                page,
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),

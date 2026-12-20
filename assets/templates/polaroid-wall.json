@@ -1,0 +1,43 @@
+{
+  "id": "polaroid-wall",
+  "name": "Polaroid wall",
+  "group": "premium",
+  "tags": [
+    "storyReady",
+    "playful"
+  ],
+  "title": "Weekend proof",
+  "style": {
+    "font": "Caveat",
+    "fontSize": 23,
+    "ink": 4281213976,
+    "background": {
+      "kind": "design",
+      "design": "polaroid-wall"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "DM Serif Display",
+    "titleScale": 1.2
+  },
+  "blocks": [
+    {
+      "type": "photo",
+      "shape": "polaroid"
+    },
+    {
+      "type": "photo",
+      "shape": "polaroid"
+    },
+    {
+      "type": "photo",
+      "shape": "polaroid"
+    },
+    {
+      "type": "photo",
+      "shape": "polaroid"
+    },
+    {
+      "type": "paragraph"
+    }
+  ]
+}

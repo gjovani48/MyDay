@@ -1,0 +1,40 @@
+{
+  "id": "postcard",
+  "name": "Postcard",
+  "group": "premium",
+  "tags": [
+    "storyReady",
+    "playful"
+  ],
+  "title": "Greetings from…",
+  "style": {
+    "font": "Caveat",
+    "fontSize": 23,
+    "ink": 4281088591,
+    "background": {
+      "kind": "design",
+      "design": "postcard"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "DM Serif Display",
+    "titleScale": 1.1,
+    "titleItalic": true
+  },
+  "blocks": [
+    {
+      "type": "photo",
+      "shape": "square"
+    },
+    {
+      "type": "paragraph"
+    },
+    {
+      "type": "prompt",
+      "prompt": "To: future me"
+    },
+    {
+      "type": "prompt",
+      "prompt": "Wish you were here because"
+    }
+  ]
+}

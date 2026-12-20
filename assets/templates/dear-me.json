@@ -1,0 +1,39 @@
+{
+  "id": "dear-me",
+  "name": "Dear me",
+  "group": "premium",
+  "tags": [
+    "minimal"
+  ],
+  "title": "Dear me,",
+  "style": {
+    "font": "Homemade Apple",
+    "fontSize": 16,
+    "ink": 4281088591,
+    "background": {
+      "kind": "design",
+      "design": "dear-me"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "Homemade Apple",
+    "titleScale": 1.1
+  },
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "A year from now, I hope you…"
+    },
+    {
+      "type": "prompt",
+      "prompt": "Today you…"
+    },
+    {
+      "type": "prompt",
+      "prompt": "Keep this:"
+    },
+    {
+      "type": "paragraph",
+      "text": "Love, me"
+    }
+  ]
+}

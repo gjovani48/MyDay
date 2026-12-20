@@ -217,5 +217,6 @@ IconData _groupIcon(TemplateGroup? group) => switch (group) {
   TemplateGroup.growth => Icons.trending_up_rounded,
   TemplateGroup.moments => Icons.auto_awesome_outlined,
   TemplateGroup.life => Icons.favorite_border_rounded,
+  TemplateGroup.premium => Icons.auto_stories_outlined,
   null => Icons.edit_outlined,
 };

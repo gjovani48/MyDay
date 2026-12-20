@@ -463,6 +463,102 @@ abstract class AppLocalizations {
   /// **'Divider'**
   String get blockDivider;
 
+  /// No description provided for @blockNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers'**
+  String get blockNumbers;
+
+  /// No description provided for @blockTable.
+  ///
+  /// In en, this message translates to:
+  /// **'Table'**
+  String get blockTable;
+
+  /// No description provided for @statLabelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get statLabelHint;
+
+  /// No description provided for @addNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Add number'**
+  String get addNumber;
+
+  /// No description provided for @removeLastNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove last number'**
+  String get removeLastNumber;
+
+  /// No description provided for @tableColumnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Column'**
+  String get tableColumnHint;
+
+  /// No description provided for @addRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Add row'**
+  String get addRow;
+
+  /// No description provided for @removeLastRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove last row'**
+  String get removeLastRow;
+
+  /// No description provided for @hourAsleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Asleep'**
+  String get hourAsleep;
+
+  /// No description provided for @hourBright.
+  ///
+  /// In en, this message translates to:
+  /// **'Bright'**
+  String get hourBright;
+
+  /// No description provided for @hourCalm.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm'**
+  String get hourCalm;
+
+  /// No description provided for @hourFocused.
+  ///
+  /// In en, this message translates to:
+  /// **'Focused'**
+  String get hourFocused;
+
+  /// No description provided for @hourLoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Loved'**
+  String get hourLoved;
+
+  /// No description provided for @hourWindingDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Winding down'**
+  String get hourWindingDown;
+
+  /// No description provided for @hourNone.
+  ///
+  /// In en, this message translates to:
+  /// **'not coloured'**
+  String get hourNone;
+
+  /// No description provided for @hourSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{hour}:00, {mood}'**
+  String hourSemantics(int hour, String mood);
+
   /// No description provided for @blockOptions.
   ///
   /// In en, this message translates to:
@@ -522,6 +618,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Half width'**
   String get photoHalfWidth;
+
+  /// No description provided for @photoNextFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Change frame'**
+  String get photoNextFrame;
 
   /// No description provided for @photoError.
   ///
@@ -612,6 +714,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paper'**
   String get backgroundPapers;
+
+  /// No description provided for @backgroundDesigns.
+  ///
+  /// In en, this message translates to:
+  /// **'Designs'**
+  String get backgroundDesigns;
 
   /// No description provided for @backgroundPhoto.
   ///
@@ -984,6 +1092,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Life'**
   String get groupLife;
+
+  /// No description provided for @groupPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get groupPremium;
+
+  /// No description provided for @premiumHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Designed pages, made to be shared.'**
+  String get premiumHint;
+
+  /// No description provided for @tagStoryReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Story-ready'**
+  String get tagStoryReady;
+
+  /// No description provided for @tagMinimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimal'**
+  String get tagMinimal;
+
+  /// No description provided for @tagMoody.
+  ///
+  /// In en, this message translates to:
+  /// **'Moody'**
+  String get tagMoody;
+
+  /// No description provided for @tagPlayful.
+  ///
+  /// In en, this message translates to:
+  /// **'Playful'**
+  String get tagPlayful;
 
   /// No description provided for @checklistItemDone.
   ///

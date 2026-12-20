@@ -63,6 +63,7 @@ class Entry {
           PhotoBlock(:final hasPhoto) => hasPhoto,
           RatingBlock(:final value) => value > 0,
           ChecklistBlock(:final items) => items.any((i) => i.checked),
+          HoursBlock(:final isFilled) => isFilled,
           UnknownBlock() => true,
           _ => false,
         },

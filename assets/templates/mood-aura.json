@@ -1,0 +1,38 @@
+{
+  "id": "mood-aura",
+  "name": "Mood aura",
+  "group": "premium",
+  "tags": [
+    "storyReady",
+    "minimal"
+  ],
+  "title": "Today's aura",
+  "style": {
+    "font": "Manrope",
+    "fontSize": 16,
+    "ink": 4282004784,
+    "background": {
+      "kind": "design",
+      "design": "mood-aura"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "DM Serif Display",
+    "titleScale": 1.6,
+    "titleItalic": true,
+    "accent": 4284369472,
+    "centered": true
+  },
+  "blocks": [
+    {
+      "type": "prompt",
+      "prompt": "One word for today"
+    },
+    {
+      "type": "prompt",
+      "prompt": "The colours I felt, and why"
+    },
+    {
+      "type": "paragraph"
+    }
+  ]
+}

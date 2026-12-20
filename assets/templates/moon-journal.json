@@ -1,0 +1,41 @@
+{
+  "id": "moon-journal",
+  "name": "Moon journal",
+  "group": "premium",
+  "tags": [
+    "moody"
+  ],
+  "title": "Night thoughts",
+  "style": {
+    "font": "Cormorant Garamond",
+    "fontSize": 21,
+    "ink": 4294175698,
+    "background": {
+      "kind": "design",
+      "design": "moon-journal"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "Italiana",
+    "titleScale": 1.2,
+    "accent": 4293515686,
+    "centered": true
+  },
+  "blocks": [
+    {
+      "type": "prompt",
+      "prompt": "I want to remember"
+    },
+    {
+      "type": "prompt",
+      "prompt": "Grateful for"
+    },
+    {
+      "type": "prompt",
+      "prompt": "A dream"
+    },
+    {
+      "type": "prompt",
+      "prompt": "Intention for tomorrow"
+    }
+  ]
+}

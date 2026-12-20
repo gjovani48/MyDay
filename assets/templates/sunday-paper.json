@@ -1,0 +1,56 @@
+{
+  "id": "sunday-paper",
+  "name": "Sunday paper",
+  "group": "premium",
+  "tags": [
+    "storyReady",
+    "playful"
+  ],
+  "title": "The Daily Me",
+  "style": {
+    "font": "Cormorant Garamond",
+    "fontSize": 20,
+    "ink": 4280230945,
+    "background": {
+      "kind": "design",
+      "design": "sunday-paper"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "Playfair Display",
+    "titleScale": 1.3,
+    "accent": 4283386432
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Vol. {dayOfYear} · {weekday}"
+    },
+    {
+      "type": "prompt",
+      "prompt": "Headline"
+    },
+    {
+      "type": "photo",
+      "shape": "square"
+    },
+    {
+      "type": "prompt",
+      "prompt": "What happened"
+    },
+    {
+      "type": "prompt",
+      "prompt": "What the experts say"
+    },
+    {
+      "type": "stats",
+      "items": [
+        {
+          "label": "Weather"
+        },
+        {
+          "label": "Mood"
+        }
+      ]
+    }
+  ]
+}

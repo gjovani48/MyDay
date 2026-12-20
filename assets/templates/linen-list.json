@@ -1,0 +1,48 @@
+{
+  "id": "linen-list",
+  "name": "Linen list",
+  "group": "premium",
+  "tags": [
+    "minimal"
+  ],
+  "title": "Reset & restore",
+  "style": {
+    "font": "Cormorant Garamond",
+    "fontSize": 21,
+    "ink": 4281215524,
+    "background": {
+      "kind": "design",
+      "design": "linen-list"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "Bodoni Moda",
+    "titleScale": 1.2,
+    "accent": 4285224754
+  },
+  "blocks": [
+    {
+      "type": "checklist",
+      "items": [
+        {
+          "text": "Fresh sheets, open windows"
+        },
+        {
+          "text": "Long walk without a phone"
+        },
+        {
+          "text": "Meal prep for the week"
+        },
+        {
+          "text": "Face mask and an early night"
+        },
+        {
+          "text": "Write three intentions"
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "prompt": "Rest feels like"
+    }
+  ]
+}

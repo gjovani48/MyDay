@@ -1,0 +1,59 @@
+{
+  "id": "table-for-two",
+  "name": "Table for two",
+  "group": "premium",
+  "tags": [
+    "storyReady",
+    "moody"
+  ],
+  "title": "Table for two",
+  "style": {
+    "font": "Cormorant Garamond",
+    "fontSize": 21,
+    "ink": 4294307554,
+    "background": {
+      "kind": "design",
+      "design": "table-for-two"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "Bodoni Moda",
+    "titleScale": 1.3,
+    "titleItalic": true,
+    "accent": 4294107047
+  },
+  "blocks": [
+    {
+      "type": "prompt",
+      "prompt": "The place"
+    },
+    {
+      "type": "rating",
+      "label": "Starter"
+    },
+    {
+      "type": "rating",
+      "label": "Main"
+    },
+    {
+      "type": "rating",
+      "label": "Dessert"
+    },
+    {
+      "type": "stats",
+      "items": [
+        {
+          "label": "Food"
+        },
+        {
+          "label": "Vibe"
+        },
+        {
+          "label": "Price"
+        }
+      ]
+    },
+    {
+      "type": "paragraph"
+    }
+  ]
+}

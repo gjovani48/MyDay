@@ -1,0 +1,50 @@
+{
+  "id": "bento-day",
+  "name": "Bento day",
+  "group": "premium",
+  "tags": [
+    "minimal",
+    "playful"
+  ],
+  "title": "Today, in boxes",
+  "style": {
+    "font": "Manrope",
+    "fontSize": 16,
+    "ink": 4280230945,
+    "background": {
+      "kind": "design",
+      "design": "bento-day"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "Manrope",
+    "titleScale": 1.1,
+    "accent": 4283394898
+  },
+  "blocks": [
+    {
+      "type": "photo",
+      "shape": "rounded"
+    },
+    {
+      "type": "stats",
+      "items": [
+        {
+          "label": "Mood"
+        },
+        {
+          "label": "Weather"
+        },
+        {
+          "label": "Steps"
+        },
+        {
+          "label": "Song of the day"
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "prompt": "One line"
+    }
+  ]
+}

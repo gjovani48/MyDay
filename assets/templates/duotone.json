@@ -1,0 +1,40 @@
+{
+  "id": "duotone",
+  "name": "Duotone",
+  "group": "premium",
+  "tags": [
+    "storyReady",
+    "moody"
+  ],
+  "title": "City lights & me",
+  "style": {
+    "font": "Manrope",
+    "fontSize": 16,
+    "ink": 4294439128,
+    "background": {
+      "kind": "design",
+      "design": "duotone"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "Syne",
+    "titleScale": 1.5,
+    "accent": 4294108340
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Day {dayOfYear}"
+    },
+    {
+      "type": "paragraph"
+    },
+    {
+      "type": "photo",
+      "shape": "square"
+    },
+    {
+      "type": "prompt",
+      "prompt": "A window I walked past"
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/entry_style.dart';
 import '../data/page_palette.dart';
+import 'page_design_art.dart';
 import 'page_photo.dart';
 
 /// Fills its space with a page's background. Ruled lines are drawn by
@@ -33,6 +34,16 @@ class PageBackdrop extends StatelessWidget {
             ],
           ),
         ),
+      ),
+      BackgroundKind.design => DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(background.design!.top), Color(background.design!.bottom)],
+          ),
+        ),
+        child: CustomPaint(painter: DesignPainter(background.designId!, scale: scale)),
       ),
       BackgroundKind.photo => Stack(
         fit: StackFit.expand,

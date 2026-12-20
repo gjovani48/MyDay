@@ -1,0 +1,63 @@
+{
+  "id": "gratitude-bloom",
+  "name": "Gratitude bloom",
+  "group": "premium",
+  "tags": [
+    "minimal",
+    "playful"
+  ],
+  "title": "Five good things",
+  "style": {
+    "font": "Cormorant Garamond",
+    "fontSize": 21,
+    "ink": 4282004784,
+    "background": {
+      "kind": "design",
+      "design": "gratitude-bloom"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "DM Serif Display",
+    "titleScale": 1.1,
+    "accent": 4286207264,
+    "centered": true
+  },
+  "blocks": [
+    {
+      "type": "table",
+      "columns": [
+        "",
+        "Today I am grateful for"
+      ],
+      "widths": [
+        1,
+        8
+      ],
+      "rowLabels": true,
+      "rows": [
+        [
+          "1",
+          ""
+        ],
+        [
+          "2",
+          ""
+        ],
+        [
+          "3",
+          ""
+        ],
+        [
+          "4",
+          ""
+        ],
+        [
+          "5",
+          ""
+        ]
+      ]
+    },
+    {
+      "type": "paragraph"
+    }
+  ]
+}

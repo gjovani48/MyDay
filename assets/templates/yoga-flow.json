@@ -1,0 +1,76 @@
+{
+  "id": "yoga-flow",
+  "name": "Yoga flow",
+  "group": "premium",
+  "tags": [
+    "minimal"
+  ],
+  "title": "Slow flow",
+  "style": {
+    "font": "Cormorant Garamond",
+    "fontSize": 21,
+    "ink": 4283053378,
+    "background": {
+      "kind": "design",
+      "design": "yoga-flow"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "Cormorant Garamond",
+    "titleScale": 1.6,
+    "titleItalic": true,
+    "accent": 4285419361
+  },
+  "blocks": [
+    {
+      "type": "table",
+      "columns": [
+        "",
+        "Pose",
+        "Hold"
+      ],
+      "widths": [
+        1,
+        5,
+        3
+      ],
+      "rowLabels": true,
+      "rows": [
+        [
+          "1",
+          "",
+          ""
+        ],
+        [
+          "2",
+          "",
+          ""
+        ],
+        [
+          "3",
+          "",
+          ""
+        ],
+        [
+          "4",
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "type": "stats",
+      "items": [
+        {
+          "label": "Before"
+        },
+        {
+          "label": "After"
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "prompt": "What I let go of"
+    }
+  ]
+}

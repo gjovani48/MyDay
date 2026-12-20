@@ -16,6 +16,7 @@ import '../../entries/data/page_palette.dart';
 import '../../entries/presentation/mood.dart';
 import '../../entries/presentation/page_background.dart';
 import '../../entries/presentation/page_cover.dart';
+import '../../entries/presentation/page_design_art.dart';
 import '../../entries/presentation/page_text_styles.dart';
 import '../../templates/application/template_providers.dart';
 import '../application/editor_controller.dart';
@@ -292,7 +293,9 @@ class _EditorBody extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (entry.coverPhotoId case final cover?)
-                    PageCover(photoId: cover, frame: style.coverStyle),
+                    PageCover(photoId: cover, frame: style.coverStyle)
+                  else
+                    DesignBanner(style: style),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
                       Space.xxl,
@@ -312,6 +315,7 @@ class _EditorBody extends ConsumerWidget {
                         PageTextField(
                           text: entry.title,
                           style: styles.title,
+                          textAlign: styles.align,
                           hint: context.l10n.editorTitleHint,
                           hintStyle: styles.title.copyWith(color: styles.hint.color),
                           autofocus: isNew,
@@ -563,6 +567,8 @@ class _EditorToolbar extends StatelessWidget {
                     _blockItem(Icons.title_rounded, l10n.blockHeading, HeadingBlock.empty),
                     _blockItem(Icons.checklist_rounded, l10n.blockChecklist, ChecklistBlock.empty),
                     _blockItem(Icons.star_outline_rounded, l10n.blockRating, RatingBlock.empty),
+                    _blockItem(Icons.pin_outlined, l10n.blockNumbers, StatsBlock.empty),
+                    _blockItem(Icons.table_rows_outlined, l10n.blockTable, TableBlock.empty),
                     _blockItem(
                       Icons.horizontal_rule_rounded,
                       l10n.blockDivider,

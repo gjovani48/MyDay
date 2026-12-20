@@ -1,0 +1,52 @@
+{
+  "id": "cover-story",
+  "name": "Cover story",
+  "group": "premium",
+  "tags": [
+    "storyReady",
+    "moody"
+  ],
+  "title": "The cover story",
+  "style": {
+    "font": "Manrope",
+    "fontSize": 16,
+    "ink": 4294439914,
+    "background": {
+      "kind": "design",
+      "design": "cover-story"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "Bodoni Moda",
+    "titleScale": 2,
+    "accent": 4294107047
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Issue {dayOfYear} · {weekday}"
+    },
+    {
+      "type": "photo",
+      "shape": "square"
+    },
+    {
+      "type": "prompt",
+      "prompt": "The headline"
+    },
+    {
+      "type": "prompt",
+      "prompt": "Exclusive"
+    },
+    {
+      "type": "stats",
+      "items": [
+        {
+          "label": "The number of the day"
+        },
+        {
+          "label": "Quote of the day"
+        }
+      ]
+    }
+  ]
+}

@@ -35,6 +35,7 @@ sealed class Block {
         photoId: json['photoId'] as String? ?? '',
         caption: json['caption'] as String? ?? '',
         halfWidth: json['halfWidth'] as bool? ?? false,
+        shape: PhotoShape.values.asNameMap()[json['shape']] ?? PhotoShape.rounded,
       ),
       'prompt' => PromptBlock(
         id: id,
@@ -47,6 +48,21 @@ sealed class Block {
         value: json['value'] as int? ?? 0,
       ),
       'divider' => DividerBlock(id: id),
+      'stats' => StatsBlock(
+        id: id,
+        items: [
+          for (final item in (json['items'] as List? ?? const []).cast<Map<dynamic, dynamic>>())
+            (value: item['value'] as String? ?? '', label: item['label'] as String? ?? ''),
+        ],
+      ),
+      'table' => TableBlock(
+        id: id,
+        columns: (json['columns'] as List? ?? const []).cast<String>(),
+        widths: (json['widths'] as List? ?? const []).cast<int>(),
+        rowLabels: json['rowLabels'] as bool? ?? false,
+        rows: [for (final row in json['rows'] as List? ?? const []) (row as List).cast<String>()],
+      ),
+      'hours' => HoursBlock(id: id, moods: (json['moods'] as List? ?? const []).cast<int>()),
       _ => UnknownBlock(id: id, json: json),
     };
   }
@@ -135,6 +151,9 @@ final class ChecklistBlock extends Block {
   };
 }
 
+/// How a photo in the page is cut out or framed.
+enum PhotoShape { rounded, square, arch, polaroid }
+
 /// A photo placed between paragraphs. Templates can include one with no
 /// [photoId] yet, which the editor shows as an "Add photo" box.
 final class PhotoBlock extends Block {
@@ -143,6 +162,7 @@ final class PhotoBlock extends Block {
     this.photoId = '',
     this.caption = '',
     this.halfWidth = false,
+    this.shape = PhotoShape.rounded,
   });
 
   final String photoId;
@@ -151,6 +171,7 @@ final class PhotoBlock extends Block {
   /// repository copies it to the photo's row.
   final String caption;
   final bool halfWidth;
+  final PhotoShape shape;
 
   bool get hasPhoto => photoId.isNotEmpty;
 
@@ -160,12 +181,14 @@ final class PhotoBlock extends Block {
   @override
   String get plainText => caption;
 
-  PhotoBlock copyWith({String? photoId, String? caption, bool? halfWidth}) => PhotoBlock(
-    id: id,
-    photoId: photoId ?? this.photoId,
-    caption: caption ?? this.caption,
-    halfWidth: halfWidth ?? this.halfWidth,
-  );
+  PhotoBlock copyWith({String? photoId, String? caption, bool? halfWidth, PhotoShape? shape}) =>
+      PhotoBlock(
+        id: id,
+        photoId: photoId ?? this.photoId,
+        caption: caption ?? this.caption,
+        halfWidth: halfWidth ?? this.halfWidth,
+        shape: shape ?? this.shape,
+      );
 
   @override
   Map<String, dynamic> toJson() => {
@@ -174,6 +197,7 @@ final class PhotoBlock extends Block {
     'photoId': photoId,
     'caption': caption,
     'halfWidth': halfWidth,
+    if (shape != PhotoShape.rounded) 'shape': shape.name,
   };
 }
 
@@ -233,6 +257,139 @@ final class DividerBlock extends Block {
 
   @override
   Map<String, dynamic> toJson() => {'type': type, 'id': id};
+}
+
+typedef Stat = ({String value, String label});
+
+/// A few facts side by side, e.g. "12.4 km, distance".
+final class StatsBlock extends Block {
+  const StatsBlock({required super.id, this.items = const []});
+
+  StatsBlock.empty() : this(id: newId(), items: List.filled(3, (value: '', label: '')));
+
+  static const maxItems = 6;
+
+  final List<Stat> items;
+
+  /// The facts that have been filled in; a label alone doesn't count.
+  List<Stat> get filled => [...items.where((i) => i.value.trim().isNotEmpty)];
+
+  @override
+  String get type => 'stats';
+
+  @override
+  String get plainText => filled.map((i) => '${i.value} ${i.label}'.trim()).join('\n');
+
+  StatsBlock copyWith({List<Stat>? items}) => StatsBlock(id: id, items: items ?? this.items);
+
+  @override
+  Map<String, dynamic> toJson() => {
+    'type': type,
+    'id': id,
+    'items': [
+      for (final i in items) {'value': i.value, 'label': i.label},
+    ],
+  };
+}
+
+/// Rows and columns, e.g. the splits of a run. Columns keep their names; rows
+/// can be added.
+final class TableBlock extends Block {
+  const TableBlock({
+    required super.id,
+    this.columns = const [],
+    this.widths = const [],
+    this.rows = const [],
+    this.rowLabels = false,
+  });
+
+  TableBlock.empty()
+    : this(id: newId(), columns: const ['', ''], rows: List.filled(3, const ['', '']));
+
+  final List<String> columns;
+
+  /// How wide each column is compared with the others; empty for equal.
+  final List<int> widths;
+  final List<List<String>> rows;
+
+  /// Whether the template already filled in the first column (1, 2, 3 or
+  /// Breakfast, Lunch, Dinner), so it doesn't count as writing.
+  final bool rowLabels;
+
+  int widthOf(int column) => column < widths.length ? widths[column] : 1;
+
+  String cell(int row, int column) => column < rows[row].length ? rows[row][column] : '';
+
+  List<List<String>> get filled => [
+    for (final row in rows)
+      if (row.skip(rowLabels ? 1 : 0).any((c) => c.trim().isNotEmpty)) row,
+  ];
+
+  @override
+  String get type => 'table';
+
+  @override
+  String get plainText =>
+      filled.map((r) => r.where((c) => c.trim().isNotEmpty).join(' ')).join('\n');
+
+  TableBlock copyWith({List<List<String>>? rows, List<String>? columns}) => TableBlock(
+    id: id,
+    columns: columns ?? this.columns,
+    widths: widths,
+    rowLabels: rowLabels,
+    rows: rows ?? this.rows,
+  );
+
+  TableBlock withCell(int row, int column, String text) => copyWith(
+    rows: [
+      for (final (r, cells) in rows.indexed)
+        r != row
+            ? cells
+            : [for (var c = 0; c < columns.length; c++) c == column ? text : cell(r, c)],
+    ],
+  );
+
+  @override
+  Map<String, dynamic> toJson() => {
+    'type': type,
+    'id': id,
+    'columns': columns,
+    'widths': widths,
+    'rowLabels': rowLabels,
+    'rows': rows,
+  };
+}
+
+/// The 24 hours of a day, each coloured by how it felt.
+final class HoursBlock extends Block {
+  const HoursBlock({required super.id, this._moods = const []});
+
+  /// How many feelings there are to choose from, numbered from 1.
+  static const moodCount = 6;
+
+  final List<int> _moods;
+
+  /// Always 24 numbers; 0 is an hour not coloured yet.
+  List<int> get moods => [
+    for (var h = 0; h < 24; h++) h < _moods.length ? _moods[h].clamp(0, moodCount) : 0,
+  ];
+
+  bool get isFilled => moods.any((m) => m > 0);
+
+  @override
+  String get type => 'hours';
+
+  @override
+  String get plainText => '';
+
+  /// Moves an hour on to the next feeling, and back to none after the last.
+  HoursBlock next(int hour) => HoursBlock(
+    id: id,
+    moods: [for (final (h, m) in moods.indexed) h == hour ? (m + 1) % (moodCount + 1) : m],
+  );
+
+  @override
+  Map<String, dynamic> toJson() => {'type': type, 'id': id, 'moods': moods};
 }
 
 /// A block type this version doesn't know. Kept as-is and not shown.

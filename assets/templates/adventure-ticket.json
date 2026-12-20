@@ -1,0 +1,62 @@
+{
+  "id": "adventure-ticket",
+  "name": "Adventure ticket",
+  "group": "premium",
+  "tags": [
+    "storyReady",
+    "playful"
+  ],
+  "title": "Out of the city",
+  "style": {
+    "font": "Manrope",
+    "fontSize": 16,
+    "ink": 4294373862,
+    "background": {
+      "kind": "design",
+      "design": "adventure-ticket"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "Syne",
+    "titleScale": 1.3,
+    "accent": 4291813583
+  },
+  "blocks": [
+    {
+      "type": "stats",
+      "items": [
+        {
+          "label": "From"
+        },
+        {
+          "label": "To"
+        }
+      ]
+    },
+    {
+      "type": "stats",
+      "items": [
+        {
+          "label": "Date",
+          "value": "{date}"
+        },
+        {
+          "label": "Seat"
+        },
+        {
+          "label": "Mood"
+        }
+      ]
+    },
+    {
+      "type": "photo",
+      "shape": "rounded"
+    },
+    {
+      "type": "prompt",
+      "prompt": "Best seat"
+    },
+    {
+      "type": "paragraph"
+    }
+  ]
+}

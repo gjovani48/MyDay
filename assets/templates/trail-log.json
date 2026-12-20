@@ -1,0 +1,54 @@
+{
+  "id": "trail-log",
+  "name": "Trail log",
+  "group": "premium",
+  "tags": [
+    "storyReady",
+    "playful"
+  ],
+  "title": "Trail log",
+  "style": {
+    "font": "Caveat",
+    "fontSize": 23,
+    "ink": 4280561705,
+    "background": {
+      "kind": "design",
+      "design": "trail-log"
+    },
+    "coverStyle": "rounded",
+    "titleFont": "DM Serif Display",
+    "titleScale": 1.2,
+    "accent": 4283389264
+  },
+  "blocks": [
+    {
+      "type": "stats",
+      "items": [
+        {
+          "label": "Distance"
+        },
+        {
+          "label": "Climb"
+        },
+        {
+          "label": "Moving time"
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "prompt": "Who came along"
+    },
+    {
+      "type": "photo",
+      "shape": "rounded"
+    },
+    {
+      "type": "prompt",
+      "prompt": "At the top"
+    },
+    {
+      "type": "paragraph"
+    }
+  ]
+}

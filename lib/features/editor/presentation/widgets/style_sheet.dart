@@ -6,9 +6,11 @@ import '../../../../app/theme/tokens.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../entries/data/blocks.dart';
 import '../../../entries/data/entry_style.dart';
+import '../../../entries/data/page_designs.dart';
 import '../../../entries/data/page_palette.dart';
 import '../../../entries/presentation/page_background.dart';
 import '../../../entries/presentation/page_photo.dart';
+import '../../../templates/application/template_providers.dart';
 import '../../application/editor_controller.dart';
 import '../../data/photo_picker.dart';
 import 'style_labels.dart';
@@ -139,7 +141,7 @@ class _FontTab extends ConsumerWidget {
                 ),
                 selected: style.font == font,
                 showCheckmark: false,
-                onSelected: (_) => controller.setStyle(style.copyWith(font: font)),
+                onSelected: (_) => controller.setStyle(style.withFont(font)),
               ),
           ],
         ),
@@ -184,8 +186,8 @@ class _BackgroundTab extends ConsumerWidget {
     final controller = ref.read(editorControllerProvider(args).notifier);
     final style = ref.watch(editorControllerProvider(args)).requireValue.entry.style;
 
-    Widget swatch(String id, PageBackground background) => _Swatch(
-      label: swatchLabel(l10n, id),
+    Widget swatch(String id, PageBackground background, {String? name}) => _Swatch(
+      label: name ?? swatchLabel(l10n, id),
       selected: style.background == background,
       onTap: () => controller.setStyle(style.withBackground(background)),
       child: background.texture == 'lined'
@@ -196,7 +198,10 @@ class _BackgroundTab extends ConsumerWidget {
                 const Icon(Icons.notes_rounded, size: 20, color: Color(0x80503C28)),
               ],
             )
-          : PageBackdrop(style: EntryStyle(background: background), scale: 0.5),
+          : PageBackdrop(
+              style: EntryStyle(background: background),
+              scale: background.designId == null ? 0.5 : 0.15,
+            ),
     );
 
     return ListView(
@@ -214,6 +219,18 @@ class _BackgroundTab extends ConsumerWidget {
         _Label(l10n.backgroundGradients),
         Wrap(
           children: [for (final id in pageGradients.keys) swatch(id, PageBackground.gradient(id))],
+        ),
+        _Label(l10n.backgroundDesigns),
+        Wrap(
+          children: [
+            for (final id in pageDesigns.keys)
+              swatch(
+                id,
+                PageBackground.design(id),
+                // Named after the template it comes from.
+                name: ref.watch(templateProvider(id))?.name,
+              ),
+          ],
         ),
         _Label(l10n.backgroundPhoto),
         Align(

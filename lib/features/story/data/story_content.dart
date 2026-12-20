@@ -74,11 +74,16 @@ List<Block> storyBlocks(Entry entry) => [
         b.copyWith(items: [...items.where((i) => i.text.trim().isNotEmpty)])
       else
         ...const <Block>[]
-    else if (switch (b) {
+    else if (b case StatsBlock(:final filled)) ...[
+      if (filled.isNotEmpty) b.copyWith(items: filled),
+    ] else if (b case TableBlock(:final filled)) ...[
+      if (filled.isNotEmpty) b.copyWith(rows: filled),
+    ] else if (switch (b) {
       ParagraphBlock(:final text) || HeadingBlock(:final text) => text.trim().isNotEmpty,
       PromptBlock(:final answer) => answer.trim().isNotEmpty,
       RatingBlock(:final value) => value > 0,
       PhotoBlock(:final hasPhoto) => hasPhoto,
+      HoursBlock(:final isFilled) => isFilled,
       DividerBlock() => true,
       _ => false,
     })
