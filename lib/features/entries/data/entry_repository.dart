@@ -1,0 +1,167 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+
+import '../../../core/database/app_database.dart';
+import '../../../core/utils/dates.dart';
+import 'blocks.dart';
+import 'entry.dart';
+import 'entry_style.dart';
+
+/// Filters for [EntryRepository.search].
+class EntrySearch {
+  const EntrySearch({this.text = '', this.mood, this.month});
+
+  final String text;
+  final int? mood;
+
+  /// Any day in the month to filter by; only year and month are used.
+  final DateTime? month;
+
+  bool get isEmpty => text.trim().isEmpty && mood == null && month == null;
+
+  @override
+  bool operator ==(Object other) =>
+      other is EntrySearch &&
+      other.text == text &&
+      other.mood == mood &&
+      other.month?.year == month?.year &&
+      other.month?.month == month?.month;
+
+  @override
+  int get hashCode => Object.hash(text, mood, month?.year, month?.month);
+}
+
+/// Reads and writes diary entries in the local database. The screens only
+/// talk to this class, never to drift directly.
+class EntryRepository {
+  EntryRepository(this._db, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
+
+  final AppDatabase _db;
+  final DateTime Function() _clock;
+
+  /// Live entries, newest day first.
+  SimpleSelectStatement<$EntriesTable, EntryRow> _liveEntries() {
+    return _db.select(_db.entries)
+      ..where((e) => e.deletedAt.isNull())
+      ..orderBy([
+        (e) => OrderingTerm.desc(e.entryDate),
+        (e) => OrderingTerm.desc(e.createdAt),
+      ]);
+  }
+
+  /// Every entry, newest first. Updates whenever an entry changes.
+  Stream<List<Entry>> watchAll() => _liveEntries().map(_fromRow).watch();
+
+  /// The newest [limit] entries.
+  Stream<List<Entry>> watchRecent({int limit = 20}) =>
+      (_liveEntries()..limit(limit)).map(_fromRow).watch();
+
+  /// Entries whose day falls in [year]/[month].
+  Stream<List<Entry>> watchMonth(int year, int month) {
+    final prefix = '${toMonthKey(year, month)}-%';
+    return (_liveEntries()..where((e) => e.entryDate.like(prefix)))
+        .map(_fromRow)
+        .watch();
+  }
+
+  /// The distinct days that have at least one entry (for the streak).
+  Stream<List<DateTime>> watchWrittenDays() {
+    final query = _db.selectOnly(_db.entries, distinct: true)
+      ..addColumns([_db.entries.entryDate])
+      ..where(_db.entries.deletedAt.isNull());
+    return query
+        .map((row) => fromDayKey(row.read(_db.entries.entryDate)!))
+        .watch();
+  }
+
+  /// Entries matching [search], newest first.
+  Stream<List<Entry>> search(EntrySearch search) {
+    final query = _liveEntries();
+    final words = search.text
+        .toLowerCase()
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty);
+    // Every word must appear somewhere on the page, in any order.
+    for (final word in words) {
+      query.where((e) => e.searchText.like('%${_escapeLike(word)}%', escapeChar: r'\'));
+    }
+    if (search.mood case final mood?) {
+      query.where((e) => e.mood.equals(mood));
+    }
+    if (search.month case final month?) {
+      final prefix = '${toMonthKey(month.year, month.month)}-%';
+      query.where((e) => e.entryDate.like(prefix));
+    }
+    return query.map(_fromRow).watch();
+  }
+
+  Future<Entry?> getEntry(String id) async {
+    final row = await (_db.select(_db.entries)..where((e) => e.id.equals(id)))
+        .getSingleOrNull();
+    return row == null ? null : _fromRow(row);
+  }
+
+  /// Inserts or replaces [entry].
+  Future<void> saveEntry(Entry entry) async {
+    await _db.into(_db.entries).insertOnConflictUpdate(_toCompanion(entry));
+  }
+
+  /// Marks the entry deleted. The row stays as a tombstone so the deletion
+  /// can sync to other devices; it's purged after 30 days.
+  Future<void> deleteEntry(String id) async {
+    final now = _clock();
+    await (_db.update(_db.entries)..where((e) => e.id.equals(id))).write(
+      EntriesCompanion(deletedAt: Value(now), updatedAt: Value(now)),
+    );
+  }
+
+  /// Removes tombstones older than 30 days for good.
+  Future<int> purgeDeleted() {
+    final cutoff = _clock().subtract(const Duration(days: 30));
+    return (_db.delete(_db.entries)
+          ..where((e) => e.deletedAt.isSmallerThanValue(cutoff)))
+        .go();
+  }
+
+  static String _escapeLike(String s) =>
+      s.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_');
+
+  static String searchTextFor(Entry entry) =>
+      '${entry.title}\n${entry.bodyText}'.toLowerCase();
+
+  EntriesCompanion _toCompanion(Entry e) => EntriesCompanion.insert(
+    id: e.id,
+    entryDate: toDayKey(e.entryDate),
+    title: Value(e.title),
+    mood: Value(e.mood),
+    templateId: Value(e.templateId),
+    style: jsonEncode(e.style.toJson()),
+    coverPhotoId: Value(e.coverPhotoId),
+    blocks: jsonEncode([for (final b in e.blocks) b.toJson()]),
+    searchText: Value(searchTextFor(e)),
+    createdAt: e.createdAt,
+    updatedAt: e.updatedAt,
+    deletedAt: Value(e.deletedAt),
+  );
+
+  static Entry _fromRow(EntryRow row) => Entry(
+    id: row.id,
+    entryDate: fromDayKey(row.entryDate),
+    title: row.title,
+    mood: row.mood,
+    templateId: row.templateId,
+    style: EntryStyle.fromJson(
+      (jsonDecode(row.style) as Map).cast<String, dynamic>(),
+    ),
+    coverPhotoId: row.coverPhotoId,
+    blocks: [
+      for (final b in jsonDecode(row.blocks) as List)
+        Block.fromJson((b as Map).cast<String, dynamic>()),
+    ],
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+    deletedAt: row.deletedAt,
+  );
+}

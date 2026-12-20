@@ -4,7 +4,7 @@ A personal diary app for iPhone and Android, built with Flutter and Firebase.
 
 Write about your day, start a page from one of 24 templates or a blank page, style each page with fonts, backgrounds, a cover photo and photos inside the page, then share it as a 1080 × 1920 story to Instagram or Facebook. Sign in with Google, Facebook or Apple to back your diary up to the cloud, or keep it on your phone only.
 
-> Status: early development. Nothing to run yet.
+> Status: early development. Milestone 1 (foundation and writing) is built; see the roadmap below.
 
 ## Features (v1)
 
@@ -43,7 +43,7 @@ firebase/     # security rules, emulator config
 
 ## Getting started
 
-Once the Flutter project is set up:
+With Flutter installed:
 
 ```sh
 flutter pub get

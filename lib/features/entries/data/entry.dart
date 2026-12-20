@@ -1,0 +1,90 @@
+import '../../../core/utils/dates.dart';
+import '../../../core/utils/ids.dart';
+import 'blocks.dart';
+import 'entry_style.dart';
+
+/// One diary page.
+class Entry {
+  const Entry({
+    required this.id,
+    required this.entryDate,
+    required this.createdAt,
+    required this.updatedAt,
+    this.title = '',
+    this.mood,
+    this.templateId,
+    this.style = const EntryStyle(),
+    this.coverPhotoId,
+    this.blocks = const [],
+    this.deletedAt,
+  });
+
+  /// A blank page for [date], starting with one empty paragraph.
+  factory Entry.blank({String? id, required DateTime date, required DateTime now}) => Entry(
+    id: id ?? newId(),
+    entryDate: dateOnly(date),
+    createdAt: now,
+    updatedAt: now,
+    blocks: [ParagraphBlock.empty()],
+  );
+
+  final String id;
+
+  /// The day the entry is about (no time part). Can differ from [createdAt]
+  /// when writing about an earlier day.
+  final DateTime entryDate;
+  final String title;
+
+  /// 1 (awful) to 5 (great), or null when not picked yet.
+  final int? mood;
+  final String? templateId;
+  final EntryStyle style;
+  final String? coverPhotoId;
+  final List<Block> blocks;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  /// Set when the entry is deleted. The row is kept for 30 days (a tombstone)
+  /// so the deletion can reach other devices through sync.
+  final DateTime? deletedAt;
+
+  /// All the words on the page, for search and previews.
+  String get bodyText => blocks
+      .map((b) => b.plainText.trim())
+      .where((t) => t.isNotEmpty)
+      .join('\n');
+
+  /// True when the user hasn't written or picked anything yet.
+  bool get isEmpty =>
+      title.trim().isEmpty &&
+      mood == null &&
+      coverPhotoId == null &&
+      bodyText.isEmpty &&
+      !blocks.any((b) => b is PhotoBlock);
+
+  Entry copyWith({
+    DateTime? entryDate,
+    String? title,
+    int? Function()? mood,
+    String? Function()? templateId,
+    EntryStyle? style,
+    String? Function()? coverPhotoId,
+    List<Block>? blocks,
+    DateTime? updatedAt,
+    DateTime? Function()? deletedAt,
+  }) {
+    return Entry(
+      id: id,
+      entryDate: entryDate != null ? dateOnly(entryDate) : this.entryDate,
+      title: title ?? this.title,
+      mood: mood != null ? mood() : this.mood,
+      templateId: templateId != null ? templateId() : this.templateId,
+      style: style ?? this.style,
+      coverPhotoId: coverPhotoId != null ? coverPhotoId() : this.coverPhotoId,
+      blocks: blocks ?? this.blocks,
+      createdAt: createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt != null ? deletedAt() : this.deletedAt,
+    );
+  }
+}
