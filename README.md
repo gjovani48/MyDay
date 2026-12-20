@@ -1,0 +1,68 @@
+# MyDay
+
+A personal diary app for iPhone and Android, built with Flutter and Firebase.
+
+Write about your day, start a page from one of 24 templates or a blank page, style each page with fonts, backgrounds, a cover photo and photos inside the page, then share it as a 1080 × 1920 story to Instagram or Facebook. Sign in with Google, Facebook or Apple to back your diary up to the cloud, or keep it on your phone only.
+
+> Status: early development. Nothing to run yet.
+
+## Features (v1)
+
+- **Write:** entries with a title, date, mood (1–5) and content blocks, saved automatically
+- **Templates:** 24 templates in 6 groups (Everyday, Feelings, Adventures, Growth, Moments, Life), plus a blank page
+- **Browse:** home list, month calendar, search by word, filters by mood or month
+- **Style:** page fonts, ink colour, backgrounds (colour, gradient, paper texture, photo), cover photo, photos inside the page
+- **Story export:** 3 layouts, shared to Instagram Stories, Facebook Stories, the share sheet, or saved to Photos
+- **Accounts and backup:** Google, Facebook and Apple sign-in, automatic cloud backup, restore on a new phone, `.myday` backup files
+- **Privacy:** optional app lock (Face ID, fingerprint, device PIN). No ads, no tracking.
+- **Onboarding:** welcome tour and tips on first launch
+
+## Tech stack
+
+- Flutter and Dart
+- Riverpod (state) and go_router (navigation)
+- drift (SQLite) for offline-first local storage
+- Firebase Auth, Cloud Firestore and Cloud Storage for sign-in and backup
+
+Every change is saved to the local database first. When you're signed in, a background sync queue sends changes to Firebase.
+
+## Project structure
+
+```
+lib/
+  app/        # router, theme, app shell
+  core/       # database, sync, Firebase setup
+  features/   # entries, editor, templates, calendar, search, story,
+              # account, backup, onboarding, settings
+  l10n/
+assets/       # fonts, templates, illustrations
+test/
+integration_test/
+firebase/     # security rules, emulator config
+```
+
+## Getting started
+
+Once the Flutter project is set up:
+
+```sh
+flutter pub get
+flutter run
+```
+
+Checks:
+
+```sh
+flutter analyze
+flutter test
+```
+
+Secrets such as Firebase config and the Facebook client token are not kept in this repository. Copy the checked-in `.example` files and fill in your own values.
+
+## Roadmap
+
+1. Foundation and writing
+2. Customize and templates
+3. Story sharing
+4. Accounts and backup
+5. Tutorial, polish and release
