@@ -1,0 +1,45 @@
+{
+  "id": "pet-diary",
+  "name": "Pet diary",
+  "group": "life",
+  "style": {
+    "font": "Patrick Hand",
+    "fontSize": 20,
+    "ink": 4284103198,
+    "background": {
+      "kind": "color",
+      "color": 4294963401
+    },
+    "coverStyle": "polaroid"
+  },
+  "blocks": [
+    {
+      "type": "photo"
+    },
+    {
+      "type": "prompt",
+      "prompt": "What did my pet get up to today?"
+    },
+    {
+      "type": "checklist",
+      "items": [
+        {
+          "text": "Fed"
+        },
+        {
+          "text": "Walked or played"
+        },
+        {
+          "text": "Fresh water"
+        },
+        {
+          "text": "Cuddles"
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "prompt": "Funniest moment"
+    }
+  ]
+}

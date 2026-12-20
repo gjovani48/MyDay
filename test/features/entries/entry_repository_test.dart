@@ -64,10 +64,7 @@ void main() {
     expect(read.mood, 5);
     expect(read.templateId, 'day-trip');
     expect(read.entryDate, DateTime(2026, 12, 19));
-    expect(
-      read.blocks.map((b) => b.toJson()),
-      original.blocks.map((b) => b.toJson()),
-    );
+    expect(read.blocks.map((b) => b.toJson()), original.blocks.map((b) => b.toJson()));
     // Milliseconds matter for "newest wins" when syncing.
     expect(read.updatedAt, original.updatedAt);
   });
@@ -85,18 +82,10 @@ void main() {
   test('lists newest day first, then newest written first', () async {
     await repo.saveEntry(entry(id: 'old', date: DateTime(2026, 12, 1)));
     await repo.saveEntry(
-      entry(
-        id: 'today-1',
-        date: DateTime(2026, 12, 20),
-        createdAt: DateTime(2026, 12, 20, 8),
-      ),
+      entry(id: 'today-1', date: DateTime(2026, 12, 20), createdAt: DateTime(2026, 12, 20, 8)),
     );
     await repo.saveEntry(
-      entry(
-        id: 'today-2',
-        date: DateTime(2026, 12, 20),
-        createdAt: DateTime(2026, 12, 20, 21),
-      ),
+      entry(id: 'today-2', date: DateTime(2026, 12, 20), createdAt: DateTime(2026, 12, 20, 21)),
     );
     await repo.saveEntry(entry(id: 'mid', date: DateTime(2026, 12, 10)));
 
@@ -165,13 +154,7 @@ void main() {
         ),
       );
       await repo.saveEntry(
-        entry(
-          id: 'park',
-          date: DateTime(2026, 12, 9),
-          title: 'Park',
-          text: 'Sunny walk',
-          mood: 4,
-        ),
+        entry(id: 'park', date: DateTime(2026, 12, 9), title: 'Park', text: 'Sunny walk', mood: 4),
       );
     });
 
@@ -199,14 +182,8 @@ void main() {
 
     test('filters by mood and by month', () async {
       expect(await ids(const EntrySearch(mood: 2)), ['rain']);
-      expect(await ids(EntrySearch(month: DateTime(2026, 12))), [
-        'park',
-        'beach',
-      ]);
-      expect(
-        await ids(EntrySearch(text: 'sun', mood: 4, month: DateTime(2026, 12))),
-        ['park'],
-      );
+      expect(await ids(EntrySearch(month: DateTime(2026, 12))), ['park', 'beach']);
+      expect(await ids(EntrySearch(text: 'sun', mood: 4, month: DateTime(2026, 12))), ['park']);
     });
 
     test('skips deleted entries', () async {

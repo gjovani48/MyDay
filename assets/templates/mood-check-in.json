@@ -1,0 +1,37 @@
+{
+  "id": "mood-check-in",
+  "name": "Mood check-in",
+  "group": "feelings",
+  "style": {
+    "font": "Poppins",
+    "fontSize": 16,
+    "ink": 4280236639,
+    "background": {
+      "kind": "color",
+      "color": 4292667634
+    },
+    "coverStyle": "rounded"
+  },
+  "blocks": [
+    {
+      "type": "prompt",
+      "prompt": "Right now I feel…"
+    },
+    {
+      "type": "prompt",
+      "prompt": "What might be behind it?"
+    },
+    {
+      "type": "rating",
+      "label": "Energy"
+    },
+    {
+      "type": "rating",
+      "label": "Calm"
+    },
+    {
+      "type": "prompt",
+      "prompt": "What do I need today?"
+    }
+  ]
+}

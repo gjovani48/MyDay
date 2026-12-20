@@ -1,0 +1,48 @@
+{
+  "id": "self-care-checklist",
+  "name": "Self-care checklist",
+  "group": "feelings",
+  "style": {
+    "font": "Patrick Hand",
+    "fontSize": 20,
+    "ink": 4283116122,
+    "background": {
+      "kind": "color",
+      "color": 4293451762
+    },
+    "coverStyle": "rounded"
+  },
+  "blocks": [
+    {
+      "type": "checklist",
+      "items": [
+        {
+          "text": "Drink enough water"
+        },
+        {
+          "text": "Move my body"
+        },
+        {
+          "text": "Go outside"
+        },
+        {
+          "text": "Eat something good"
+        },
+        {
+          "text": "Talk to someone I like"
+        },
+        {
+          "text": "Rest without my phone"
+        }
+      ]
+    },
+    {
+      "type": "rating",
+      "label": "How cared for I feel"
+    },
+    {
+      "type": "prompt",
+      "prompt": "What helped the most?"
+    }
+  ]
+}

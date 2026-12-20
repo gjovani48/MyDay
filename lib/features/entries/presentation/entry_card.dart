@@ -5,6 +5,7 @@ import '../../../app/theme/tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../data/entry.dart';
 import 'mood.dart';
+import 'page_photo.dart';
 
 /// A page in a list: date, mood, title and the first lines of text.
 class EntryCard extends StatelessWidget {
@@ -29,41 +30,49 @@ class EntryCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(Space.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (entry.coverPhotoId case final cover?)
+              AspectRatio(
+                aspectRatio: 16 / 9,
+                child: PagePhoto(photoId: cover, label: l10n.coverPhoto),
+              ),
+            Padding(
+              padding: const EdgeInsets.all(Space.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Text(date.toUpperCase(), style: context.text.labelSmall),
+                  Row(
+                    children: [
+                      Expanded(child: Text(date.toUpperCase(), style: context.text.labelSmall)),
+                      if (entry.mood case final mood?)
+                        Semantics(
+                          label: l10n.moodSemantics(moodLabel(context, mood)),
+                          excludeSemantics: true,
+                          child: Text(moodEmoji(mood), style: const TextStyle(fontSize: 20)),
+                        ),
+                    ],
                   ),
-                  if (entry.mood case final mood?)
-                    Semantics(
-                      label: l10n.moodSemantics(moodLabel(context, mood)),
-                      excludeSemantics: true,
-                      child: Text(moodEmoji(mood), style: const TextStyle(fontSize: 20)),
-                    ),
-                ],
-              ),
-              const SizedBox(height: Space.xs),
-              Text(
-                title,
-                style: context.text.titleSmall,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: Space.xs),
-              preview ??
+                  const SizedBox(height: Space.xs),
                   Text(
-                    body.isEmpty ? l10n.noWordsYet : body,
-                    style: context.text.bodySmall?.copyWith(color: colors.mutedInk),
-                    maxLines: 2,
+                    title,
+                    style: context.text.titleSmall,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-            ],
-          ),
+                  const SizedBox(height: Space.xs),
+                  preview ??
+                      Text(
+                        body.isEmpty ? l10n.noWordsYet : body,
+                        style: context.text.bodySmall?.copyWith(color: colors.mutedInk),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

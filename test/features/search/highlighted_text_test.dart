@@ -12,11 +12,7 @@ void main() {
   });
 
   test('splitMatches treats regex characters as text', () {
-    expect(splitMatches('a.b', ['.']), [
-      ('a', false),
-      ('.', true),
-      ('b', false),
-    ]);
+    expect(splitMatches('a.b', ['.']), [('a', false), ('.', true), ('b', false)]);
   });
 
   test('snippetAround starts near the match at a word boundary', () {

@@ -1,0 +1,35 @@
+{
+  "id": "baby-milestones",
+  "name": "Baby milestones",
+  "group": "life",
+  "style": {
+    "font": "Patrick Hand",
+    "fontSize": 20,
+    "ink": 4280236639,
+    "background": {
+      "kind": "color",
+      "color": 4294698205
+    },
+    "coverStyle": "polaroid"
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Today for the first time…"
+    },
+    {
+      "type": "paragraph"
+    },
+    {
+      "type": "photo"
+    },
+    {
+      "type": "prompt",
+      "prompt": "Age, weight and height"
+    },
+    {
+      "type": "prompt",
+      "prompt": "A little thing I never want to forget"
+    }
+  ]
+}

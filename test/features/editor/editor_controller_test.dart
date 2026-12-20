@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:myday/core/database/app_database.dart';
@@ -15,16 +17,19 @@ const delay = Duration(milliseconds: 40);
 Future<void> waitForAutosave() => Future<void>.delayed(delay * 4);
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late Directory documents;
   late AppDatabase db;
   late ProviderContainer container;
   late EntryRepository repo;
   const args = EditorArgs(id: 'entry-1');
 
   setUp(() {
+    documents = Directory.systemTemp.createTempSync('myday_test');
     db = memoryDatabase();
     container = ProviderContainer(
       overrides: [
-        ...testOverrides(db),
+        ...testOverrides(db, documents: documents),
         autosaveDelayProvider.overrideWithValue(delay),
       ],
     );
@@ -34,6 +39,7 @@ void main() {
   tearDown(() async {
     container.dispose();
     await db.close();
+    documents.deleteSync(recursive: true);
   });
 
   /// Keeps the editor provider alive like an open screen does, and returns
@@ -47,31 +53,22 @@ void main() {
   EditorState stateOf([EditorArgs editorArgs = args]) =>
       container.read(editorControllerProvider(editorArgs)).requireValue;
 
-  test(
-    'a new page starts blank on the requested day and is not saved',
-    () async {
-      await openEditor(
-        EditorArgs(id: 'entry-1', newEntryDate: DateTime(2026, 12, 18)),
-      );
+  test('a new page starts blank on the requested day and is not saved', () async {
+    await openEditor(EditorArgs(id: 'entry-1', newEntryDate: DateTime(2026, 12, 18)));
 
-      final state = stateOf();
-      expect(state.entry.entryDate, DateTime(2026, 12, 18));
-      expect(state.entry.blocks.single, isA<ParagraphBlock>());
-      expect(state.status, SaveStatus.idle);
-      expect(await repo.getEntry('entry-1'), isNull);
-    },
-  );
+    final state = stateOf();
+    expect(state.entry.entryDate, DateTime(2026, 12, 18));
+    expect(state.entry.blocks.single, isA<ParagraphBlock>());
+    expect(state.status, SaveStatus.idle);
+    expect(await repo.getEntry('entry-1'), isNull);
+  });
 
   test('saves automatically after the user stops typing', () async {
     final editor = await openEditor();
     editor.setTitle('Lazy Sunday');
 
     expect(stateOf().status, SaveStatus.pending);
-    expect(
-      await repo.getEntry('entry-1'),
-      isNull,
-      reason: 'not before the delay',
-    );
+    expect(await repo.getEntry('entry-1'), isNull, reason: 'not before the delay');
 
     await waitForAutosave();
     expect((await repo.getEntry('entry-1'))?.title, 'Lazy Sunday');
@@ -109,7 +106,7 @@ void main() {
     // Open the same entry in a fresh container, like reopening the app.
     final other = ProviderContainer(
       overrides: [
-        ...testOverrides(db),
+        ...testOverrides(db, documents: documents),
         autosaveDelayProvider.overrideWithValue(delay),
       ],
     );
@@ -134,9 +131,7 @@ void main() {
   test('pending changes are saved when the editor is disposed', () async {
     final sub = container.listen(editorControllerProvider(args), (_, _) {});
     await container.read(editorControllerProvider(args).future);
-    container
-        .read(editorControllerProvider(args).notifier)
-        .setTitle('Last words');
+    container.read(editorControllerProvider(args).notifier).setTitle('Last words');
 
     // The screen goes away before the autosave timer fires.
     sub.close();
@@ -154,18 +149,10 @@ void main() {
 
     editor.insertBlock(divider);
     editor.insertBlock(heading, afterId: first.id);
-    expect(stateOf().entry.blocks.map((b) => b.id), [
-      first.id,
-      heading.id,
-      divider.id,
-    ]);
+    expect(stateOf().entry.blocks.map((b) => b.id), [first.id, heading.id, divider.id]);
 
     editor.moveBlock(divider.id, -1);
-    expect(stateOf().entry.blocks.map((b) => b.id), [
-      first.id,
-      divider.id,
-      heading.id,
-    ]);
+    expect(stateOf().entry.blocks.map((b) => b.id), [first.id, divider.id, heading.id]);
 
     editor.moveBlock(first.id, -1); // already at the top: no change
     expect(stateOf().entry.blocks.first.id, first.id);
@@ -184,5 +171,88 @@ void main() {
     await editor.delete();
 
     expect((await repo.getEntry('entry-1'))?.deletedAt, isNotNull);
+  });
+
+  group('templates', () {
+    const templateArgs = EditorArgs(id: 'entry-1', templateId: 'gratitude');
+
+    test('a new page starts with the template', () async {
+      await openEditor(templateArgs);
+      final entry = stateOf(templateArgs).entry;
+      expect(entry.templateId, 'gratitude');
+      expect(entry.style.font, 'Dancing Script');
+      expect(entry.blocks.whereType<PromptBlock>(), hasLength(3));
+    });
+
+    test('is not saved if nothing was written', () async {
+      final editor = await openEditor(templateArgs);
+      editor.setStyle(stateOf(templateArgs).entry.style.copyWith(fontSize: 30));
+      await editor.close();
+      expect(await repo.getEntry('entry-1'), isNull);
+    });
+
+    test('is saved once something is written', () async {
+      final editor = await openEditor(templateArgs);
+      final prompt = stateOf(templateArgs).entry.blocks.whereType<PromptBlock>().first;
+      editor.updateBlock(prompt.copyWith(answer: 'Sunshine'));
+      await editor.close();
+      expect((await repo.getEntry('entry-1'))?.bodyText, contains('Sunshine'));
+    });
+  });
+
+  group('photos', () {
+    List<String> storedFiles() {
+      final dir = Directory('${documents.path}/photos');
+      if (!dir.existsSync()) return [];
+      return [for (final f in dir.listSync()) f.uri.pathSegments.last]..sort();
+    }
+
+    test('go after the chosen block, with a paragraph to carry on in', () async {
+      final editor = await openEditor();
+      final first = stateOf().entry.blocks.single;
+      final path = writeTestPhoto(documents, 'a.png');
+      await editor.addPhotos([path, path], afterId: first.id);
+
+      final blocks = stateOf().entry.blocks;
+      expect(blocks.map((b) => b.type), ['paragraph', 'photo', 'photo', 'paragraph']);
+      expect(blocks.first.id, first.id);
+      expect(storedFiles(), hasLength(2));
+      await editor.save();
+    });
+
+    test('replaced covers are deleted when the editor closes', () async {
+      final editor = await openEditor();
+      final path = writeTestPhoto(documents, 'a.png');
+      await editor.setCover(croppedPath: path, originalPath: path);
+      await editor.setCover(croppedPath: path, originalPath: path);
+      final cover = stateOf().entry.coverPhotoId!;
+      expect(await editor.coverOriginalPath(), isNotNull);
+      await editor.close();
+
+      expect(storedFiles(), ['$cover.jpg', '${cover}_original.jpg']);
+      expect((await repo.getEntry('entry-1'))?.coverPhotoId, cover);
+    });
+
+    test('are removed with a page that is thrown away', () async {
+      final editor = await openEditor();
+      await editor.setBackgroundPhoto(writeTestPhoto(documents, 'a.png'));
+      await editor.close();
+
+      expect(await repo.getEntry('entry-1'), isNull);
+      expect(storedFiles(), isEmpty);
+    });
+
+    test('captions are searchable and copied to the photo', () async {
+      final editor = await openEditor();
+      await editor.addPhotos([writeTestPhoto(documents, 'a.png')]);
+      final photo = stateOf().entry.blocks.whereType<PhotoBlock>().single;
+      editor.updateBlock(photo.copyWith(caption: 'Lighthouse'));
+      await editor.close();
+
+      expect(await repo.search(const EntrySearch(text: 'lighthouse')).first, hasLength(1));
+      final row = await db.select(db.photos).getSingle();
+      expect((row.caption, row.width, row.height), ('Lighthouse', 1, 1));
+      expect(row.localPath, 'photos/${row.id}.jpg');
+    });
   });
 }

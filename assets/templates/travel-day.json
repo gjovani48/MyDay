@@ -1,0 +1,40 @@
+{
+  "id": "travel-day",
+  "name": "Travel day",
+  "group": "adventures",
+  "style": {
+    "font": "Special Elite",
+    "fontSize": 17,
+    "ink": 4284103198,
+    "background": {
+      "kind": "paper",
+      "texture": "kraft",
+      "color": 4294966776
+    },
+    "coverStyle": "polaroid"
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Where I am"
+    },
+    {
+      "type": "paragraph"
+    },
+    {
+      "type": "photo"
+    },
+    {
+      "type": "prompt",
+      "prompt": "What I saw"
+    },
+    {
+      "type": "prompt",
+      "prompt": "What I ate"
+    },
+    {
+      "type": "prompt",
+      "prompt": "A moment I want to remember"
+    }
+  ]
+}

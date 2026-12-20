@@ -18,7 +18,11 @@ class SaveIndicator extends StatelessWidget {
       SaveStatus.idle => (null, null, colors.mutedInk),
       SaveStatus.pending || SaveStatus.saving => (null, l10n.saving, colors.mutedInk),
       SaveStatus.saved => (Icons.check_rounded, l10n.saved, colors.sage),
-      SaveStatus.failed => (Icons.error_outline_rounded, l10n.saveFailed, Theme.of(context).colorScheme.error),
+      SaveStatus.failed => (
+        Icons.error_outline_rounded,
+        l10n.saveFailed,
+        Theme.of(context).colorScheme.error,
+      ),
     };
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 200),
@@ -29,13 +33,21 @@ class SaveIndicator extends StatelessWidget {
               liveRegion: true,
               label: label,
               excludeSemantics: true,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (icon != null) Icon(icon, size: 18, color: color),
-                  const SizedBox(width: Space.xs),
-                  Text(label, style: context.text.labelSmall?.copyWith(color: color)),
-                ],
+              // On its own pill so it's readable on any page background.
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.xs),
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  borderRadius: BorderRadius.circular(Radii.button),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (icon != null) Icon(icon, size: 18, color: color),
+                    const SizedBox(width: Space.xs),
+                    Text(label, style: context.text.labelSmall?.copyWith(color: color)),
+                  ],
+                ),
               ),
             ),
     );

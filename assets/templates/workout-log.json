@@ -1,0 +1,46 @@
+{
+  "id": "workout-log",
+  "name": "Workout log",
+  "group": "growth",
+  "style": {
+    "font": "Poppins",
+    "fontSize": 16,
+    "ink": 4294703089,
+    "background": {
+      "kind": "color",
+      "color": 4280563755
+    },
+    "coverStyle": "full"
+  },
+  "blocks": [
+    {
+      "type": "prompt",
+      "prompt": "Workout and time"
+    },
+    {
+      "type": "checklist",
+      "items": [
+        {
+          "text": "Warm up"
+        },
+        {
+          "text": "Main workout"
+        },
+        {
+          "text": "Cool down"
+        },
+        {
+          "text": "Stretch"
+        }
+      ]
+    },
+    {
+      "type": "rating",
+      "label": "Effort"
+    },
+    {
+      "type": "prompt",
+      "prompt": "How my body feels"
+    }
+  ]
+}

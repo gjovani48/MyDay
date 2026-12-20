@@ -1,27 +1,23 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:myday/features/entries/data/entry_repository.dart';
+import 'package:myday/features/entries/data/entry_style.dart';
+import 'package:myday/features/entries/data/page_palette.dart';
 
 import '../../helpers/pump_app.dart';
 
 void main() {
-  testWidgets('writing a new page autosaves it and shows Saved', (
-    tester,
-  ) async {
+  testWidgets('writing a new page autosaves it and shows Saved', (tester) async {
     final db = await pumpMyDay(tester);
     final repo = EntryRepository(db);
 
-    await tester.tap(find.bySemanticsLabel('New entry'));
-    await tester.pumpAndSettle();
+    await openBlankPage(tester);
 
     // A new page: title focused, nothing saved yet.
     expect(find.text('Title'), findsOneWidget);
     expect(find.text('Saved'), findsNothing);
 
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Title'),
-      'Quiet Sunday',
-    );
+    await tester.enterText(find.widgetWithText(TextField, 'Title'), 'Quiet Sunday');
     await tester.enterText(
       find.widgetWithText(TextField, 'Write about your day…'),
       'Read in the park.',
@@ -41,8 +37,7 @@ void main() {
 
   testWidgets('picking a mood updates the chip', (tester) async {
     await pumpMyDay(tester);
-    await tester.tap(find.bySemanticsLabel('New entry'));
-    await tester.pumpAndSettle();
+    await openBlankPage(tester);
 
     await tester.tap(find.text('Add mood'));
     await tester.pumpAndSettle();
@@ -56,8 +51,7 @@ void main() {
 
   testWidgets('adding a checklist block from the toolbar', (tester) async {
     await pumpMyDay(tester);
-    await tester.tap(find.bySemanticsLabel('New entry'));
-    await tester.pumpAndSettle();
+    await openBlankPage(tester);
 
     await tester.tap(find.byTooltip('Add block'));
     await tester.pumpAndSettle();
@@ -65,10 +59,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(Checkbox), findsOneWidget);
-    await tester.enterText(
-      find.widgetWithText(TextField, 'To do'),
-      'Buy flowers',
-    );
+    await tester.enterText(find.widgetWithText(TextField, 'To do'), 'Buy flowers');
     await tester.tap(find.byType(Checkbox));
     await tester.pump();
     expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
@@ -76,16 +67,37 @@ void main() {
 
   testWidgets('leaving an untouched new page saves nothing', (tester) async {
     final db = await pumpMyDay(tester);
-    await tester.tap(find.bySemanticsLabel('New entry'));
-    await tester.pumpAndSettle();
+    await openBlankPage(tester);
 
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
 
-    expect(
-      await readDb(tester, () => EntryRepository(db).watchAll().first),
-      isEmpty,
-    );
+    expect(await readDb(tester, () => EntryRepository(db).watchAll().first), isEmpty);
     expect(find.text('Your diary is empty'), findsOneWidget);
+  });
+
+  testWidgets('the style sheet changes the page as you pick', (tester) async {
+    final db = await pumpMyDay(tester);
+    await openBlankPage(tester);
+    await tester.enterText(find.widgetWithText(TextField, 'Title'), 'Styled');
+
+    await tester.tap(find.byTooltip('Font and ink'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Poppins'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Background'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.bySemanticsLabel('Night'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Night'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+
+    final entry = (await readDb(tester, () => EntryRepository(db).watchAll().first)).single;
+    expect(entry.style.font, 'Poppins');
+    expect(entry.style.background, PageBackground.color(pageColors['night']!));
+    // Dark ink can't be read on a dark page, so it switched by itself.
+    expect(entry.style.ink, pageInks['cream']);
   });
 }

@@ -1,0 +1,38 @@
+{
+  "id": "weekend-recap",
+  "name": "Weekend recap",
+  "group": "everyday",
+  "style": {
+    "font": "Patrick Hand",
+    "fontSize": 20,
+    "ink": 4286197279,
+    "background": {
+      "kind": "gradient",
+      "gradient": "sunset"
+    },
+    "coverStyle": "polaroid"
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Saturday"
+    },
+    {
+      "type": "paragraph"
+    },
+    {
+      "type": "heading",
+      "text": "Sunday"
+    },
+    {
+      "type": "paragraph"
+    },
+    {
+      "type": "photo"
+    },
+    {
+      "type": "rating",
+      "label": "My weekend"
+    }
+  ]
+}

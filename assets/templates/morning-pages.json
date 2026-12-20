@@ -1,0 +1,33 @@
+{
+  "id": "morning-pages",
+  "name": "Morning pages",
+  "group": "everyday",
+  "style": {
+    "font": "Patrick Hand",
+    "fontSize": 20,
+    "ink": 4280236639,
+    "background": {
+      "kind": "paper",
+      "texture": "lined",
+      "color": 4294963401
+    },
+    "coverStyle": "rounded"
+  },
+  "blocks": [
+    {
+      "type": "prompt",
+      "prompt": "How did I sleep?"
+    },
+    {
+      "type": "prompt",
+      "prompt": "What's on my mind this morning?"
+    },
+    {
+      "type": "prompt",
+      "prompt": "One thing that would make today good"
+    },
+    {
+      "type": "paragraph"
+    }
+  ]
+}

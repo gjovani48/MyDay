@@ -1,0 +1,33 @@
+{
+  "id": "dear-diary",
+  "name": "Dear diary",
+  "group": "everyday",
+  "style": {
+    "font": "Caveat",
+    "fontSize": 24,
+    "ink": 4281018931,
+    "background": {
+      "kind": "paper",
+      "texture": "lined",
+      "color": 4294966776
+    },
+    "coverStyle": "full"
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Dear diary,"
+    },
+    {
+      "type": "paragraph"
+    },
+    {
+      "type": "prompt",
+      "prompt": "The best part of today was…"
+    },
+    {
+      "type": "prompt",
+      "prompt": "Tomorrow I want to…"
+    }
+  ]
+}

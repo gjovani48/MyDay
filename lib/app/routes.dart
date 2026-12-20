@@ -11,22 +11,31 @@ abstract final class Routes {
   static const search = '/search';
   static const settings = '/settings';
 
-  /// `/entry/<id>`, with `?date=YYYY-MM-DD` when the page is new.
+  /// `/templates?date=YYYY-MM-DD`
+  static const templates = '/templates';
+
+  /// `/entry/<id>`, with `?date=YYYY-MM-DD` (and `&template=<id>`) when new.
   static const entry = '/entry/:id';
 
-  static String entryPath(String id, {DateTime? newEntryDate}) => Uri(
+  static String templatesPath(DateTime date) =>
+      Uri(path: templates, queryParameters: {'date': toDayKey(date)}).toString();
+
+  static String entryPath(String id, {DateTime? newEntryDate, String? templateId}) => Uri(
     path: '/entry/$id',
-    queryParameters: newEntryDate == null ? null : {'date': toDayKey(newEntryDate)},
+    queryParameters: newEntryDate == null
+        ? null
+        : {'date': toDayKey(newEntryDate), 'template': ?templateId},
   ).toString();
 }
 
 /// Opens an existing page in the editor.
 void openEntry(BuildContext context, String id) => context.push(Routes.entryPath(id));
 
-/// Opens a blank page for [date] (today by default).
-///
-/// The id is made now, but nothing is saved until the user writes something.
-/// Milestone 2 puts the template picker in front of this.
-void openNewEntry(BuildContext context, {DateTime? date}) => context.push(
-  Routes.entryPath(newId(), newEntryDate: date ?? DateTime.now()),
-);
+/// Opens the template picker to start a page for [date] (today by default).
+void openNewEntry(BuildContext context, {DateTime? date}) =>
+    context.push(Routes.templatesPath(date ?? DateTime.now()));
+
+/// Swaps the template picker for a new page, so Back goes to where the user
+/// started. The id is made now, but nothing is saved until they write.
+void startPage(BuildContext context, {required DateTime date, String? templateId}) =>
+    context.pushReplacement(Routes.entryPath(newId(), newEntryDate: date, templateId: templateId));

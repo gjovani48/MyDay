@@ -86,10 +86,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               onSelect: (day) => setState(() => _selected = day),
             ),
             const SizedBox(height: Space.xl),
-            Text(
-              DateFormat.MMMMEEEEd(locale).format(_selected),
-              style: context.text.titleMedium,
-            ),
+            Text(DateFormat.MMMMEEEEd(locale).format(_selected), style: context.text.titleMedium),
             const SizedBox(height: Space.md),
             if (selectedEntries.isEmpty)
               Text(l10n.nothingWrittenThisDay, style: context.text.bodySmall)

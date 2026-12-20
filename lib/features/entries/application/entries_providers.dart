@@ -1,14 +1,35 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../../core/database/database_provider.dart';
 import '../../../core/utils/clock.dart';
 import '../../../core/utils/dates.dart';
 import '../data/entry.dart';
 import '../data/entry_repository.dart';
+import '../data/photo_repository.dart';
 
 final entryRepositoryProvider = Provider<EntryRepository>(
   (ref) => EntryRepository(ref.watch(databaseProvider), clock: ref.watch(clockProvider)),
 );
+
+/// The app's documents folder. Photo paths are stored relative to it because
+/// iOS can move the folder when the app is updated.
+final documentsDirProvider = FutureProvider<Directory>((ref) => getApplicationDocumentsDirectory());
+
+final photoRepositoryProvider = Provider<PhotoRepository>(
+  (ref) =>
+      PhotoRepository(ref.watch(databaseProvider), () => ref.read(documentsDirProvider.future)),
+);
+
+/// Tidies up at app start: pages deleted over 30 days ago, then any photo
+/// whose page no longer exists.
+final startupCleanupProvider = FutureProvider<void>((ref) async {
+  final photos = ref.watch(photoRepositoryProvider);
+  await ref.watch(entryRepositoryProvider).purgeDeleted();
+  await photos.deleteOrphans();
+});
 
 /// Newest entries for Home.
 final recentEntriesProvider = StreamProvider.autoDispose<List<Entry>>(
@@ -30,9 +51,10 @@ final streakProvider = StreamProvider.autoDispose<int>((ref) {
 });
 
 /// Search results; an empty search returns nothing.
-final searchResultsProvider = StreamProvider.autoDispose.family<List<Entry>, EntrySearch>(
-  (ref, search) {
-    if (search.isEmpty) return Stream.value(const []);
-    return ref.watch(entryRepositoryProvider).search(search);
-  },
-);
+final searchResultsProvider = StreamProvider.autoDispose.family<List<Entry>, EntrySearch>((
+  ref,
+  search,
+) {
+  if (search.isEmpty) return Stream.value(const []);
+  return ref.watch(entryRepositoryProvider).search(search);
+});

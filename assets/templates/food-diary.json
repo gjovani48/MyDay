@@ -1,0 +1,46 @@
+{
+  "id": "food-diary",
+  "name": "Food diary",
+  "group": "adventures",
+  "style": {
+    "font": "Poppins",
+    "fontSize": 16,
+    "ink": 4286197279,
+    "background": {
+      "kind": "color",
+      "color": 4294698205
+    },
+    "coverStyle": "rounded"
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Breakfast"
+    },
+    {
+      "type": "paragraph"
+    },
+    {
+      "type": "heading",
+      "text": "Lunch"
+    },
+    {
+      "type": "paragraph"
+    },
+    {
+      "type": "heading",
+      "text": "Dinner"
+    },
+    {
+      "type": "paragraph"
+    },
+    {
+      "type": "photo",
+      "halfWidth": true
+    },
+    {
+      "type": "rating",
+      "label": "Best meal today"
+    }
+  ]
+}

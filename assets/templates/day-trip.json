@@ -1,0 +1,36 @@
+{
+  "id": "day-trip",
+  "name": "Day trip",
+  "group": "adventures",
+  "style": {
+    "font": "Patrick Hand",
+    "fontSize": 20,
+    "ink": 4281289270,
+    "background": {
+      "kind": "gradient",
+      "gradient": "meadow"
+    },
+    "coverStyle": "rounded"
+  },
+  "blocks": [
+    {
+      "type": "prompt",
+      "prompt": "Where did we go?"
+    },
+    {
+      "type": "prompt",
+      "prompt": "Who came along?"
+    },
+    {
+      "type": "photo"
+    },
+    {
+      "type": "prompt",
+      "prompt": "The highlight"
+    },
+    {
+      "type": "rating",
+      "label": "Would go again"
+    }
+  ]
+}

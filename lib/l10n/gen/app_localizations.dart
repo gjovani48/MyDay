@@ -271,6 +271,12 @@ abstract class AppLocalizations {
   /// **'Write about your day…'**
   String get editorBodyHint;
 
+  /// No description provided for @editorAnswerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write here…'**
+  String get editorAnswerHint;
+
   /// No description provided for @editorHeadingHint.
   ///
   /// In en, this message translates to:
@@ -415,11 +421,389 @@ abstract class AppLocalizations {
   /// **'Remove'**
   String get blockRemove;
 
-  /// No description provided for @photoComingSoon.
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @addPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get addPhoto;
+
+  /// No description provided for @photo.
   ///
   /// In en, this message translates to:
   /// **'Photo'**
-  String get photoComingSoon;
+  String get photo;
+
+  /// No description provided for @photoCaptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a caption'**
+  String get photoCaptionHint;
+
+  /// No description provided for @photoFullWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Full width'**
+  String get photoFullWidth;
+
+  /// No description provided for @photoHalfWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Half width'**
+  String get photoHalfWidth;
+
+  /// No description provided for @photoError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t add the photo. Check that MyDay is allowed to use your camera and photos in your phone\'s settings.'**
+  String get photoError;
+
+  /// No description provided for @fromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get fromGallery;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get takePhoto;
+
+  /// No description provided for @noPhotosYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos you add appear between your paragraphs.'**
+  String get noPhotosYet;
+
+  /// No description provided for @tabFont.
+  ///
+  /// In en, this message translates to:
+  /// **'Font'**
+  String get tabFont;
+
+  /// No description provided for @tabBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get tabBackground;
+
+  /// No description provided for @tabCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get tabCover;
+
+  /// No description provided for @tabPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get tabPhotos;
+
+  /// No description provided for @fontAndInk.
+  ///
+  /// In en, this message translates to:
+  /// **'Font and ink'**
+  String get fontAndInk;
+
+  /// No description provided for @fontSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get fontSize;
+
+  /// No description provided for @inkColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink colour'**
+  String get inkColor;
+
+  /// No description provided for @inkHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only inks that are easy to read on this background are shown.'**
+  String get inkHelp;
+
+  /// No description provided for @backgroundColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours'**
+  String get backgroundColors;
+
+  /// No description provided for @backgroundGradients.
+  ///
+  /// In en, this message translates to:
+  /// **'Gradients'**
+  String get backgroundGradients;
+
+  /// No description provided for @backgroundPapers.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get backgroundPapers;
+
+  /// No description provided for @backgroundPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photo'**
+  String get backgroundPhoto;
+
+  /// No description provided for @coverChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change cover'**
+  String get coverChange;
+
+  /// No description provided for @coverReposition.
+  ///
+  /// In en, this message translates to:
+  /// **'Move and zoom'**
+  String get coverReposition;
+
+  /// No description provided for @coverRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove cover'**
+  String get coverRemove;
+
+  /// No description provided for @coverFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame'**
+  String get coverFrame;
+
+  /// No description provided for @coverPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover photo'**
+  String get coverPhoto;
+
+  /// No description provided for @coverFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Edge to edge'**
+  String get coverFull;
+
+  /// No description provided for @coverRounded.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounded'**
+  String get coverRounded;
+
+  /// No description provided for @coverPolaroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Polaroid'**
+  String get coverPolaroid;
+
+  /// No description provided for @swatchInk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink'**
+  String get swatchInk;
+
+  /// No description provided for @swatchBrick.
+  ///
+  /// In en, this message translates to:
+  /// **'Brick'**
+  String get swatchBrick;
+
+  /// No description provided for @swatchNavy.
+  ///
+  /// In en, this message translates to:
+  /// **'Navy'**
+  String get swatchNavy;
+
+  /// No description provided for @swatchForest.
+  ///
+  /// In en, this message translates to:
+  /// **'Forest'**
+  String get swatchForest;
+
+  /// No description provided for @swatchPlum.
+  ///
+  /// In en, this message translates to:
+  /// **'Plum'**
+  String get swatchPlum;
+
+  /// No description provided for @swatchBrown.
+  ///
+  /// In en, this message translates to:
+  /// **'Brown'**
+  String get swatchBrown;
+
+  /// No description provided for @swatchCream.
+  ///
+  /// In en, this message translates to:
+  /// **'Cream'**
+  String get swatchCream;
+
+  /// No description provided for @swatchButter.
+  ///
+  /// In en, this message translates to:
+  /// **'Butter'**
+  String get swatchButter;
+
+  /// No description provided for @swatchBlush.
+  ///
+  /// In en, this message translates to:
+  /// **'Blush'**
+  String get swatchBlush;
+
+  /// No description provided for @swatchMint.
+  ///
+  /// In en, this message translates to:
+  /// **'Mint'**
+  String get swatchMint;
+
+  /// No description provided for @swatchSky.
+  ///
+  /// In en, this message translates to:
+  /// **'Sky'**
+  String get swatchSky;
+
+  /// No description provided for @swatchLavender.
+  ///
+  /// In en, this message translates to:
+  /// **'Lavender'**
+  String get swatchLavender;
+
+  /// No description provided for @swatchNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get swatchNight;
+
+  /// No description provided for @swatchWine.
+  ///
+  /// In en, this message translates to:
+  /// **'Wine'**
+  String get swatchWine;
+
+  /// No description provided for @swatchSunset.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunset'**
+  String get swatchSunset;
+
+  /// No description provided for @swatchDawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Dawn'**
+  String get swatchDawn;
+
+  /// No description provided for @swatchMeadow.
+  ///
+  /// In en, this message translates to:
+  /// **'Meadow'**
+  String get swatchMeadow;
+
+  /// No description provided for @swatchOcean.
+  ///
+  /// In en, this message translates to:
+  /// **'Ocean'**
+  String get swatchOcean;
+
+  /// No description provided for @swatchLilac.
+  ///
+  /// In en, this message translates to:
+  /// **'Lilac'**
+  String get swatchLilac;
+
+  /// No description provided for @swatchMidnight.
+  ///
+  /// In en, this message translates to:
+  /// **'Midnight'**
+  String get swatchMidnight;
+
+  /// No description provided for @paperLined.
+  ///
+  /// In en, this message translates to:
+  /// **'Lined'**
+  String get paperLined;
+
+  /// No description provided for @paperDotted.
+  ///
+  /// In en, this message translates to:
+  /// **'Dotted'**
+  String get paperDotted;
+
+  /// No description provided for @paperGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid'**
+  String get paperGrid;
+
+  /// No description provided for @paperKraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Kraft'**
+  String get paperKraft;
+
+  /// No description provided for @templatePickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a page'**
+  String get templatePickerTitle;
+
+  /// No description provided for @blankPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Blank page'**
+  String get blankPage;
+
+  /// No description provided for @useThisTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this template'**
+  String get useThisTemplate;
+
+  /// No description provided for @groupAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get groupAll;
+
+  /// No description provided for @groupEveryday.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyday'**
+  String get groupEveryday;
+
+  /// No description provided for @groupFeelings.
+  ///
+  /// In en, this message translates to:
+  /// **'Feelings'**
+  String get groupFeelings;
+
+  /// No description provided for @groupAdventures.
+  ///
+  /// In en, this message translates to:
+  /// **'Adventures'**
+  String get groupAdventures;
+
+  /// No description provided for @groupGrowth.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth'**
+  String get groupGrowth;
+
+  /// No description provided for @groupMoments.
+  ///
+  /// In en, this message translates to:
+  /// **'Moments'**
+  String get groupMoments;
+
+  /// No description provided for @groupLife.
+  ///
+  /// In en, this message translates to:
+  /// **'Life'**
+  String get groupLife;
 
   /// No description provided for @checklistItemDone.
   ///

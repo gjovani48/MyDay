@@ -1,22 +1,30 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/clock.dart';
+import '../../../core/utils/ids.dart';
 import '../../entries/application/entries_providers.dart';
 import '../../entries/data/blocks.dart';
 import '../../entries/data/entry.dart';
 import '../../entries/data/entry_repository.dart';
+import '../../entries/data/entry_style.dart';
+import '../../entries/data/photo_repository.dart';
+import '../../templates/application/template_providers.dart';
 
 /// Which entry the editor has open. Equal by [id] so the provider stays the
 /// same while the screen is open.
 class EditorArgs {
-  const EditorArgs({required this.id, this.newEntryDate});
+  const EditorArgs({required this.id, this.newEntryDate, this.templateId});
 
   final String id;
 
   /// The day for a new entry, if [id] isn't in the database yet.
   final DateTime? newEntryDate;
+
+  /// The template for a new entry; null starts a blank page.
+  final String? templateId;
 
   @override
   bool operator ==(Object other) => other is EditorArgs && other.id == id;
@@ -48,9 +56,7 @@ class EditorState {
 
 /// How long the editor waits after the last change before saving. Short
 /// enough that a page is saved within 1 s of the last keystroke.
-final autosaveDelayProvider = Provider<Duration>(
-  (ref) => const Duration(milliseconds: 500),
-);
+final autosaveDelayProvider = Provider<Duration>((ref) => const Duration(milliseconds: 500));
 
 final editorControllerProvider = AsyncNotifierProvider.autoDispose
     .family<EditorController, EditorState, EditorArgs>(EditorController.new);
@@ -64,11 +70,16 @@ class EditorController extends AsyncNotifier<EditorState> {
   final EditorArgs args;
 
   late EntryRepository _repository;
+  late PhotoRepository _photos;
   late DateTime Function() _now;
   Timer? _timer;
 
   /// Whether the entry has a row in the database.
   bool _persisted = false;
+
+  /// What a new page looked like before the user touched it, so a template
+  /// page with nothing written on it isn't saved.
+  String? _untouched;
 
   /// The newest version not yet written, or null when everything is saved.
   Entry? _unsaved;
@@ -76,6 +87,7 @@ class EditorController extends AsyncNotifier<EditorState> {
   @override
   Future<EditorState> build() async {
     _repository = ref.watch(entryRepositoryProvider);
+    _photos = ref.watch(photoRepositoryProvider);
     _now = ref.watch(clockProvider);
     ref.onDispose(_onDispose);
 
@@ -84,13 +96,24 @@ class EditorController extends AsyncNotifier<EditorState> {
       _persisted = true;
       return EditorState(entry: existing, status: SaveStatus.saved);
     }
-    final blank = Entry.blank(
-      id: args.id,
-      date: args.newEntryDate ?? _now(),
-      now: _now(),
-    );
-    return EditorState(entry: blank, status: SaveStatus.idle);
+    final date = args.newEntryDate ?? _now();
+    final template = args.templateId == null
+        ? null
+        : (await ref.read(templatesProvider.future))
+              .where((t) => t.id == args.templateId)
+              .firstOrNull;
+    final entry =
+        template?.createEntry(id: args.id, date: date, now: _now()) ??
+        Entry.blank(id: args.id, date: date, now: _now());
+    _untouched = _contentOf(entry);
+    return EditorState(entry: entry, status: SaveStatus.idle);
   }
+
+  static String _contentOf(Entry e) =>
+      jsonEncode([e.title, e.mood, e.coverPhotoId, for (final b in e.blocks) b.toJson()]);
+
+  /// True when there's nothing worth keeping on the page.
+  bool _isBlank(Entry entry) => entry.isEmpty || _contentOf(entry) == _untouched;
 
   Entry? get _entry => state.value?.entry;
 
@@ -100,12 +123,69 @@ class EditorController extends AsyncNotifier<EditorState> {
 
   void setDate(DateTime date) => _change((e) => e.copyWith(entryDate: date));
 
+  void setStyle(EntryStyle style) => _change((e) => e.copyWith(style: style));
+
+  void removeCover() => _change((e) => e.copyWith(coverPhotoId: () => null));
+
+  /// Uses the cropped photo as the cover. The original is kept so the cover
+  /// can be repositioned later.
+  Future<void> setCover({required String croppedPath, required String originalPath}) async {
+    final id = await _photos.add(
+      entryId: args.id,
+      sourcePath: croppedPath,
+      originalPath: originalPath,
+    );
+    _change((e) => e.copyWith(coverPhotoId: () => id));
+  }
+
+  /// The uncropped cover photo, for repositioning.
+  Future<String?> coverOriginalPath() async {
+    final id = _entry?.coverPhotoId;
+    return id == null ? null : (await _photos.originalOf(id))?.path;
+  }
+
+  Future<void> setBackgroundPhoto(String path) async {
+    final id = await _photos.add(entryId: args.id, sourcePath: path);
+    _change((e) => e.copyWith(style: e.style.withBackground(PageBackground.photo(id))));
+  }
+
+  /// Puts a photo into an empty photo box.
+  Future<void> fillPhoto(String blockId, String path) async {
+    final id = await _photos.add(entryId: args.id, sourcePath: path);
+    _change(
+      (e) => e.copyWith(
+        blocks: [
+          for (final b in e.blocks)
+            b is PhotoBlock && b.id == blockId ? b.copyWith(photoId: id) : b,
+        ],
+      ),
+    );
+  }
+
+  /// Adds photos after the block with id [afterId], or at the end. There's
+  /// always a paragraph after them so the user can keep writing.
+  Future<void> addPhotos(List<String> paths, {String? afterId}) async {
+    final photos = [
+      for (final path in paths)
+        PhotoBlock(
+          id: newId(),
+          photoId: await _photos.add(entryId: args.id, sourcePath: path),
+        ),
+    ];
+    if (photos.isEmpty) return;
+    _change((e) {
+      final blocks = [...e.blocks];
+      final index = blocks.indexWhere((b) => b.id == afterId);
+      final at = index == -1 ? blocks.length : index + 1;
+      blocks.insertAll(at, photos);
+      if (blocks.last is PhotoBlock) blocks.add(ParagraphBlock.empty());
+      return e.copyWith(blocks: blocks);
+    });
+  }
+
   /// Replaces the block with the same id.
-  void updateBlock(Block block) => _change(
-    (e) => e.copyWith(
-      blocks: [for (final b in e.blocks) b.id == block.id ? block : b],
-    ),
-  );
+  void updateBlock(Block block) =>
+      _change((e) => e.copyWith(blocks: [for (final b in e.blocks) b.id == block.id ? block : b]));
 
   /// Adds [block] after the block with id [afterId], or at the end.
   void insertBlock(Block block, {String? afterId}) => _change((e) {
@@ -133,6 +213,8 @@ class EditorController extends AsyncNotifier<EditorState> {
   });
 
   void _change(Entry Function(Entry) update) {
+    // A photo can finish copying after the editor has closed.
+    if (!ref.mounted) return;
     final current = _entry;
     if (current == null) return;
     final next = update(current).copyWith(updatedAt: _now());
@@ -149,7 +231,7 @@ class EditorController extends AsyncNotifier<EditorState> {
     final entry = _unsaved;
     if (entry == null) return;
     // A brand-new page stays out of the database until it has content.
-    if (!_persisted && entry.isEmpty) {
+    if (!_persisted && _isBlank(entry)) {
       _unsaved = null;
       _setStatus(entry, SaveStatus.idle);
       return;
@@ -177,9 +259,14 @@ class EditorController extends AsyncNotifier<EditorState> {
     try {
       await save();
       final entry = _entry;
-      if (entry != null && _persisted && entry.isEmpty) {
+      if (entry != null && _persisted && _isBlank(entry)) {
         await _repository.deleteEntry(entry.id);
         _persisted = false;
+      }
+      // Clear out replaced and removed photos, unless the save failed: the
+      // version in the database may still need them.
+      if (entry != null && _unsaved == null) {
+        await _photos.deleteUnused(entry.id, _persisted ? entry.photoIds : const {});
       }
     } finally {
       link.close();
@@ -210,7 +297,7 @@ class EditorController extends AsyncNotifier<EditorState> {
     if (entry == null) return;
     // The screen is gone; finish the write in the background so nothing is
     // lost. Drift completes it even though this provider is disposed.
-    if (_persisted || !entry.isEmpty) {
+    if (_persisted || !_isBlank(entry)) {
       unawaited(_repository.saveEntry(entry));
     }
   }

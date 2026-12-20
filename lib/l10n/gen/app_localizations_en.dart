@@ -110,6 +110,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editorBodyHint => 'Write about your day…';
 
   @override
+  String get editorAnswerHint => 'Write here…';
+
+  @override
   String get editorHeadingHint => 'Heading';
 
   @override
@@ -182,7 +185,198 @@ class AppLocalizationsEn extends AppLocalizations {
   String get blockRemove => 'Remove';
 
   @override
-  String get photoComingSoon => 'Photo';
+  String get close => 'Close';
+
+  @override
+  String get addPhoto => 'Add photo';
+
+  @override
+  String get photo => 'Photo';
+
+  @override
+  String get photoCaptionHint => 'Add a caption';
+
+  @override
+  String get photoFullWidth => 'Full width';
+
+  @override
+  String get photoHalfWidth => 'Half width';
+
+  @override
+  String get photoError =>
+      'Couldn\'t add the photo. Check that MyDay is allowed to use your camera and photos in your phone\'s settings.';
+
+  @override
+  String get fromGallery => 'Choose from gallery';
+
+  @override
+  String get takePhoto => 'Take a photo';
+
+  @override
+  String get noPhotosYet => 'Photos you add appear between your paragraphs.';
+
+  @override
+  String get tabFont => 'Font';
+
+  @override
+  String get tabBackground => 'Background';
+
+  @override
+  String get tabCover => 'Cover';
+
+  @override
+  String get tabPhotos => 'Photos';
+
+  @override
+  String get fontAndInk => 'Font and ink';
+
+  @override
+  String get fontSize => 'Text size';
+
+  @override
+  String get inkColor => 'Ink colour';
+
+  @override
+  String get inkHelp =>
+      'Only inks that are easy to read on this background are shown.';
+
+  @override
+  String get backgroundColors => 'Colours';
+
+  @override
+  String get backgroundGradients => 'Gradients';
+
+  @override
+  String get backgroundPapers => 'Paper';
+
+  @override
+  String get backgroundPhoto => 'Your photo';
+
+  @override
+  String get coverChange => 'Change cover';
+
+  @override
+  String get coverReposition => 'Move and zoom';
+
+  @override
+  String get coverRemove => 'Remove cover';
+
+  @override
+  String get coverFrame => 'Frame';
+
+  @override
+  String get coverPhoto => 'Cover photo';
+
+  @override
+  String get coverFull => 'Edge to edge';
+
+  @override
+  String get coverRounded => 'Rounded';
+
+  @override
+  String get coverPolaroid => 'Polaroid';
+
+  @override
+  String get swatchInk => 'Ink';
+
+  @override
+  String get swatchBrick => 'Brick';
+
+  @override
+  String get swatchNavy => 'Navy';
+
+  @override
+  String get swatchForest => 'Forest';
+
+  @override
+  String get swatchPlum => 'Plum';
+
+  @override
+  String get swatchBrown => 'Brown';
+
+  @override
+  String get swatchCream => 'Cream';
+
+  @override
+  String get swatchButter => 'Butter';
+
+  @override
+  String get swatchBlush => 'Blush';
+
+  @override
+  String get swatchMint => 'Mint';
+
+  @override
+  String get swatchSky => 'Sky';
+
+  @override
+  String get swatchLavender => 'Lavender';
+
+  @override
+  String get swatchNight => 'Night';
+
+  @override
+  String get swatchWine => 'Wine';
+
+  @override
+  String get swatchSunset => 'Sunset';
+
+  @override
+  String get swatchDawn => 'Dawn';
+
+  @override
+  String get swatchMeadow => 'Meadow';
+
+  @override
+  String get swatchOcean => 'Ocean';
+
+  @override
+  String get swatchLilac => 'Lilac';
+
+  @override
+  String get swatchMidnight => 'Midnight';
+
+  @override
+  String get paperLined => 'Lined';
+
+  @override
+  String get paperDotted => 'Dotted';
+
+  @override
+  String get paperGrid => 'Grid';
+
+  @override
+  String get paperKraft => 'Kraft';
+
+  @override
+  String get templatePickerTitle => 'Start a page';
+
+  @override
+  String get blankPage => 'Blank page';
+
+  @override
+  String get useThisTemplate => 'Use this template';
+
+  @override
+  String get groupAll => 'All';
+
+  @override
+  String get groupEveryday => 'Everyday';
+
+  @override
+  String get groupFeelings => 'Feelings';
+
+  @override
+  String get groupAdventures => 'Adventures';
+
+  @override
+  String get groupGrowth => 'Growth';
+
+  @override
+  String get groupMoments => 'Moments';
+
+  @override
+  String get groupLife => 'Life';
 
   @override
   String get checklistItemDone => 'Done';

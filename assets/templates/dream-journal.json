@@ -1,0 +1,37 @@
+{
+  "id": "dream-journal",
+  "name": "Dream journal",
+  "group": "moments",
+  "style": {
+    "font": "Caveat",
+    "fontSize": 24,
+    "ink": 4283116122,
+    "background": {
+      "kind": "gradient",
+      "gradient": "lilac"
+    },
+    "coverStyle": "rounded"
+  },
+  "blocks": [
+    {
+      "type": "prompt",
+      "prompt": "What happened in the dream?"
+    },
+    {
+      "type": "prompt",
+      "prompt": "Who was there?"
+    },
+    {
+      "type": "prompt",
+      "prompt": "How did it feel?"
+    },
+    {
+      "type": "rating",
+      "label": "How clear it was"
+    },
+    {
+      "type": "prompt",
+      "prompt": "What might it mean?"
+    }
+  ]
+}

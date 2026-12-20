@@ -1,0 +1,36 @@
+{
+  "id": "evening-reflection",
+  "name": "Evening reflection",
+  "group": "everyday",
+  "style": {
+    "font": "Playfair Display",
+    "fontSize": 18,
+    "ink": 4294703089,
+    "background": {
+      "kind": "gradient",
+      "gradient": "midnight"
+    },
+    "coverStyle": "rounded"
+  },
+  "blocks": [
+    {
+      "type": "prompt",
+      "prompt": "What went well today?"
+    },
+    {
+      "type": "prompt",
+      "prompt": "What was hard?"
+    },
+    {
+      "type": "prompt",
+      "prompt": "What did I learn?"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "prompt",
+      "prompt": "What can I let go of before bed?"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "study-log",
+  "name": "Study log",
+  "group": "growth",
+  "style": {
+    "font": "Patrick Hand",
+    "fontSize": 19,
+    "ink": 4280236639,
+    "background": {
+      "kind": "paper",
+      "texture": "grid",
+      "color": 4294966776
+    },
+    "coverStyle": "full"
+  },
+  "blocks": [
+    {
+      "type": "prompt",
+      "prompt": "What I studied"
+    },
+    {
+      "type": "prompt",
+      "prompt": "Three things I learned"
+    },
+    {
+      "type": "prompt",
+      "prompt": "What is still confusing?"
+    },
+    {
+      "type": "heading",
+      "text": "To review"
+    },
+    {
+      "type": "checklist",
+      "items": [
+        {
+          "text": ""
+        },
+        {
+          "text": ""
+        }
+      ]
+    },
+    {
+      "type": "rating",
+      "label": "Focus"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "habit-tracker",
+  "name": "Habit tracker",
+  "group": "growth",
+  "style": {
+    "font": "Poppins",
+    "fontSize": 16,
+    "ink": 4281018931,
+    "background": {
+      "kind": "paper",
+      "texture": "dotted",
+      "color": 4294966776
+    },
+    "coverStyle": "rounded"
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Today's habits"
+    },
+    {
+      "type": "checklist",
+      "items": [
+        {
+          "text": "Sleep 8 hours"
+        },
+        {
+          "text": "Read"
+        },
+        {
+          "text": "Exercise"
+        },
+        {
+          "text": "Drink water"
+        },
+        {
+          "text": "Tidy up"
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "prompt": "What helped or got in the way?"
+    }
+  ]
+}

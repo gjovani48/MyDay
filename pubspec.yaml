@@ -44,6 +44,8 @@ dependencies:
   intl: ^0.20.3
   flutter_localizations:
     sdk: flutter
+  image_picker: ^1.2.4
+  image_cropper: ^14.1.0
 
 dev_dependencies:
   flutter_test:
@@ -70,3 +72,5 @@ flutter:
   # google_fonts finds these files by name (Family-Weight.ttf).
   assets:
     - assets/fonts/
+    - assets/fonts/licences/
+    - assets/templates/

@@ -1,0 +1,58 @@
+{
+  "id": "year-in-review",
+  "name": "Year in review",
+  "group": "life",
+  "style": {
+    "font": "Playfair Display",
+    "fontSize": 18,
+    "ink": 4280236639,
+    "background": {
+      "kind": "gradient",
+      "gradient": "ocean"
+    },
+    "coverStyle": "full"
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "The year in three words"
+    },
+    {
+      "type": "paragraph"
+    },
+    {
+      "type": "prompt",
+      "prompt": "The best moments"
+    },
+    {
+      "type": "photo",
+      "halfWidth": true
+    },
+    {
+      "type": "prompt",
+      "prompt": "The hardest part, and what it taught me"
+    },
+    {
+      "type": "prompt",
+      "prompt": "People who mattered most"
+    },
+    {
+      "type": "heading",
+      "text": "Next year I want to"
+    },
+    {
+      "type": "checklist",
+      "items": [
+        {
+          "text": ""
+        },
+        {
+          "text": ""
+        },
+        {
+          "text": ""
+        }
+      ]
+    }
+  ]
+}

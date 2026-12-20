@@ -1,0 +1,32 @@
+{
+  "id": "holiday",
+  "name": "Holiday",
+  "group": "moments",
+  "style": {
+    "font": "Playfair Display",
+    "fontSize": 18,
+    "ink": 4294501296,
+    "background": {
+      "kind": "color",
+      "color": 4283049264
+    },
+    "coverStyle": "rounded"
+  },
+  "blocks": [
+    {
+      "type": "prompt",
+      "prompt": "What are we celebrating?"
+    },
+    {
+      "type": "prompt",
+      "prompt": "Traditions, old and new"
+    },
+    {
+      "type": "photo"
+    },
+    {
+      "type": "prompt",
+      "prompt": "My favourite moment"
+    }
+  ]
+}

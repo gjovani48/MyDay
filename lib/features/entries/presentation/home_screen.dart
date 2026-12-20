@@ -190,10 +190,7 @@ class _EmptyHome extends StatelessWidget {
           const SizedBox(height: Space.sm),
           Text(l10n.homeEmptyBody, style: context.text.bodySmall, textAlign: TextAlign.center),
           const SizedBox(height: Space.xl),
-          FilledButton(
-            onPressed: () => openNewEntry(context),
-            child: Text(l10n.startWriting),
-          ),
+          FilledButton(onPressed: () => openNewEntry(context), child: Text(l10n.startWriting)),
         ],
       ),
     );

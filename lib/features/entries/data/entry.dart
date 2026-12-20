@@ -49,10 +49,8 @@ class Entry {
   final DateTime? deletedAt;
 
   /// All the words on the page, for search and previews.
-  String get bodyText => blocks
-      .map((b) => b.plainText.trim())
-      .where((t) => t.isNotEmpty)
-      .join('\n');
+  String get bodyText =>
+      blocks.map((b) => b.plainText.trim()).where((t) => t.isNotEmpty).join('\n');
 
   /// True when the user hasn't written or picked anything yet.
   bool get isEmpty =>
@@ -60,7 +58,23 @@ class Entry {
       mood == null &&
       coverPhotoId == null &&
       bodyText.isEmpty &&
-      !blocks.any((b) => b is PhotoBlock);
+      !blocks.any(
+        (b) => switch (b) {
+          PhotoBlock(:final hasPhoto) => hasPhoto,
+          RatingBlock(:final value) => value > 0,
+          ChecklistBlock(:final items) => items.any((i) => i.checked),
+          UnknownBlock() => true,
+          _ => false,
+        },
+      );
+
+  /// Ids of every photo this page uses: cover, background and in the text.
+  Set<String> get photoIds => {
+    ?coverPhotoId,
+    ?style.background.photoId,
+    for (final b in blocks)
+      if (b is PhotoBlock && b.hasPhoto) b.photoId,
+  };
 
   Entry copyWith({
     DateTime? entryDate,

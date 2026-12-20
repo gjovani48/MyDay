@@ -1,0 +1,35 @@
+{
+  "id": "let-it-out",
+  "name": "Let it out",
+  "group": "feelings",
+  "style": {
+    "font": "Special Elite",
+    "fontSize": 17,
+    "ink": 4294703089,
+    "background": {
+      "kind": "color",
+      "color": 4281018931
+    },
+    "coverStyle": "full"
+  },
+  "blocks": [
+    {
+      "type": "prompt",
+      "prompt": "What's bothering me?"
+    },
+    {
+      "type": "paragraph"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "prompt",
+      "prompt": "What I wish I could say"
+    },
+    {
+      "type": "prompt",
+      "prompt": "One kind thing to tell myself"
+    }
+  ]
+}

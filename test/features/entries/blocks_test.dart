@@ -17,11 +17,7 @@ void main() {
         ],
       ),
       const PhotoBlock(id: 'ph', photoId: 'photo-1', halfWidth: true),
-      const PromptBlock(
-        id: 'q',
-        prompt: 'What made you smile?',
-        answer: 'Coffee',
-      ),
+      const PromptBlock(id: 'q', prompt: 'What made you smile?', answer: 'Coffee'),
       const RatingBlock(id: 'r', label: 'Sleep', value: 4),
       const DividerBlock(id: 'd'),
     ];
@@ -46,17 +42,11 @@ void main() {
       ],
     );
     expect(checklist.plainText, 'Milk\nBread');
-    expect(
-      const PromptBlock(id: 'q', prompt: 'Why?', answer: 'Because').plainText,
-      'Because',
-    );
+    expect(const PromptBlock(id: 'q', prompt: 'Why?', answer: 'Because').plainText, 'Because');
   });
 
   test('entry style keeps keys it does not know', () {
-    final style = EntryStyle.fromJson({
-      'font': 'Poppins',
-      'gradient': 'sunset',
-    });
+    final style = EntryStyle.fromJson({'font': 'Poppins', 'gradient': 'sunset'});
     expect(style.font, 'Poppins');
     expect(style.toJson()['gradient'], 'sunset');
   });

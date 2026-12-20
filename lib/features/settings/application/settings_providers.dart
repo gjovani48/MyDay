@@ -16,6 +16,5 @@ final themeModeProvider = StreamProvider<ThemeMode>(
       .map((v) => ThemeMode.values.asNameMap()[v] ?? ThemeMode.system),
 );
 
-Future<void> setThemeMode(WidgetRef ref, ThemeMode mode) => ref
-    .read(settingsRepositoryProvider)
-    .set(SettingsRepository.themeModeKey, mode.name);
+Future<void> setThemeMode(WidgetRef ref, ThemeMode mode) =>
+    ref.read(settingsRepositoryProvider).set(SettingsRepository.themeModeKey, mode.name);

@@ -1,0 +1,24 @@
+{
+  "id": "photo-of-the-day",
+  "name": "Photo of the day",
+  "group": "adventures",
+  "style": {
+    "font": "Caveat",
+    "fontSize": 24,
+    "ink": 4281018931,
+    "background": {
+      "kind": "color",
+      "color": 4294966776
+    },
+    "coverStyle": "polaroid"
+  },
+  "blocks": [
+    {
+      "type": "photo"
+    },
+    {
+      "type": "prompt",
+      "prompt": "The story behind this photo"
+    }
+  ]
+}

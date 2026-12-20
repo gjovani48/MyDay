@@ -2,18 +2,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/theme/page_fonts.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/utils/clock.dart';
 import '../../../l10n/l10n.dart';
 import '../../entries/data/blocks.dart';
 import '../../entries/data/entry.dart';
+import '../../entries/data/entry_style.dart';
+import '../../entries/data/page_palette.dart';
 import '../../entries/presentation/mood.dart';
+import '../../entries/presentation/page_background.dart';
+import '../../entries/presentation/page_cover.dart';
+import '../../entries/presentation/page_text_styles.dart';
 import '../application/editor_controller.dart';
+import '../data/photo_picker.dart';
 import 'widgets/block_widgets.dart';
-import 'widgets/lined_paper.dart';
 import 'widgets/mood_sheet.dart';
 import 'widgets/save_indicator.dart';
+import 'widgets/style_sheet.dart';
 
 /// Writing a page. Changes save automatically.
 class EditorScreen extends ConsumerStatefulWidget {
@@ -31,8 +36,10 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   /// A block just added, to focus once it's built.
   String? _focusBlockId;
 
-  EditorController get _controller =>
-      ref.read(editorControllerProvider(widget.args).notifier);
+  /// The block last typed in: new photos go right after it.
+  String? _lastBlockId;
+
+  EditorController get _controller => ref.read(editorControllerProvider(widget.args).notifier);
 
   @override
   void initState() {
@@ -78,6 +85,14 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     _controller.insertBlock(block, afterId: afterId);
   }
 
+  void _openStyle(StyleTab tab) =>
+      showStyleSheet(context, args: widget.args, tab: tab, insertPhotosAfter: _lastBlockId);
+
+  Future<void> _fillPhoto(String blockId) => runPhotoAction(context, () async {
+    final path = await ref.read(photoPickerProvider).pickOne();
+    if (path != null && mounted) await _controller.fillPhoto(blockId, path);
+  });
+
   Future<void> _confirmDelete() async {
     final l10n = context.l10n;
     final ok = await showDialog<bool>(
@@ -105,6 +120,11 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     final l10n = context.l10n;
     final async = ref.watch(editorControllerProvider(widget.args));
     final editor = async.value;
+    final style = editor?.entry.style ?? const EntryStyle();
+    // A photo background can be anything, so the bar takes the veil's side.
+    final barColor = style.background.kind == BackgroundKind.photo
+        ? (isLightColor(style.ink) ? const Color(0xFF2B2A33) : const Color(0xFFFFFDF8))
+        : Color(style.background.baseColor);
 
     return PopScope(
       // Finish saving (and drop the page if it was left empty) on the way out.
@@ -112,10 +132,10 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         if (didPop) _controller.close();
       },
       child: Scaffold(
-        backgroundColor: PaperColors.paper,
+        backgroundColor: barColor,
         appBar: AppBar(
-          backgroundColor: PaperColors.paper,
-          foregroundColor: const Color(0xFF2B2A33),
+          backgroundColor: barColor,
+          foregroundColor: Color(style.ink),
           leading: BackButton(onPressed: () => Navigator.of(context).maybePop()),
           title: editor == null ? null : SaveIndicator(status: editor.status),
           centerTitle: true,
@@ -137,6 +157,9 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
             onPickMood: () => _pickMood(state.entry.mood),
             onPickDate: () => _pickDate(state.entry.entryDate),
             onAddBlock: _addBlock,
+            onOpenStyle: _openStyle,
+            onFillPhoto: _fillPhoto,
+            onBlockFocused: (id) => _lastBlockId = id,
           ),
           AsyncError() => Center(child: Text(l10n.loadError)),
           _ => const Center(child: CircularProgressIndicator()),
@@ -153,6 +176,9 @@ class _EditorBody extends ConsumerWidget {
     required this.onPickMood,
     required this.onPickDate,
     required this.onAddBlock,
+    required this.onOpenStyle,
+    required this.onFillPhoto,
+    required this.onBlockFocused,
   });
 
   final Entry entry;
@@ -160,31 +186,18 @@ class _EditorBody extends ConsumerWidget {
   final VoidCallback onPickMood;
   final VoidCallback onPickDate;
   final void Function(Block block, String? afterId) onAddBlock;
+  final ValueChanged<StyleTab> onOpenStyle;
+  final ValueChanged<String> onFillPhoto;
+  final ValueChanged<String> onBlockFocused;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final args = EditorArgs(id: entry.id);
     final controller = ref.read(editorControllerProvider(args).notifier);
     final style = entry.style;
-    final ink = Color(style.ink);
-    final lineHeight = style.fontSize * 1.5;
-    final styles = PageTextStyles(
-      body: pageFontStyle(style.font, fontSize: style.fontSize, color: ink),
-      heading: pageFontStyle(
-        style.font,
-        fontSize: style.fontSize * 1.3,
-        color: ink,
-        fontWeight: FontWeight.w700,
-        height: 1.3,
-      ),
-      title: pageFontStyle(
-        style.font,
-        fontSize: style.fontSize * 1.6,
-        color: ink,
-        fontWeight: FontWeight.w700,
-        height: 1.25,
-      ),
-    );
+    final styles = PageTextStyles.of(style);
+    final scaler = MediaQuery.textScalerOf(context);
+    final lineHeight = styles.lineHeight(scaler);
     final locale = Localizations.localeOf(context).toString();
     final isNew = entry.isEmpty && entry.blocks.length == 1;
     final blocks = entry.blocks;
@@ -192,76 +205,100 @@ class _EditorBody extends ConsumerWidget {
     return Column(
       children: [
         Expanded(
-          child: SingleChildScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.manual,
-            child: CustomPaint(
-              painter: LinedPaperPainter(lineHeight: lineHeight, top: 140),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(Space.xxl, Space.sm, Space.screen, Space.xxxl * 2),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: Space.sm,
-                      runSpacing: Space.sm,
-                      children: [
-                        ActionChip(
-                          avatar: const Icon(Icons.event_outlined, size: 18),
-                          label: Text(DateFormat.yMMMEd(locale).format(entry.entryDate)),
-                          tooltip: context.l10n.changeDate,
-                          onPressed: onPickDate,
-                        ),
-                        ActionChip(
-                          avatar: entry.mood == null
-                              ? const Icon(Icons.mood_outlined, size: 18)
-                              : Text(moodEmoji(entry.mood!)),
-                          label: Text(
-                            entry.mood == null
-                                ? context.l10n.addMood
-                                : moodLabel(context, entry.mood!),
-                          ),
-                          onPressed: onPickMood,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: Space.lg),
-                    PageTextField(
-                      text: entry.title,
-                      style: styles.title,
-                      hint: context.l10n.editorTitleHint,
-                      hintStyle: styles.title.copyWith(color: styles.hint.color),
-                      autofocus: isNew,
-                      maxLines: 3,
-                      textInputAction: TextInputAction.next,
-                      onChanged: controller.setTitle,
-                    ),
-                    const SizedBox(height: Space.md),
-                    for (final (i, block) in blocks.indexed)
+          child: Stack(
+            children: [
+              Positioned.fill(child: PageBackdrop(style: style)),
+              Positioned.fill(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (entry.coverPhotoId case final cover?)
+                        PageCover(photoId: cover, frame: style.coverStyle),
                       Padding(
-                        key: ValueKey(block.id),
-                        padding: const EdgeInsets.only(bottom: Space.sm),
-                        child: BlockView(
-                          block: block,
-                          styles: styles,
-                          autofocus: block.id == focusBlockId,
-                          showMenu: blocks.length > 1,
-                          canMoveUp: i > 0,
-                          canMoveDown: i < blocks.length - 1,
-                          actions: BlockActions(
-                            onChanged: controller.updateBlock,
-                            onRemove: () => controller.removeBlock(block.id),
-                            onMove: (d) => controller.moveBlock(block.id, d),
-                          ),
+                        padding: const EdgeInsets.fromLTRB(
+                          Space.xxl,
+                          Space.sm,
+                          Space.screen,
+                          Space.xxxl * 2,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _DateAndMood(
+                              date: DateFormat.yMMMEd(locale).format(entry.entryDate),
+                              mood: entry.mood,
+                              onPickDate: onPickDate,
+                              onPickMood: onPickMood,
+                            ),
+                            const SizedBox(height: Space.lg),
+                            PageTextField(
+                              text: entry.title,
+                              style: styles.title,
+                              hint: context.l10n.editorTitleHint,
+                              hintStyle: styles.title.copyWith(color: styles.hint.color),
+                              autofocus: isNew,
+                              maxLines: 3,
+                              textInputAction: TextInputAction.next,
+                              onChanged: controller.setTitle,
+                            ),
+                            const SizedBox(height: Space.md),
+                            CustomPaint(
+                              painter: style.background.texture == 'lined'
+                                  ? RuledLinesPainter(
+                                      textStyle: styles.body,
+                                      textScaler: scaler,
+                                      lineHeight: lineHeight,
+                                      isLight: isLightColor(style.background.baseColor),
+                                      leftInset: Space.xxl,
+                                      rightInset: Space.screen,
+                                    )
+                                  : null,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  for (final (i, block) in blocks.indexed)
+                                    Focus(
+                                      key: ValueKey(block.id),
+                                      canRequestFocus: false,
+                                      skipTraversal: true,
+                                      onFocusChange: (focused) {
+                                        if (focused) onBlockFocused(block.id);
+                                      },
+                                      child: SnapToLines(
+                                        lineHeight: lineHeight,
+                                        child: BlockView(
+                                          block: block,
+                                          styles: styles,
+                                          autofocus: block.id == focusBlockId,
+                                          showMenu: blocks.length > 1,
+                                          canMoveUp: i > 0,
+                                          canMoveDown: i < blocks.length - 1,
+                                          actions: BlockActions(
+                                            onChanged: controller.updateBlock,
+                                            onRemove: () => controller.removeBlock(block.id),
+                                            onMove: (d) => controller.moveBlock(block.id, d),
+                                            onPickPhoto: () => onFillPhoto(block.id),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
         ),
         _EditorToolbar(
           onPickMood: onPickMood,
+          onOpenStyle: onOpenStyle,
           // New blocks go at the end of the page.
           onAddBlock: (block) => onAddBlock(block, null),
         ),
@@ -270,10 +307,52 @@ class _EditorBody extends ConsumerWidget {
   }
 }
 
-/// The bar above the keyboard. Milestone 2 adds font, background, cover
-/// and photo buttons here.
+/// Date and mood chips at the top of the page.
+class _DateAndMood extends StatelessWidget {
+  const _DateAndMood({
+    required this.date,
+    required this.mood,
+    required this.onPickDate,
+    required this.onPickMood,
+  });
+
+  final String date;
+  final int? mood;
+  final VoidCallback onPickDate;
+  final VoidCallback onPickMood;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Wrap(
+      spacing: Space.sm,
+      runSpacing: Space.sm,
+      children: [
+        ActionChip(
+          avatar: const Icon(Icons.event_outlined, size: 18),
+          label: Text(date),
+          tooltip: l10n.changeDate,
+          onPressed: onPickDate,
+        ),
+        ActionChip(
+          avatar: mood == null ? const Icon(Icons.mood_outlined, size: 18) : Text(moodEmoji(mood!)),
+          label: Text(mood == null ? l10n.addMood : moodLabel(context, mood!)),
+          onPressed: onPickMood,
+        ),
+      ],
+    );
+  }
+}
+
+/// The bar above the keyboard: font, background, cover, photos, mood, blocks.
 class _EditorToolbar extends StatelessWidget {
-  const _EditorToolbar({required this.onPickMood, required this.onAddBlock});
+  const _EditorToolbar({
+    required this.onPickMood,
+    required this.onAddBlock,
+    required this.onOpenStyle,
+  });
+
+  final ValueChanged<StyleTab> onOpenStyle;
 
   final VoidCallback onPickMood;
   final ValueChanged<Block> onAddBlock;
@@ -292,7 +371,15 @@ class _EditorToolbar extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: Space.sm),
           child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
+              for (final (icon, label, tab) in [
+                (Icons.text_fields_rounded, l10n.fontAndInk, StyleTab.font),
+                (Icons.palette_outlined, l10n.tabBackground, StyleTab.background),
+                (Icons.panorama_outlined, l10n.coverPhoto, StyleTab.cover),
+                (Icons.add_photo_alternate_outlined, l10n.tabPhotos, StyleTab.photos),
+              ])
+                IconButton(tooltip: label, icon: Icon(icon), onPressed: () => onOpenStyle(tab)),
               IconButton(
                 tooltip: l10n.addMood,
                 icon: const Icon(Icons.mood_outlined),
@@ -321,7 +408,11 @@ class _EditorToolbar extends StatelessWidget {
       PopupMenuItem(
         value: make,
         child: Row(
-          children: [Icon(icon, size: 20), const SizedBox(width: Space.md), Text(label)],
+          children: [
+            Icon(icon, size: 20),
+            const SizedBox(width: Space.md),
+            Text(label),
+          ],
         ),
       );
 }

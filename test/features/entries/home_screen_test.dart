@@ -7,26 +7,19 @@ import '../../helpers/pump_app.dart';
 import '../../helpers/test_app.dart';
 
 void main() {
-  testWidgets('empty diary shows the greeting and a start button', (
-    tester,
-  ) async {
+  testWidgets('empty diary shows the greeting and a start button', (tester) async {
     await pumpMyDay(tester);
     expect(find.text('Good morning'), findsOneWidget); // testNow is 9:30
     expect(find.text('How was your day?'), findsOneWidget);
     expect(find.text('Your diary is empty'), findsOneWidget);
   });
 
-  testWidgets('recent pages and the streak appear, and a page opens', (
-    tester,
-  ) async {
+  testWidgets('recent pages and the streak appear, and a page opens', (tester) async {
     final db = memoryDatabase();
     final repo = EntryRepository(db);
     // Fill the database before the fake test clock takes over.
     await tester.runAsync(() async {
-      for (final (id, day, title) in [
-        ('a', 20, 'Sunday walk'),
-        ('b', 19, 'Movie night'),
-      ]) {
+      for (final (id, day, title) in [('a', 20, 'Sunday walk'), ('b', 19, 'Movie night')]) {
         await repo.saveEntry(
           Entry(
             id: id,
@@ -61,10 +54,7 @@ void main() {
 
     await tester.tap(find.bySemanticsLabel('Search'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('Search by word, or filter by mood or month.'),
-      findsOneWidget,
-    );
+    expect(find.text('Search by word, or filter by mood or month.'), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Settings'));
     await tester.pumpAndSettle();

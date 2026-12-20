@@ -32,3 +32,11 @@ Future<AppDatabase> pumpMyDay(WidgetTester tester, {AppDatabase? db}) async {
 /// clock that drift's work doesn't follow, so run the read on real time.
 Future<T> readDb<T>(WidgetTester tester, Future<T> Function() read) async =>
     (await tester.runAsync(read)) as T;
+
+/// Taps New entry, then Blank page in the template picker.
+Future<void> openBlankPage(WidgetTester tester) async {
+  await tester.tap(find.bySemanticsLabel('New entry'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.bySemanticsLabel('Blank page'));
+  await tester.pumpAndSettle();
+}

@@ -35,8 +35,7 @@ class EntrySearch {
 /// Reads and writes diary entries in the local database. The screens only
 /// talk to this class, never to drift directly.
 class EntryRepository {
-  EntryRepository(this._db, {DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
+  EntryRepository(this._db, {DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
 
   final AppDatabase _db;
   final DateTime Function() _clock;
@@ -45,10 +44,7 @@ class EntryRepository {
   SimpleSelectStatement<$EntriesTable, EntryRow> _liveEntries() {
     return _db.select(_db.entries)
       ..where((e) => e.deletedAt.isNull())
-      ..orderBy([
-        (e) => OrderingTerm.desc(e.entryDate),
-        (e) => OrderingTerm.desc(e.createdAt),
-      ]);
+      ..orderBy([(e) => OrderingTerm.desc(e.entryDate), (e) => OrderingTerm.desc(e.createdAt)]);
   }
 
   /// Every entry, newest first. Updates whenever an entry changes.
@@ -61,9 +57,7 @@ class EntryRepository {
   /// Entries whose day falls in [year]/[month].
   Stream<List<Entry>> watchMonth(int year, int month) {
     final prefix = '${toMonthKey(year, month)}-%';
-    return (_liveEntries()..where((e) => e.entryDate.like(prefix)))
-        .map(_fromRow)
-        .watch();
+    return (_liveEntries()..where((e) => e.entryDate.like(prefix))).map(_fromRow).watch();
   }
 
   /// The distinct days that have at least one entry (for the streak).
@@ -71,18 +65,13 @@ class EntryRepository {
     final query = _db.selectOnly(_db.entries, distinct: true)
       ..addColumns([_db.entries.entryDate])
       ..where(_db.entries.deletedAt.isNull());
-    return query
-        .map((row) => fromDayKey(row.read(_db.entries.entryDate)!))
-        .watch();
+    return query.map((row) => fromDayKey(row.read(_db.entries.entryDate)!)).watch();
   }
 
   /// Entries matching [search], newest first.
   Stream<List<Entry>> search(EntrySearch search) {
     final query = _liveEntries();
-    final words = search.text
-        .toLowerCase()
-        .split(RegExp(r'\s+'))
-        .where((w) => w.isNotEmpty);
+    final words = search.text.toLowerCase().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
     // Every word must appear somewhere on the page, in any order.
     for (final word in words) {
       query.where((e) => e.searchText.like('%${_escapeLike(word)}%', escapeChar: r'\'));
@@ -98,15 +87,19 @@ class EntryRepository {
   }
 
   Future<Entry?> getEntry(String id) async {
-    final row = await (_db.select(_db.entries)..where((e) => e.id.equals(id)))
-        .getSingleOrNull();
+    final row = await (_db.select(_db.entries)..where((e) => e.id.equals(id))).getSingleOrNull();
     return row == null ? null : _fromRow(row);
   }
 
-  /// Inserts or replaces [entry].
-  Future<void> saveEntry(Entry entry) async {
+  /// Inserts or replaces [entry], and copies photo captions to their rows.
+  Future<void> saveEntry(Entry entry) => _db.transaction(() async {
     await _db.into(_db.entries).insertOnConflictUpdate(_toCompanion(entry));
-  }
+    for (final block in entry.blocks.whereType<PhotoBlock>().where((b) => b.hasPhoto)) {
+      await (_db.update(_db.photos)..where((p) => p.id.equals(block.photoId))).write(
+        PhotosCompanion(caption: Value(block.caption)),
+      );
+    }
+  });
 
   /// Marks the entry deleted. The row stays as a tombstone so the deletion
   /// can sync to other devices; it's purged after 30 days.
@@ -120,16 +113,13 @@ class EntryRepository {
   /// Removes tombstones older than 30 days for good.
   Future<int> purgeDeleted() {
     final cutoff = _clock().subtract(const Duration(days: 30));
-    return (_db.delete(_db.entries)
-          ..where((e) => e.deletedAt.isSmallerThanValue(cutoff)))
-        .go();
+    return (_db.delete(_db.entries)..where((e) => e.deletedAt.isSmallerThanValue(cutoff))).go();
   }
 
   static String _escapeLike(String s) =>
       s.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_');
 
-  static String searchTextFor(Entry entry) =>
-      '${entry.title}\n${entry.bodyText}'.toLowerCase();
+  static String searchTextFor(Entry entry) => '${entry.title}\n${entry.bodyText}'.toLowerCase();
 
   EntriesCompanion _toCompanion(Entry e) => EntriesCompanion.insert(
     id: e.id,
@@ -152,9 +142,7 @@ class EntryRepository {
     title: row.title,
     mood: row.mood,
     templateId: row.templateId,
-    style: EntryStyle.fromJson(
-      (jsonDecode(row.style) as Map).cast<String, dynamic>(),
-    ),
+    style: EntryStyle.fromJson((jsonDecode(row.style) as Map).cast<String, dynamic>()),
     coverPhotoId: row.coverPhotoId,
     blocks: [
       for (final b in jsonDecode(row.blocks) as List)

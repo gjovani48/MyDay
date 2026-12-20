@@ -1,0 +1,40 @@
+{
+  "id": "letter-to-future-me",
+  "name": "Letter to future me",
+  "group": "moments",
+  "style": {
+    "font": "Dancing Script",
+    "fontSize": 22,
+    "ink": 4284103198,
+    "background": {
+      "kind": "paper",
+      "texture": "lined",
+      "color": 4294963401
+    },
+    "coverStyle": "full"
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Dear future me,"
+    },
+    {
+      "type": "prompt",
+      "prompt": "Right now, my life looks like…"
+    },
+    {
+      "type": "prompt",
+      "prompt": "I hope that by now you…"
+    },
+    {
+      "type": "prompt",
+      "prompt": "Please never forget…"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "paragraph"
+    }
+  ]
+}

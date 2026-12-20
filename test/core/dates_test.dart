@@ -23,11 +23,7 @@ void main() {
     });
 
     test('counts consecutive days ending today', () {
-      final days = [
-        DateTime(2026, 12, 20),
-        DateTime(2026, 12, 19),
-        DateTime(2026, 12, 18),
-      ];
+      final days = [DateTime(2026, 12, 20), DateTime(2026, 12, 19), DateTime(2026, 12, 18)];
       expect(writingStreak(days, today), 3);
     });
 
@@ -42,11 +38,7 @@ void main() {
     });
 
     test('crosses month and year boundaries', () {
-      final days = [
-        DateTime(2027, 1, 1),
-        DateTime(2026, 12, 31),
-        DateTime(2026, 12, 30),
-      ];
+      final days = [DateTime(2027, 1, 1), DateTime(2026, 12, 31), DateTime(2026, 12, 30)];
       expect(writingStreak(days, DateTime(2027, 1, 1)), 3);
     });
 
@@ -60,11 +52,7 @@ void main() {
     expect(ids, hasLength(1000));
     expect(
       ids.first,
-      matches(
-        RegExp(
-          r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
-        ),
-      ),
+      matches(RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')),
     );
   });
 }

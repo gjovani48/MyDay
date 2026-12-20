@@ -1,0 +1,36 @@
+{
+  "id": "birthday",
+  "name": "Birthday",
+  "group": "moments",
+  "style": {
+    "font": "Dancing Script",
+    "fontSize": 23,
+    "ink": 4283116122,
+    "background": {
+      "kind": "gradient",
+      "gradient": "dawn"
+    },
+    "coverStyle": "polaroid"
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Happy birthday!"
+    },
+    {
+      "type": "prompt",
+      "prompt": "How we celebrated"
+    },
+    {
+      "type": "photo"
+    },
+    {
+      "type": "prompt",
+      "prompt": "Who was there"
+    },
+    {
+      "type": "prompt",
+      "prompt": "A wish for the year ahead"
+    }
+  ]
+}

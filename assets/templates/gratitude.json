@@ -1,0 +1,33 @@
+{
+  "id": "gratitude",
+  "name": "Gratitude",
+  "group": "feelings",
+  "style": {
+    "font": "Dancing Script",
+    "fontSize": 22,
+    "ink": 4281289270,
+    "background": {
+      "kind": "color",
+      "color": 4292864989
+    },
+    "coverStyle": "rounded"
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "3 good things"
+    },
+    {
+      "type": "prompt",
+      "prompt": "1. Today I am grateful for…"
+    },
+    {
+      "type": "prompt",
+      "prompt": "2. Someone who made me smile"
+    },
+    {
+      "type": "prompt",
+      "prompt": "3. A small thing I enjoyed"
+    }
+  ]
+}
