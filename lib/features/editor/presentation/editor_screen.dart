@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/routes.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/utils/clock.dart';
 import '../../../l10n/l10n.dart';
@@ -93,6 +94,15 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     if (path != null && mounted) await _controller.fillPhoto(blockId, path);
   });
 
+  /// The story is made from the saved page, so save first.
+  Future<void> _shareStory() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    await _controller.save();
+    if (!mounted) return;
+    final status = ref.read(editorControllerProvider(widget.args)).value?.status;
+    if (status == SaveStatus.saved) openStory(context, widget.args.id);
+  }
+
   Future<void> _confirmDelete() async {
     final l10n = context.l10n;
     final ok = await showDialog<bool>(
@@ -140,6 +150,13 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
           title: editor == null ? null : SaveIndicator(status: editor.status),
           centerTitle: true,
           actions: [
+            if (editor != null)
+              IconButton(
+                tooltip: l10n.shareStory,
+                icon: const Icon(Icons.ios_share_rounded),
+                // Nothing to share until something is written.
+                onPressed: editor.status == SaveStatus.idle ? null : _shareStory,
+              ),
             if (editor != null)
               PopupMenuButton<String>(
                 tooltip: l10n.moreOptions,

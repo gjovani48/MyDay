@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,11 +11,15 @@ import 'package:myday/core/database/app_database.dart';
 import 'test_app.dart';
 
 /// Starts the whole app on an in-memory database and returns it.
-Future<AppDatabase> pumpMyDay(WidgetTester tester, {AppDatabase? db}) async {
+Future<AppDatabase> pumpMyDay(
+  WidgetTester tester, {
+  AppDatabase? db,
+  List<Override> overrides = const [],
+}) async {
   GoogleFonts.config.allowRuntimeFetching = false;
   final database = db ?? memoryDatabase();
   await tester.pumpWidget(
-    ProviderScope(overrides: testOverrides(database), child: const MyDayApp()),
+    ProviderScope(overrides: [...testOverrides(database), ...overrides], child: const MyDayApp()),
   );
   await tester.pumpAndSettle();
   addTearDown(() async {
@@ -39,4 +46,29 @@ Future<void> openBlankPage(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.tap(find.bySemanticsLabel('Blank page'));
   await tester.pumpAndSettle();
+}
+
+/// Waits for work that needs both real time (files, image encoding) and the
+/// test's fake clock (frames, timers), by moving each along in turn.
+Future<T> settle<T>(WidgetTester tester, Future<T> work) async {
+  T? result;
+  Object? error;
+  var done = false;
+  Future<void> watch() async {
+    try {
+      result = await work;
+    } catch (e) {
+      error = e;
+    }
+    done = true;
+  }
+
+  unawaited(watch());
+  for (var i = 0; i < 500 && !done; i++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
+    await tester.pump(const Duration(milliseconds: 20));
+  }
+  if (error != null) throw error!;
+  if (!done) throw StateError('Work did not finish');
+  return result as T;
 }

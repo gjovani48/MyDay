@@ -26,6 +26,8 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>NSCameraUsageDescription</key>
 	<string>MyDay uses the camera so you can add photos to your diary pages.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>MyDay saves the stories you make to your photos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>MyDay opens your photos so you can add them to your diary pages.</string>
 	<key>LSRequiresIPhoneOS</key>

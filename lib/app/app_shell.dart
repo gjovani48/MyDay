@@ -16,8 +16,7 @@ class AppShell extends StatelessWidget {
     final l10n = context.l10n;
     final colors = context.colors;
 
-    void goTab(int index) =>
-        shell.goBranch(index, initialLocation: index == shell.currentIndex);
+    void goTab(int index) => shell.goBranch(index, initialLocation: index == shell.currentIndex);
 
     return Scaffold(
       body: shell,
@@ -46,7 +45,9 @@ class AppShell extends StatelessWidget {
                   selected: shell.currentIndex == 1,
                   onTap: () => goTab(1),
                 ),
-                Expanded(child: Center(child: _NewEntryButton(label: l10n.newEntry))),
+                Expanded(
+                  child: Center(child: _NewEntryButton(label: l10n.newEntry)),
+                ),
                 _TabButton(
                   icon: Icons.search_outlined,
                   selectedIcon: Icons.search_rounded,

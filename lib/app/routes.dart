@@ -17,6 +17,9 @@ abstract final class Routes {
   /// `/entry/<id>`, with `?date=YYYY-MM-DD` (and `&template=<id>`) when new.
   static const entry = '/entry/:id';
 
+  /// `/entry/<id>/story`
+  static const story = '/entry/:id/story';
+
   static String templatesPath(DateTime date) =>
       Uri(path: templates, queryParameters: {'date': toDayKey(date)}).toString();
 
@@ -30,6 +33,9 @@ abstract final class Routes {
 
 /// Opens an existing page in the editor.
 void openEntry(BuildContext context, String id) => context.push(Routes.entryPath(id));
+
+/// Opens the story preview for a saved page.
+void openStory(BuildContext context, String id) => context.push('/entry/$id/story');
 
 /// Opens the template picker to start a page for [date] (today by default).
 void openNewEntry(BuildContext context, {DateTime? date}) =>

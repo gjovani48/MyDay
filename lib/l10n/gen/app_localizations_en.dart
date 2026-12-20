@@ -349,6 +349,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paperKraft => 'Kraft';
 
   @override
+  String get shareStory => 'Share as a story';
+
+  @override
+  String get storyCoverAndQuote => 'Cover and quote';
+
+  @override
+  String get storyFullPage => 'Full page';
+
+  @override
+  String get storyCollage => 'Photo collage';
+
+  @override
+  String storyPreviewOf(String layout) {
+    return 'Story preview, $layout';
+  }
+
+  @override
+  String get storyDate => 'Date';
+
+  @override
+  String get storyMood => 'Mood';
+
+  @override
+  String get storyTag => 'MyDay tag';
+
+  @override
+  String get storyNextQuote => 'Another quote';
+
+  @override
+  String get storySave => 'Save';
+
+  @override
+  String get storyShare => 'Share';
+
+  @override
+  String get storySaved => 'Saved to Photos';
+
+  @override
+  String get storyNoAccess =>
+      'MyDay isn\'t allowed to add to your photos. You can change this in your phone\'s settings.';
+
+  @override
+  String get storyFailed => 'Couldn\'t make the story. Please try again.';
+
+  @override
   String get templatePickerTitle => 'Start a page';
 
   @override

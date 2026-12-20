@@ -1,0 +1,4 @@
+tags:
+  # Picture comparisons. They are drawn on macOS and can differ by a few
+  # pixels on other systems: skip them there with `--exclude-tags golden`.
+  golden:

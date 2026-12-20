@@ -745,6 +745,90 @@ abstract class AppLocalizations {
   /// **'Kraft'**
   String get paperKraft;
 
+  /// No description provided for @shareStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Share as a story'**
+  String get shareStory;
+
+  /// No description provided for @storyCoverAndQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover and quote'**
+  String get storyCoverAndQuote;
+
+  /// No description provided for @storyFullPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Full page'**
+  String get storyFullPage;
+
+  /// No description provided for @storyCollage.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo collage'**
+  String get storyCollage;
+
+  /// No description provided for @storyPreviewOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Story preview, {layout}'**
+  String storyPreviewOf(String layout);
+
+  /// No description provided for @storyDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get storyDate;
+
+  /// No description provided for @storyMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood'**
+  String get storyMood;
+
+  /// No description provided for @storyTag.
+  ///
+  /// In en, this message translates to:
+  /// **'MyDay tag'**
+  String get storyTag;
+
+  /// No description provided for @storyNextQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Another quote'**
+  String get storyNextQuote;
+
+  /// No description provided for @storySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get storySave;
+
+  /// No description provided for @storyShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get storyShare;
+
+  /// No description provided for @storySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to Photos'**
+  String get storySaved;
+
+  /// No description provided for @storyNoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'MyDay isn\'t allowed to add to your photos. You can change this in your phone\'s settings.'**
+  String get storyNoAccess;
+
+  /// No description provided for @storyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t make the story. Please try again.'**
+  String get storyFailed;
+
   /// No description provided for @templatePickerTitle.
   ///
   /// In en, this message translates to:

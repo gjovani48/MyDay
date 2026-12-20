@@ -8,6 +8,7 @@ import '../features/editor/presentation/editor_screen.dart';
 import '../features/entries/presentation/home_screen.dart';
 import '../features/search/presentation/search_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
+import '../features/story/presentation/story_screen.dart';
 import '../features/templates/presentation/template_picker_screen.dart';
 import 'app_shell.dart';
 import 'routes.dart';
@@ -40,6 +41,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           final date = state.uri.queryParameters['date'];
           return TemplatePickerScreen(date: date == null ? DateTime.now() : fromDayKey(date));
         },
+      ),
+      GoRoute(
+        path: Routes.story,
+        builder: (_, state) => StoryScreen(entryId: state.pathParameters['id']!),
       ),
       // The editor covers the tab bar.
       GoRoute(
