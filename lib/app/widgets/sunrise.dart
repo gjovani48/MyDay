@@ -98,52 +98,60 @@ class MyDayLogo extends StatelessWidget {
       CustomPaint(size: Size.square(size), painter: const _LogoPainter());
 }
 
-/// Drawn on a 100 x 100 grid. The colours are the logo's own, in both themes.
 class _LogoPainter extends CustomPainter {
   const _LogoPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / 100);
-    const charcoal = Color(0xFF243029), sun = Color(0xFFF2C14E);
     canvas.drawRRect(
       RRect.fromRectAndRadius(const Rect.fromLTWH(0, 0, 100, 100), const Radius.circular(22)),
-      Paint()..color = charcoal,
+      Paint()..color = logoCharcoal,
     );
-    const center = Offset(50, 56);
-    canvas.drawCircle(center, 15, Paint()..color = sun);
-    final ray = Paint()
-      ..color = sun
-      ..strokeWidth = 4
-      ..strokeCap = StrokeCap.round;
-    for (var i = 1; i <= 5; i++) {
-      final angle = -pi * i / 6;
-      canvas.drawLine(
-        center + Offset.fromDirection(angle, 20),
-        center + Offset.fromDirection(angle, 27),
-        ray,
-      );
-    }
-    void page(double Function(double x) at, Color color) => canvas.drawPath(
-      Path()
-        ..moveTo(at(14), 60)
-        ..cubicTo(at(26), 54, at(40), 56, 50, 62)
-        ..lineTo(50, 82)
-        ..cubicTo(at(40), 76, at(26), 74, at(14), 80)
-        ..close(),
-      Paint()..color = color,
-    );
-    page((x) => x, const Color(0xFFFBF7F1));
-    page((x) => 100 - x, const Color(0xFFF1E4D0));
-    canvas.drawLine(
-      const Offset(50, 62),
-      const Offset(50, 82),
-      Paint()
-        ..color = charcoal
-        ..strokeWidth = 1.6,
-    );
+    paintLogoMark(canvas);
   }
 
   @override
   bool shouldRepaint(_LogoPainter old) => false;
+}
+
+/// The logo's own colour, the same in both themes.
+const logoCharcoal = Color(0xFF243029);
+
+/// The sun and book on a 100 x 100 grid, without the tile behind them. Also
+/// used to make the app icon.
+void paintLogoMark(Canvas canvas) {
+  const sun = Color(0xFFF2C14E);
+  const center = Offset(50, 56);
+  canvas.drawCircle(center, 15, Paint()..color = sun);
+  final ray = Paint()
+    ..color = sun
+    ..strokeWidth = 4
+    ..strokeCap = StrokeCap.round;
+  for (var i = 1; i <= 5; i++) {
+    final angle = -pi * i / 6;
+    canvas.drawLine(
+      center + Offset.fromDirection(angle, 20),
+      center + Offset.fromDirection(angle, 27),
+      ray,
+    );
+  }
+  void page(double Function(double x) at, Color color) => canvas.drawPath(
+    Path()
+      ..moveTo(at(14), 60)
+      ..cubicTo(at(26), 54, at(40), 56, 50, 62)
+      ..lineTo(50, 82)
+      ..cubicTo(at(40), 76, at(26), 74, at(14), 80)
+      ..close(),
+    Paint()..color = color,
+  );
+  page((x) => x, const Color(0xFFFBF7F1));
+  page((x) => 100 - x, const Color(0xFFF1E4D0));
+  canvas.drawLine(
+    const Offset(50, 62),
+    const Offset(50, 82),
+    Paint()
+      ..color = logoCharcoal
+      ..strokeWidth = 1.6,
+  );
 }
