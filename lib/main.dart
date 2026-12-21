@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,12 +7,19 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
 import 'features/entries/application/entries_providers.dart';
+import 'firebase_options.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Fonts are bundled in assets/fonts; never download them.
   GoogleFonts.config.allowRuntimeFetching = false;
   LicenseRegistry.addLicense(_fontLicences);
+
+  try {
+    // Works offline. Only sign-in and cloud backup need it, so the diary
+    // still opens if it fails.
+    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  } catch (_) {}
 
   final container = ProviderContainer();
   runApp(UncontrolledProviderScope(container: container, child: const MyDayApp()));

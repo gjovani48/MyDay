@@ -69,6 +69,24 @@ JAVA_HOME=/opt/homebrew/opt/openjdk npm test
 
 Secrets such as Firebase config and the Facebook client token are not kept in this repository. Copy the checked-in `.example` files and fill in your own values.
 
+### Connecting Firebase
+
+The app needs three Firebase settings files that are not in git: `lib/firebase_options.dart`, `ios/Runner/GoogleService-Info.plist` and `android/app/google-services.json`. Make them with the FlutterFire CLI, signed in to an account that can open the Firebase project:
+
+```sh
+dart pub global activate flutterfire_cli
+cd firebase && npm install && npx firebase login && cd ..
+PATH="$PATH:$HOME/.pub-cache/bin:$PWD/firebase/node_modules/.bin" \
+  flutterfire configure --project=<your-project-id> --platforms=ios,android \
+  --ios-bundle-id=com.jovanigarcia.myday --android-package-name=com.jovanigarcia.myday
+```
+
+FlutterFire needs Ruby's `xcodeproj` library for the iOS step. To try the app without Firebase, copy `lib/firebase_options.dart.example` to `lib/firebase_options.dart`; sign-in and cloud backup then won't work, and everything else does.
+
+The app uses `firebase_core` 4.x (Firebase iOS SDK 12), which builds with Xcode 16. Version 5.x needs Xcode 26; switch to it after updating Xcode.
+
+To publish the rules: `cd firebase && npx firebase deploy --only firestore:rules --project <your-project-id>`.
+
 ## Roadmap
 
 1. Foundation and writing
