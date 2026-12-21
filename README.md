@@ -57,6 +57,16 @@ flutter analyze
 flutter test
 ```
 
+### Firebase rules
+
+The cloud backup's security rules are in `firebase/` (`firestore.rules`, `storage.rules`). Their tests run on the Firebase emulators with a `demo-myday` project, so nothing touches a real Firebase project. They need Node 22 and Java 21 or newer; point `JAVA_HOME` at it if `java` is older (Homebrew's is shown):
+
+```sh
+cd firebase
+npm install
+JAVA_HOME=/opt/homebrew/opt/openjdk npm test
+```
+
 Secrets such as Firebase config and the Facebook client token are not kept in this repository. Copy the checked-in `.example` files and fill in your own values.
 
 ## Roadmap

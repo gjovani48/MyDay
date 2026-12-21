@@ -1,0 +1,20 @@
+rules_version = '2';
+
+// MyDay photo backup. Photos live at users/{uid}/photos/{photoId}.jpg and
+// only their owner can read, upload or delete them. Uploads must be images
+// under 10 MB. Everything else is closed.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /users/{uid}/photos/{fileName} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner()
+        && fileName.matches('[0-9A-Za-z-]{1,64}[.]jpg')
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+  }
+}

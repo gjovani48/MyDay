@@ -1,0 +1,87 @@
+rules_version = '2';
+
+// MyDay cloud backup. Each person can only reach their own folder,
+// users/{uid}, and only once signed in. Everything else is closed.
+//
+// The app writes:
+//   users/{uid}                     profile
+//   users/{uid}/entries/{entryId}   one diary page
+//   users/{uid}/photos/{photoId}    details of one photo (the file is in Storage)
+// Deleting is allowed so pages can be removed and the account deleted.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function isTimestampOrNull(value) {
+      return value == null || value is timestamp;
+    }
+
+    function isStringOrNull(value, max) {
+      return value == null || (value is string && value.size() <= max);
+    }
+
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validProfile(request.resource.data);
+
+      function validProfile(p) {
+        return p.keys().hasOnly(['displayName', 'photoUrl', 'provider', 'lastBackupAt'])
+          && isStringOrNull(p.get('displayName', null), 100)
+          && isStringOrNull(p.get('photoUrl', null), 2048)
+          && p.get('provider', '') in ['', 'google.com', 'facebook.com', 'apple.com']
+          && isTimestampOrNull(p.get('lastBackupAt', null));
+      }
+
+      match /entries/{entryId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validEntry(request.resource.data, entryId);
+
+        // Mirrors Entry.toJson in the app, plus serverUpdatedAt, which is
+        // always the server's time so other phones can ask "what changed
+        // since". Pages are limited to 1 MB by Firestore itself.
+        function validEntry(e, id) {
+          return e.keys().hasOnly([
+              'id', 'entryDate', 'title', 'mood', 'templateId', 'style', 'coverPhotoId',
+              'blocks', 'createdAt', 'updatedAt', 'deletedAt', 'serverUpdatedAt'])
+            && e.keys().hasAll(['id', 'entryDate', 'style', 'blocks', 'createdAt', 'updatedAt',
+              'serverUpdatedAt'])
+            && e.id == id
+            && e.entryDate is string && e.entryDate.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+            && isStringOrNull(e.get('title', null), 1000)
+            && (e.get('mood', null) == null
+                || (e.mood is int && e.mood >= 1 && e.mood <= 5))
+            && isStringOrNull(e.get('templateId', null), 100)
+            && isStringOrNull(e.get('coverPhotoId', null), 64)
+            && e.style is map
+            && e.blocks is list
+            && e.createdAt is timestamp
+            && e.updatedAt is timestamp
+            && isTimestampOrNull(e.get('deletedAt', null))
+            && e.serverUpdatedAt == request.time;
+        }
+      }
+
+      match /photos/{photoId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validPhoto(request.resource.data, uid, photoId);
+
+        function validPhoto(p, uid, id) {
+          return p.keys().hasOnly(['id', 'entryId', 'cloudPath', 'width', 'height', 'caption',
+              'altText', 'uploadedAt'])
+            && p.keys().hasAll(['id', 'entryId', 'cloudPath', 'width', 'height'])
+            && p.id == id
+            && p.entryId is string && p.entryId.size() <= 64
+            && p.cloudPath == 'users/' + uid + '/photos/' + id + '.jpg'
+            && p.width is int && p.width > 0
+            && p.height is int && p.height > 0
+            && isStringOrNull(p.get('caption', null), 2000)
+            && isStringOrNull(p.get('altText', null), 2000)
+            && isTimestampOrNull(p.get('uploadedAt', null));
+        }
+      }
+    }
+  }
+}
