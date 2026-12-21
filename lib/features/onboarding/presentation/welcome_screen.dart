@@ -69,11 +69,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 alignment: Alignment.centerRight,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(Space.sm, Space.xs, Space.sm, 0),
-                  // Hidden on the last card, where the button finishes.
-                  child: Visibility.maintain(
-                    visible: !last,
-                    child: TextButton(onPressed: _finish, child: Text(l10n.tourSkip)),
-                  ),
+                  child: TextButton(onPressed: _finish, child: Text(l10n.tourSkip)),
                 ),
               ),
               Expanded(

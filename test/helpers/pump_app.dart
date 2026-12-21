@@ -17,13 +17,14 @@ Future<AppDatabase> pumpMyDay(
   AppDatabase? db,
   Directory? documents,
   List<Override> overrides = const [],
+  bool tips = false,
 }) async {
   GoogleFonts.config.allowRuntimeFetching = false;
   final database = db ?? memoryDatabase();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        ...testOverrides(database, documents: documents),
+        ...testOverrides(database, documents: documents, tips: tips),
         ...overrides,
       ],
       child: const MyDayApp(),

@@ -10,6 +10,7 @@ import '../../../app/widgets/sunrise.dart';
 import '../../../l10n/l10n.dart';
 import '../../account/presentation/account_card.dart';
 import '../../backup/presentation/backup_card.dart';
+import '../../onboarding/application/tips.dart';
 import '../application/settings_providers.dart';
 
 /// Profile and settings: name, theme, account and cloud backup, and the
@@ -81,7 +82,11 @@ class ProfileScreen extends ConsumerWidget {
                       leading: const Icon(Icons.auto_stories_outlined),
                       title: Text(l10n.profileReplayTour),
                       trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => context.push('${Routes.welcome}?replay=1'),
+                      onTap: () {
+                        // The tips play again too, as the tour finishes.
+                        ref.read(tipsActionsProvider).reset();
+                        context.push('${Routes.welcome}?replay=1');
+                      },
                     ),
                     Divider(height: 1, color: context.colors.line),
                     ListTile(

@@ -872,4 +872,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileReplayTour => 'Replay welcome tour';
+
+  @override
+  String get tipNewPage => 'Tap here to write your first page.';
+
+  @override
+  String get tipFont => 'Tap here to change the font, size and ink colour.';
+
+  @override
+  String get tipSaved =>
+      'Saved. Every change is kept as you write, so there\'s no Save button.';
+
+  @override
+  String get tipShare => 'Share this page as a story, or save it to Photos.';
+
+  @override
+  String get tipGotIt => 'Got it';
+
+  @override
+  String get tipSkip => 'Skip tips';
 }

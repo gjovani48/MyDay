@@ -1626,6 +1626,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Replay welcome tour'**
   String get profileReplayTour;
+
+  /// No description provided for @tipNewPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap here to write your first page.'**
+  String get tipNewPage;
+
+  /// No description provided for @tipFont.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap here to change the font, size and ink colour.'**
+  String get tipFont;
+
+  /// No description provided for @tipSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. Every change is kept as you write, so there\'s no Save button.'**
+  String get tipSaved;
+
+  /// No description provided for @tipShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share this page as a story, or save it to Photos.'**
+  String get tipShare;
+
+  /// No description provided for @tipGotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get tipGotIt;
+
+  /// No description provided for @tipSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip tips'**
+  String get tipSkip;
 }
 
 class _AppLocalizationsDelegate

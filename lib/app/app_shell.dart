@@ -1,6 +1,11 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/onboarding/application/tips.dart';
+import '../features/onboarding/presentation/coach_mark.dart';
 import '../l10n/l10n.dart';
 import 'routes.dart';
 import 'theme/app_theme.dart';
@@ -9,13 +14,57 @@ import 'widgets/journal_paper.dart';
 
 /// The floating nav bar: Home, Journal, Templates, Profile, and the New page
 /// button at its right end.
-class AppShell extends StatelessWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.shell});
 
   final StatefulNavigationShell shell;
 
   @override
+  ConsumerState<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends ConsumerState<AppShell> {
+  final _newPageTip = GlobalKey();
+  /// Registered first thing, before the tips' targets are built.
+  late final CoachMarkScope _tips;
+  Timer? _tipTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _tips = CoachMarkScope(TipScopes.home);
+    ref.listenManual(homeTipReadyProvider, (_, ready) {
+      if (ready) _scheduleTip();
+    }, fireImmediately: true);
+  }
+
+  @override
+  void didUpdateWidget(AppShell old) {
+    super.didUpdateWidget(old);
+    if (widget.shell.currentIndex == 0 && old.shell.currentIndex != 0) _scheduleTip();
+  }
+
+  @override
+  void dispose() {
+    _tipTimer?.cancel();
+    _tips.dispose();
+    super.dispose();
+  }
+
+  /// Points at New page once Home has settled, if nothing covers it.
+  void _scheduleTip() {
+    _tipTimer?.cancel();
+    _tipTimer = Timer(const Duration(milliseconds: 700), () {
+      final onTop = ModalRoute.of(context)?.isCurrent ?? true;
+      if (mounted && onTop && widget.shell.currentIndex == 0 && ref.read(homeTipReadyProvider)) {
+        _tips.show(_newPageTip);
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final shell = widget.shell;
     final l10n = context.l10n;
     final colors = context.colors;
     final tabs = [
@@ -59,7 +108,14 @@ class AppShell extends StatelessWidget {
                         showLabel: box.maxWidth >= 322,
                         onTap: () => shell.goBranch(i, initialLocation: i == shell.currentIndex),
                       ),
-                    _NewPageButton(label: l10n.newEntry),
+                    CoachMark(
+                      showcaseKey: _newPageTip,
+                      scope: TipScopes.home,
+                      tip: Tip.newPage,
+                      text: l10n.tipNewPage,
+                      shape: const CircleBorder(),
+                      child: _NewPageButton(label: l10n.newEntry),
+                    ),
                   ],
                 ),
               ),

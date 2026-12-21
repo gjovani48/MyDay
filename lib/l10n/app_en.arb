@@ -288,5 +288,11 @@
   "tour4Title": "Share it, keep it safe",
   "tour4Body": "Turn a page into a story to share. Your pages stay on this phone, and you can sign in to back them up.",
   "tourArtNote": "Day 1",
-  "profileReplayTour": "Replay welcome tour"
+  "profileReplayTour": "Replay welcome tour",
+  "tipNewPage": "Tap here to write your first page.",
+  "tipFont": "Tap here to change the font, size and ink colour.",
+  "tipSaved": "Saved. Every change is kept as you write, so there's no Save button.",
+  "tipShare": "Share this page as a story, or save it to Photos.",
+  "tipGotIt": "Got it",
+  "tipSkip": "Skip tips"
 }

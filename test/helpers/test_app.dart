@@ -9,6 +9,7 @@ import 'package:myday/core/database/app_database.dart';
 import 'package:myday/core/database/database_provider.dart';
 import 'package:myday/core/utils/clock.dart';
 import 'package:myday/features/entries/application/entries_providers.dart';
+import 'package:myday/features/onboarding/application/tips.dart';
 
 /// A fixed "now" for tests: Sunday 20 December 2026, 9:30.
 final testNow = DateTime(2026, 12, 20, 9, 30);
@@ -20,8 +21,15 @@ AppDatabase memoryDatabase() {
   return AppDatabase(NativeDatabase.memory());
 }
 
-/// Overrides that point the app at [db] and a fixed clock.
-List<Override> testOverrides(AppDatabase db, {DateTime? now, Directory? documents}) => [
+/// Overrides that point the app at [db] and a fixed clock. Coach marks are
+/// off unless [tips] is true, so they don't cover what other tests tap.
+List<Override> testOverrides(
+  AppDatabase db, {
+  DateTime? now,
+  Directory? documents,
+  bool tips = false,
+}) => [
+  coachMarksEnabledProvider.overrideWithValue(tips),
   documentsDirProvider.overrideWithValue(AsyncData(documents ?? Directory.systemTemp)),
   databaseProvider.overrideWithValue(db),
   clockProvider.overrideWithValue(() => now ?? testNow),

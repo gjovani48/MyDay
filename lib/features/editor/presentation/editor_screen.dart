@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,6 +20,8 @@ import '../../entries/presentation/page_background.dart';
 import '../../entries/presentation/page_cover.dart';
 import '../../entries/presentation/page_design_art.dart';
 import '../../entries/presentation/page_text_styles.dart';
+import '../../onboarding/application/tips.dart';
+import '../../onboarding/presentation/coach_mark.dart';
 import '../../templates/application/template_providers.dart';
 import '../application/editor_controller.dart';
 import '../data/photo_picker.dart';
@@ -47,9 +51,31 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
 
   EditorController get _controller => ref.read(editorControllerProvider(widget.args).notifier);
 
+  // Coach marks for the first page: Aa, then Saved after a save, then share.
+  /// Registered first thing, before the tips' targets are built.
+  late final CoachMarkScope _tips;
+  final _fontTip = GlobalKey();
+  final _savedTip = GlobalKey();
+  final _shareTip = GlobalKey();
+  Timer? _tipTimer;
+
+  /// A save happened while the page was open, so the Saved tick means
+  /// something.
+  var _sawSave = false;
+
   @override
   void initState() {
     super.initState();
+    _tips = CoachMarkScope(TipScopes.editor);
+    if (ref.read(coachMarksEnabledProvider)) {
+      ref.listenManual(tipsProvider, (_, _) => _scheduleTip(), fireImmediately: true);
+      ref.listenManual(editorControllerProvider(widget.args), (_, next) {
+        final status = next.value?.status;
+        if (status == SaveStatus.pending || status == SaveStatus.saving) _sawSave = true;
+        // Typing again puts off any tip; it comes once the page is saved.
+        _scheduleTip();
+      });
+    }
     // Save straight away if the app is sent to the background or closed.
     _lifecycle = AppLifecycleListener(
       onInactive: () => _controller.save(),
@@ -59,8 +85,32 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
 
   @override
   void dispose() {
+    _tipTimer?.cancel();
+    _tips.dispose();
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  void _scheduleTip() {
+    _tipTimer?.cancel();
+    _tipTimer = Timer(const Duration(milliseconds: 900), _showNextTip);
+  }
+
+  /// Shows the first tip that is due and fits the moment, one at a time, and
+  /// never over a sheet or while saving.
+  void _showNextTip() {
+    final tips = ref.read(tipsProvider).value;
+    final editor = ref.read(editorControllerProvider(widget.args)).value;
+    final onTop = ModalRoute.of(context)?.isCurrent ?? false;
+    if (!mounted || !onTop || tips == null || editor == null || _tips.isShowing) return;
+    final saved = editor.status == SaveStatus.saved;
+    final key = switch (tips) {
+      _ when tips.shouldShow(Tip.font) => _fontTip,
+      _ when tips.shouldShow(Tip.saved) && saved && _sawSave => _savedTip,
+      _ when tips.shouldShow(Tip.share) && saved && !tips.shouldShow(Tip.saved) => _shareTip,
+      _ => null,
+    };
+    if (key != null) _tips.show(key);
   }
 
   Future<void> _pickMood(int? current) async {
@@ -147,6 +197,8 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
               children: [
                 _Header(
                   editor: editor,
+                  savedTip: _savedTip,
+                  shareTip: _shareTip,
                   onPickDate: _pickDate,
                   onShare: _shareStory,
                   onDelete: _confirmDelete,
@@ -161,6 +213,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                       onOpenStyle: _openStyle,
                       onFillPhoto: _fillPhoto,
                       onBlockFocused: (id) => _lastBlockId = id,
+                      fontTip: _fontTip,
                     ),
                     AsyncError() => Center(child: Text(l10n.loadError)),
                     _ => const Center(child: CircularProgressIndicator()),
@@ -179,12 +232,16 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
 class _Header extends StatelessWidget {
   const _Header({
     required this.editor,
+    required this.savedTip,
+    required this.shareTip,
     required this.onPickDate,
     required this.onShare,
     required this.onDelete,
   });
 
   final EditorState? editor;
+  final GlobalKey savedTip;
+  final GlobalKey shareTip;
   final ValueChanged<DateTime> onPickDate;
   final VoidCallback onShare;
   final VoidCallback onDelete;
@@ -225,16 +282,29 @@ class _Header extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SaveIndicator(status: editor.status),
+                      CoachMark(
+                        showcaseKey: savedTip,
+                        scope: TipScopes.editor,
+                        tip: Tip.saved,
+                        text: l10n.tipSaved,
+                        child: SaveIndicator(status: editor.status),
+                      ),
                     ],
                   ),
           ),
           if (editor != null) ...[
-            CircleButton(
-              icon: Icons.ios_share_rounded,
-              tooltip: l10n.shareStory,
-              // Nothing to share until something is written.
-              onPressed: editor.status == SaveStatus.idle ? null : onShare,
+            CoachMark(
+              showcaseKey: shareTip,
+              scope: TipScopes.editor,
+              tip: Tip.share,
+              text: l10n.tipShare,
+              shape: const CircleBorder(),
+              child: CircleButton(
+                icon: Icons.ios_share_rounded,
+                tooltip: l10n.shareStory,
+                // Nothing to share until something is written.
+                onPressed: editor.status == SaveStatus.idle ? null : onShare,
+              ),
             ),
             PopupMenuButton<String>(
               tooltip: l10n.moreOptions,
@@ -260,9 +330,11 @@ class _EditorBody extends ConsumerWidget {
     required this.onOpenStyle,
     required this.onFillPhoto,
     required this.onBlockFocused,
+    required this.fontTip,
   });
 
   final Entry entry;
+  final GlobalKey fontTip;
   final String? focusBlockId;
   final VoidCallback onPickMood;
   final void Function(Block block, String? afterId) onAddBlock;
@@ -387,6 +459,7 @@ class _EditorBody extends ConsumerWidget {
           ),
         ),
         _EditorToolbar(
+          fontTip: fontTip,
           onPickMood: onPickMood,
           onOpenStyle: onOpenStyle,
           // New blocks go at the end of the page.
@@ -509,11 +582,13 @@ class _MoodAndTemplate extends StatelessWidget {
 /// and, in honey, adding a block.
 class _EditorToolbar extends StatelessWidget {
   const _EditorToolbar({
+    required this.fontTip,
     required this.onPickMood,
     required this.onAddBlock,
     required this.onOpenStyle,
   });
 
+  final GlobalKey fontTip;
   final ValueChanged<StyleTab> onOpenStyle;
   final VoidCallback onPickMood;
   final ValueChanged<Block> onAddBlock;
@@ -536,8 +611,20 @@ class _EditorToolbar extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
+                CoachMark(
+                  showcaseKey: fontTip,
+                  scope: TipScopes.editor,
+                  tip: Tip.font,
+                  text: l10n.tipFont,
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    tooltip: l10n.fontAndInk,
+                    color: colors.onCharcoal,
+                    icon: const Icon(Icons.text_fields_rounded),
+                    onPressed: () => onOpenStyle(StyleTab.font),
+                  ),
+                ),
                 for (final (icon, label, tab) in [
-                  (Icons.text_fields_rounded, l10n.fontAndInk, StyleTab.font),
                   (Icons.palette_outlined, l10n.tabBackground, StyleTab.background),
                   (Icons.panorama_outlined, l10n.coverPhoto, StyleTab.cover),
                   (Icons.add_photo_alternate_outlined, l10n.tabPhotos, StyleTab.photos),

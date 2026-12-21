@@ -15,6 +15,9 @@ class SettingsRepository {
   /// 'true' once the welcome tour was finished or skipped.
   static const tourSeenKey = 'tourSeen';
 
+  /// Which coach marks were seen, as JSON (see `TipsState`).
+  static const tipsKey = 'tips';
+
   Stream<String?> watch(String key) => (_db.select(
     _db.settings,
   )..where((s) => s.key.equals(key))).map((row) => row.value).watchSingleOrNull();
