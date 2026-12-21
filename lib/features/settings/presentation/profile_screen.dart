@@ -6,11 +6,13 @@ import '../../../app/theme/tokens.dart';
 import '../../../app/widgets/journal_paper.dart';
 import '../../../app/widgets/sunrise.dart';
 import '../../../l10n/l10n.dart';
+import '../../account/presentation/account_card.dart';
 import '../../backup/presentation/backup_card.dart';
 import '../application/settings_providers.dart';
 
-/// Profile and settings, and the backup file. Sign-in, cloud backup, the default page style, app lock
-/// and the tutorial replay are added in later milestones.
+/// Profile and settings: name, theme, account and cloud backup, and the
+/// backup file. The default page style, app lock and the tutorial replay
+/// come in later milestones.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -59,6 +61,10 @@ class ProfileScreen extends ConsumerWidget {
                   textStyle: context.text.labelMedium,
                 ),
               ),
+              const SizedBox(height: Space.xl),
+              Text(l10n.settingsAccount, style: context.text.titleMedium),
+              const SizedBox(height: Space.md),
+              const AccountCard(),
               const SizedBox(height: Space.xl),
               Text(l10n.settingsBackup, style: context.text.titleMedium),
               const SizedBox(height: Space.md),

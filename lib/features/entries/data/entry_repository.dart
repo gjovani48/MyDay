@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/sync/sync_queue.dart';
 import '../../../core/utils/dates.dart';
 import 'blocks.dart';
 import 'entry.dart';
@@ -39,6 +40,9 @@ class EntryRepository {
 
   final AppDatabase _db;
   final DateTime Function() _clock;
+
+  /// Every save and delete is added here for cloud backup.
+  late final queue = SyncQueueStore(_db, _clock);
 
   /// Live entries, newest day first.
   SimpleSelectStatement<$EntriesTable, EntryRow> _liveEntries() {
@@ -121,9 +125,11 @@ class EntryRepository {
     return row == null ? null : _fromRow(row);
   }
 
-  /// Inserts or replaces [entry], and copies photo captions to their rows.
+  /// Inserts or replaces [entry], copies photo captions to their rows, and
+  /// queues it for backup.
   Future<void> saveEntry(Entry entry) => _db.transaction(() async {
     await _db.into(_db.entries).insertOnConflictUpdate(_toCompanion(entry));
+    await queue.addEntry(entry.id);
     for (final block in entry.blocks.whereType<PhotoBlock>().where((b) => b.hasPhoto)) {
       await (_db.update(_db.photos)..where((p) => p.id.equals(block.photoId))).write(
         PhotosCompanion(caption: Value(block.caption)),
@@ -133,12 +139,41 @@ class EntryRepository {
 
   /// Marks the entry deleted. The row stays as a tombstone so the deletion
   /// can sync to other devices; it's purged after 30 days.
-  Future<void> deleteEntry(String id) async {
+  Future<void> deleteEntry(String id) => _db.transaction(() async {
     final now = _clock();
     await (_db.update(_db.entries)..where((e) => e.id.equals(id))).write(
       EntriesCompanion(deletedAt: Value(now), updatedAt: Value(now)),
     );
-  }
+    await queue.addEntry(id);
+  });
+
+  /// Keeps the cloud's copy of each page where it is newer than this phone's
+  /// (compared to the second, as the database stores times). Pages the cloud
+  /// already has at least as new leave the backup queue. Nothing is queued,
+  /// so restored pages aren't sent straight back. Returns how many changed.
+  Future<int> applyFromCloud(List<Entry> cloud) => _db.transaction(() async {
+    if (cloud.isEmpty) return 0;
+    final e = _db.entries;
+    final rows =
+        await (_db.selectOnly(e)
+              ..addColumns([e.id, e.updatedAt])
+              ..where(e.id.isIn(cloud.map((c) => c.id))))
+            .get();
+    final local = {for (final r in rows) r.read(e.id)!: r.read(e.updatedAt)!};
+    var changed = 0;
+    for (final entry in cloud) {
+      final mine = local[entry.id];
+      final theirs = _seconds(entry.updatedAt);
+      if (mine == null || theirs > _seconds(mine)) {
+        await _db.into(_db.entries).insertOnConflictUpdate(_toCompanion(entry));
+        changed++;
+      }
+      if (mine == null || theirs >= _seconds(mine)) await queue.removeEntry(entry.id);
+    }
+    return changed;
+  });
+
+  static int _seconds(DateTime t) => t.millisecondsSinceEpoch ~/ 1000;
 
   /// Removes tombstones older than 30 days for good.
   Future<int> purgeDeleted() {

@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -6,6 +7,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
+import 'core/firebase/firebase_ready.dart';
+import 'core/sync/sync_controller.dart';
 import 'features/entries/application/entries_providers.dart';
 import 'firebase_options.dart';
 
@@ -15,15 +18,24 @@ Future<void> main() async {
   GoogleFonts.config.allowRuntimeFetching = false;
   LicenseRegistry.addLicense(_fontLicences);
 
+  var firebaseReady = false;
   try {
     // Works offline. Only sign-in and cloud backup need it, so the diary
     // still opens if it fails.
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    // The phone's own database already keeps every page; a second offline
+    // copy in Firestore's cache isn't needed.
+    FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: false);
+    firebaseReady = true;
   } catch (_) {}
 
-  final container = ProviderContainer();
+  final container = ProviderContainer(
+    overrides: [firebaseReadyProvider.overrideWithValue(firebaseReady)],
+  );
   runApp(UncontrolledProviderScope(container: container, child: const MyDayApp()));
   container.read(startupCleanupProvider);
+  // Starts cloud backup; it does nothing until someone signs in.
+  container.read(syncControllerProvider);
 }
 
 /// Shows the font licences in Settings > About MyDay > View licenses.

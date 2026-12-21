@@ -51,6 +51,9 @@ dependencies:
   archive: ^4.7.1
   file_picker: ^13.6.3
   firebase_core: ^4.15.0
+  firebase_auth: ^6.7.1
+  cloud_firestore: ^6.10.2
+  google_sign_in: ^7.2.0
 
 dev_dependencies:
   flutter_test:

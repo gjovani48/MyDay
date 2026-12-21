@@ -9,9 +9,19 @@ class SettingsRepository {
   static const themeModeKey = 'themeMode';
   static const displayNameKey = 'displayName';
 
+  /// 'false' turns off automatic cloud backup; it's on otherwise.
+  static const autoBackupKey = 'autoBackup';
+
   Stream<String?> watch(String key) => (_db.select(
     _db.settings,
   )..where((s) => s.key.equals(key))).map((row) => row.value).watchSingleOrNull();
+
+  Future<String?> get(String key) => (_db.select(
+    _db.settings,
+  )..where((s) => s.key.equals(key))).map((row) => row.value).getSingleOrNull();
+
+  Future<void> remove(String key) =>
+      (_db.delete(_db.settings)..where((s) => s.key.equals(key))).go();
 
   Future<void> set(String key, String value) => _db
       .into(_db.settings)

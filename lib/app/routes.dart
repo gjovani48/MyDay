@@ -12,6 +12,9 @@ abstract final class Routes {
   static const profile = '/profile';
   static const search = '/search';
 
+  /// Sign in to back up, over the tabs.
+  static const signIn = '/sign-in';
+
   /// The template picker over the tabs, for today or `?date=YYYY-MM-DD`.
   static const newPage = '/new';
 

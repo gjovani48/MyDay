@@ -81,6 +81,8 @@ PATH="$PATH:$HOME/.pub-cache/bin:$PWD/firebase/node_modules/.bin" \
   --ios-bundle-id=com.jovanigarcia.myday --android-package-name=com.jovanigarcia.myday
 ```
 
+For Google sign-in on iPhone, copy `ios/Flutter/GoogleSignIn.xcconfig.example` to `ios/Flutter/GoogleSignIn.xcconfig` (git-ignored) and set `GOOGLE_REVERSED_CLIENT_ID` to `REVERSED_CLIENT_ID` from `ios/Runner/GoogleService-Info.plist`. Google sign-in must be turned on under Authentication in the Firebase console.
+
 FlutterFire needs Ruby's `xcodeproj` library for the iOS step. To try the app without Firebase, copy `lib/firebase_options.dart.example` to `lib/firebase_options.dart`; sign-in and cloud backup then won't work, and everything else does.
 
 The app uses `firebase_core` 4.x (Firebase iOS SDK 12), which builds with Xcode 16. Version 5.x needs Xcode 26; switch to it after updating Xcode.

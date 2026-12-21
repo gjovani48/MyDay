@@ -1,0 +1,3 @@
+// Google sign-in for iOS. Copy to GoogleSignIn.xcconfig (git-ignored) and put
+// in REVERSED_CLIENT_ID from ios/Runner/GoogleService-Info.plist.
+GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.YOUR-IOS-CLIENT-ID

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/utils/clock.dart';
 import '../core/utils/dates.dart';
+import '../features/account/presentation/sign_in_screen.dart';
 import '../features/calendar/presentation/journal_screen.dart';
 import '../features/editor/application/editor_controller.dart';
 import '../features/editor/presentation/editor_screen.dart';
@@ -39,6 +40,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: Routes.search, builder: (_, _) => const SearchScreen()),
+      GoRoute(path: Routes.signIn, builder: (_, _) => const SignInScreen()),
       GoRoute(
         path: Routes.newPage,
         builder: (context, state) {

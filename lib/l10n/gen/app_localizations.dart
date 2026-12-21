@@ -1324,7 +1324,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutBody.
   ///
   /// In en, this message translates to:
-  /// **'A personal diary. Your pages stay on this phone.'**
+  /// **'A personal diary. Your pages stay on this phone, and in your own cloud backup if you sign in.'**
   String get aboutBody;
 
   /// No description provided for @settingsBackup.
@@ -1404,6 +1404,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t import the backup. Nothing was changed.'**
   String get backupImportFailed;
+
+  /// No description provided for @settingsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account and cloud backup'**
+  String get settingsAccount;
+
+  /// No description provided for @accountSignedOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up to the cloud'**
+  String get accountSignedOutTitle;
+
+  /// No description provided for @accountSignedOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to back up your pages automatically and get them back on a new phone.'**
+  String get accountSignedOutBody;
+
+  /// No description provided for @accountSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get accountSignIn;
+
+  /// No description provided for @accountNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account'**
+  String get accountNoName;
+
+  /// No description provided for @accountWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in with Google'**
+  String get accountWithGoogle;
+
+  /// No description provided for @signInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your diary safe'**
+  String get signInTitle;
+
+  /// No description provided for @signInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to back up your pages and get them back on a new phone. MyDay works without an account too.'**
+  String get signInBody;
+
+  /// No description provided for @signInGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get signInGoogle;
+
+  /// No description provided for @signInSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without account'**
+  String get signInSkip;
+
+  /// No description provided for @signInPhotosNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos aren\'t in the cloud backup yet. To keep them, use Export backup file on Profile.'**
+  String get signInPhotosNote;
+
+  /// No description provided for @signInFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sign in. Check your connection and try again.'**
+  String get signInFailed;
+
+  /// No description provided for @cloudBackupNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Not backed up yet'**
+  String get cloudBackupNever;
+
+  /// No description provided for @cloudBackupRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Backing up…'**
+  String get cloudBackupRunning;
+
+  /// No description provided for @cloudBackupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t back up. Trying again soon.'**
+  String get cloudBackupFailed;
+
+  /// No description provided for @cloudBackupDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: {time}'**
+  String cloudBackupDone(String time);
+
+  /// No description provided for @cloudBackupNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up now'**
+  String get cloudBackupNow;
+
+  /// No description provided for @cloudBackupAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backup'**
+  String get cloudBackupAuto;
+
+  /// No description provided for @cloudBackupAutoHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'After you write, when you\'re online'**
+  String get cloudBackupAutoHelp;
+
+  /// No description provided for @cloudBackupNoPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos aren\'t in the cloud backup yet.'**
+  String get cloudBackupNoPhotos;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @signOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get signOutTitle;
+
+  /// No description provided for @signOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your pages stay on this phone. Cloud backup stops until you sign in again.'**
+  String get signOutBody;
 }
 
 class _AppLocalizationsDelegate

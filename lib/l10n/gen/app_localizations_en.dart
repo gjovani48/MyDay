@@ -677,7 +677,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAbout => 'About MyDay';
 
   @override
-  String get aboutBody => 'A personal diary. Your pages stay on this phone.';
+  String get aboutBody =>
+      'A personal diary. Your pages stay on this phone, and in your own cloud backup if you sign in.';
 
   @override
   String get settingsBackup => 'Backup file';
@@ -747,4 +748,80 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get backupImportFailed =>
       'Couldn\'t import the backup. Nothing was changed.';
+
+  @override
+  String get settingsAccount => 'Account and cloud backup';
+
+  @override
+  String get accountSignedOutTitle => 'Back up to the cloud';
+
+  @override
+  String get accountSignedOutBody =>
+      'Sign in to back up your pages automatically and get them back on a new phone.';
+
+  @override
+  String get accountSignIn => 'Sign in';
+
+  @override
+  String get accountNoName => 'Your account';
+
+  @override
+  String get accountWithGoogle => 'Signed in with Google';
+
+  @override
+  String get signInTitle => 'Keep your diary safe';
+
+  @override
+  String get signInBody =>
+      'Sign in to back up your pages and get them back on a new phone. MyDay works without an account too.';
+
+  @override
+  String get signInGoogle => 'Continue with Google';
+
+  @override
+  String get signInSkip => 'Continue without account';
+
+  @override
+  String get signInPhotosNote =>
+      'Photos aren\'t in the cloud backup yet. To keep them, use Export backup file on Profile.';
+
+  @override
+  String get signInFailed =>
+      'Couldn\'t sign in. Check your connection and try again.';
+
+  @override
+  String get cloudBackupNever => 'Not backed up yet';
+
+  @override
+  String get cloudBackupRunning => 'Backing up…';
+
+  @override
+  String get cloudBackupFailed => 'Couldn\'t back up. Trying again soon.';
+
+  @override
+  String cloudBackupDone(String time) {
+    return 'Last backup: $time';
+  }
+
+  @override
+  String get cloudBackupNow => 'Back up now';
+
+  @override
+  String get cloudBackupAuto => 'Automatic backup';
+
+  @override
+  String get cloudBackupAutoHelp => 'After you write, when you\'re online';
+
+  @override
+  String get cloudBackupNoPhotos => 'Photos aren\'t in the cloud backup yet.';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get signOutTitle => 'Sign out?';
+
+  @override
+  String get signOutBody =>
+      'Your pages stay on this phone. Cloud backup stops until you sign in again.';
 }

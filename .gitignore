@@ -8,6 +8,7 @@ dart_defines*.json
 lib/firebase_options.dart
 ios/Runner/GoogleService-Info.plist
 android/app/google-services.json
+ios/Flutter/GoogleSignIn.xcconfig
 # FlutterFire's record of the registered apps (run flutterfire configure)
 /firebase.json
 android/key.properties
