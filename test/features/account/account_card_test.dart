@@ -1,53 +1,16 @@
-import 'dart:async';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:myday/core/database/app_database.dart';
 import 'package:myday/core/sync/sync_controller.dart';
 import 'package:myday/features/account/application/account_providers.dart';
-import 'package:myday/features/account/data/auth_service.dart';
 import 'package:myday/features/entries/data/blocks.dart';
 import 'package:myday/features/entries/data/entry.dart';
 import 'package:myday/features/entries/data/entry_repository.dart';
 
 import '../../core/sync/fake_cloud_store.dart';
+import '../../helpers/fake_auth.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/test_app.dart';
-
-const jov = Account(uid: 'uid-jov', provider: 'google.com', displayName: 'Jov Garcia');
-
-/// Google sign-in without Google.
-class FakeAuth implements AuthService {
-  FakeAuth({this.current});
-
-  Account? current;
-
-  /// Who signs in next; null acts like backing out of Google's sheet.
-  Account? next = jov;
-  Object? error;
-  final _changes = StreamController<Account?>.broadcast();
-
-  @override
-  Stream<Account?> watch() async* {
-    yield current;
-    yield* _changes.stream;
-  }
-
-  @override
-  Future<Account?> signInWithGoogle() async {
-    if (error case final e?) throw e;
-    if (next == null) return null;
-    current = next;
-    _changes.add(current);
-    return current;
-  }
-
-  @override
-  Future<void> signOut() async {
-    current = null;
-    _changes.add(null);
-  }
-}
 
 void main() {
   late FakeAuth auth;

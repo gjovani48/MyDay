@@ -12,6 +12,9 @@ class SettingsRepository {
   /// 'false' turns off automatic cloud backup; it's on otherwise.
   static const autoBackupKey = 'autoBackup';
 
+  /// 'true' once the welcome tour was finished or skipped.
+  static const tourSeenKey = 'tourSeen';
+
   Stream<String?> watch(String key) => (_db.select(
     _db.settings,
   )..where((s) => s.key.equals(key))).map((row) => row.value).watchSingleOrNull();

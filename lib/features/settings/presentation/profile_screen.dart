@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_shell.dart';
+import '../../../app/routes.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../app/widgets/journal_paper.dart';
 import '../../../app/widgets/sunrise.dart';
@@ -72,17 +74,29 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(height: Space.xl),
               Card(
                 clipBehavior: Clip.antiAlias,
-                child: ListTile(
-                  minTileHeight: 56,
-                  leading: const Icon(Icons.info_outline_rounded),
-                  title: Text(l10n.settingsAbout),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => showAboutDialog(
-                    context: context,
-                    applicationName: l10n.appTitle,
-                    applicationIcon: const MyDayLogo(size: 48),
-                    children: [Text(l10n.aboutBody)],
-                  ),
+                child: Column(
+                  children: [
+                    ListTile(
+                      minTileHeight: 56,
+                      leading: const Icon(Icons.auto_stories_outlined),
+                      title: Text(l10n.profileReplayTour),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => context.push('${Routes.welcome}?replay=1'),
+                    ),
+                    Divider(height: 1, color: context.colors.line),
+                    ListTile(
+                      minTileHeight: 56,
+                      leading: const Icon(Icons.info_outline_rounded),
+                      title: Text(l10n.settingsAbout),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => showAboutDialog(
+                        context: context,
+                        applicationName: l10n.appTitle,
+                        applicationIcon: const MyDayLogo(size: 48),
+                        children: [Text(l10n.aboutBody)],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

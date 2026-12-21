@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/routes.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../app/widgets/journal_paper.dart';
@@ -21,6 +22,9 @@ class SignInScreen extends ConsumerStatefulWidget {
 class _SignInScreenState extends ConsumerState<SignInScreen> {
   var _busy = false;
 
+  /// Back to where the person came from, or Home after the welcome tour.
+  void _leave() => context.canPop() ? context.pop() : context.go(Routes.home);
+
   Future<void> _google() async {
     if (_busy) return;
     setState(() => _busy = true);
@@ -28,7 +32,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     final failed = context.l10n.signInFailed;
     try {
       final account = await ref.read(authServiceProvider).signInWithGoogle();
-      if (account != null && mounted) context.pop();
+      if (account != null && mounted) _leave();
     } catch (_) {
       messenger.showSnackBar(SnackBar(content: Text(failed)));
     } finally {
@@ -42,7 +46,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
-        leading: CloseButton(onPressed: () => context.pop()),
+        leading: CloseButton(onPressed: _leave),
       ),
       extendBodyBehindAppBar: true,
       body: DotGridPaper(
@@ -83,10 +87,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       label: Text(l10n.signInGoogle),
                     ),
                     const SizedBox(height: Space.sm),
-                    TextButton(
-                      onPressed: _busy ? null : () => context.pop(),
-                      child: Text(l10n.signInSkip),
-                    ),
+                    TextButton(onPressed: _busy ? null : _leave, child: Text(l10n.signInSkip)),
                     const SizedBox(height: Space.xl),
                     Text(
                       l10n.signInPhotosNote,

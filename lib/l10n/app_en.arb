@@ -273,5 +273,20 @@
   "cloudBackupNoPhotos": "Photos aren't in the cloud backup yet.",
   "signOut": "Sign out",
   "signOutTitle": "Sign out?",
-  "signOutBody": "Your pages stay on this phone. Cloud backup stops until you sign in again."
+  "signOutBody": "Your pages stay on this phone. Cloud backup stops until you sign in again.",
+  "tourSkip": "Skip",
+  "tourNext": "Next",
+  "tourStart": "Start writing",
+  "tourStep": "Step {step} of {total}",
+  "@tourStep": {"placeholders": {"step": {"type": "int"}, "total": {"type": "int"}}},
+  "tour1Title": "Every day deserves a page",
+  "tour1Body": "MyDay is your diary. Write a few lines or a whole page about your day, your way.",
+  "tour2Title": "Start from a template",
+  "tour2Body": "Pick one of 54 page designs, from gratitude lists to run logs, or start with a blank page.",
+  "tour3Title": "Make each page yours",
+  "tour3Body": "Choose the font, paper and colours, and add a cover and photos. Everything stays editable.",
+  "tour4Title": "Share it, keep it safe",
+  "tour4Body": "Turn a page into a story to share. Your pages stay on this phone, and you can sign in to back them up.",
+  "tourArtNote": "Day 1",
+  "profileReplayTour": "Replay welcome tour"
 }

@@ -824,4 +824,52 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get signOutBody =>
       'Your pages stay on this phone. Cloud backup stops until you sign in again.';
+
+  @override
+  String get tourSkip => 'Skip';
+
+  @override
+  String get tourNext => 'Next';
+
+  @override
+  String get tourStart => 'Start writing';
+
+  @override
+  String tourStep(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get tour1Title => 'Every day deserves a page';
+
+  @override
+  String get tour1Body =>
+      'MyDay is your diary. Write a few lines or a whole page about your day, your way.';
+
+  @override
+  String get tour2Title => 'Start from a template';
+
+  @override
+  String get tour2Body =>
+      'Pick one of 54 page designs, from gratitude lists to run logs, or start with a blank page.';
+
+  @override
+  String get tour3Title => 'Make each page yours';
+
+  @override
+  String get tour3Body =>
+      'Choose the font, paper and colours, and add a cover and photos. Everything stays editable.';
+
+  @override
+  String get tour4Title => 'Share it, keep it safe';
+
+  @override
+  String get tour4Body =>
+      'Turn a page into a story to share. Your pages stay on this phone, and you can sign in to back them up.';
+
+  @override
+  String get tourArtNote => 'Day 1';
+
+  @override
+  String get profileReplayTour => 'Replay welcome tour';
 }

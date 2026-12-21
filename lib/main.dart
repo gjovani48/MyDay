@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import 'app/app.dart';
 import 'core/firebase/firebase_ready.dart';
 import 'core/sync/sync_controller.dart';
+import 'features/onboarding/application/onboarding_providers.dart';
+import 'features/settings/application/settings_providers.dart';
 import 'features/entries/application/entries_providers.dart';
 import 'firebase_options.dart';
 
@@ -32,6 +34,10 @@ Future<void> main() async {
   final container = ProviderContainer(
     overrides: [firebaseReadyProvider.overrideWithValue(firebaseReady)],
   );
+  // One quick read so the first screen is right: the tour, or Home.
+  if (await needsWelcomeTour(container.read(settingsRepositoryProvider))) {
+    container.read(firstLaunchProvider.notifier).set(true);
+  }
   runApp(UncontrolledProviderScope(container: container, child: const MyDayApp()));
   container.read(startupCleanupProvider);
   // Starts cloud backup; it does nothing until someone signs in.

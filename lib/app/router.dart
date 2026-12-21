@@ -8,6 +8,8 @@ import '../features/calendar/presentation/journal_screen.dart';
 import '../features/editor/application/editor_controller.dart';
 import '../features/editor/presentation/editor_screen.dart';
 import '../features/entries/presentation/home_screen.dart';
+import '../features/onboarding/application/onboarding_providers.dart';
+import '../features/onboarding/presentation/welcome_screen.dart';
 import '../features/search/presentation/search_screen.dart';
 import '../features/settings/presentation/profile_screen.dart';
 import '../features/story/presentation/story_screen.dart';
@@ -17,7 +19,7 @@ import 'routes.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
-    initialLocation: Routes.home,
+    initialLocation: ref.read(firstLaunchProvider) ? Routes.welcome : Routes.home,
     routes: [
       // The four tabs. Each keeps its own scroll position and history.
       StatefulShellRoute.indexedStack(
@@ -41,6 +43,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: Routes.search, builder: (_, _) => const SearchScreen()),
       GoRoute(path: Routes.signIn, builder: (_, _) => const SignInScreen()),
+      GoRoute(
+        path: Routes.welcome,
+        builder: (_, state) => WelcomeScreen(replay: state.uri.queryParameters['replay'] == '1'),
+      ),
       GoRoute(
         path: Routes.newPage,
         builder: (context, state) {

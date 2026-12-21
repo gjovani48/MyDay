@@ -1542,6 +1542,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your pages stay on this phone. Cloud backup stops until you sign in again.'**
   String get signOutBody;
+
+  /// No description provided for @tourSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get tourSkip;
+
+  /// No description provided for @tourNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get tourNext;
+
+  /// No description provided for @tourStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start writing'**
+  String get tourStart;
+
+  /// No description provided for @tourStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String tourStep(int step, int total);
+
+  /// No description provided for @tour1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day deserves a page'**
+  String get tour1Title;
+
+  /// No description provided for @tour1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'MyDay is your diary. Write a few lines or a whole page about your day, your way.'**
+  String get tour1Body;
+
+  /// No description provided for @tour2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from a template'**
+  String get tour2Title;
+
+  /// No description provided for @tour2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one of 54 page designs, from gratitude lists to run logs, or start with a blank page.'**
+  String get tour2Body;
+
+  /// No description provided for @tour3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Make each page yours'**
+  String get tour3Title;
+
+  /// No description provided for @tour3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the font, paper and colours, and add a cover and photos. Everything stays editable.'**
+  String get tour3Body;
+
+  /// No description provided for @tour4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Share it, keep it safe'**
+  String get tour4Title;
+
+  /// No description provided for @tour4Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn a page into a story to share. Your pages stay on this phone, and you can sign in to back them up.'**
+  String get tour4Body;
+
+  /// No description provided for @tourArtNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Day 1'**
+  String get tourArtNote;
+
+  /// No description provided for @profileReplayTour.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay welcome tour'**
+  String get profileReplayTour;
 }
 
 class _AppLocalizationsDelegate

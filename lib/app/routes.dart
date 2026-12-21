@@ -15,6 +15,9 @@ abstract final class Routes {
   /// Sign in to back up, over the tabs.
   static const signIn = '/sign-in';
 
+  /// The welcome tour. `?replay=1` when opened again from Profile.
+  static const welcome = '/welcome';
+
   /// The template picker over the tabs, for today or `?date=YYYY-MM-DD`.
   static const newPage = '/new';
 
