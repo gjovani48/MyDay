@@ -306,5 +306,8 @@
   "appLockBody": "Your diary is private. Unlock to keep writing.",
   "appLockUnlock": "Unlock",
   "appLockLockedOut": "Too many tries. Unlock your phone, then try again.",
-  "appLockFailed": "Couldn't unlock. Try again."
+  "appLockFailed": "Couldn't unlock. Try again.",
+  "cropPhotoTitle": "Crop photo",
+  "photoCrop": "Crop or rotate",
+  "photoReplace": "Replace photo"
 }

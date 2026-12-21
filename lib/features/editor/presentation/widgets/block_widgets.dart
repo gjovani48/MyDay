@@ -15,10 +15,14 @@ class BlockActions {
     required this.onRemove,
     required this.onMove,
     required this.onPickPhoto,
+    required this.onCropPhoto,
   });
 
-  /// Asks for a photo to put into this (photo) block.
+  /// Asks for a photo to put into this (photo) block, or to replace its photo.
   final VoidCallback onPickPhoto;
+
+  /// Crops or rotates this (photo) block's photo again.
+  final VoidCallback onCropPhoto;
   final ValueChanged<Block> onChanged;
   final VoidCallback onRemove;
   final void Function(int direction) onMove;
@@ -109,6 +113,8 @@ class BlockView extends StatelessWidget {
           canMoveDown: canMoveDown,
           onRemove: actions.onRemove,
           onMove: actions.onMove,
+          onCrop: actions.onCropPhoto,
+          onReplace: actions.onPickPhoto,
         ),
       ],
     );
@@ -626,6 +632,8 @@ class _BlockMenu extends StatelessWidget {
     required this.canMoveDown,
     required this.onRemove,
     required this.onMove,
+    required this.onCrop,
+    required this.onReplace,
   });
 
   final Color ink;
@@ -637,6 +645,8 @@ class _BlockMenu extends StatelessWidget {
   final bool canMoveDown;
   final VoidCallback onRemove;
   final void Function(int) onMove;
+  final VoidCallback onCrop;
+  final VoidCallback onReplace;
 
   @override
   Widget build(BuildContext context) {
@@ -645,6 +655,8 @@ class _BlockMenu extends StatelessWidget {
       tooltip: l10n.blockOptions,
       icon: Icon(Icons.more_vert_rounded, size: 20, color: ink.withValues(alpha: 0.6)),
       onSelected: (value) => switch (value) {
+        'crop' => onCrop(),
+        'replace' => onReplace(),
         'up' => onMove(-1),
         'down' => onMove(1),
         'width' => onChanged(photo!.copyWith(halfWidth: !photo!.halfWidth)),
@@ -661,7 +673,11 @@ class _BlockMenu extends StatelessWidget {
             value: 'width',
             child: Text(photo.halfWidth ? l10n.photoFullWidth : l10n.photoHalfWidth),
           ),
-        if (photo != null) PopupMenuItem(value: 'shape', child: Text(l10n.photoNextFrame)),
+        if (photo != null) ...[
+          PopupMenuItem(value: 'crop', child: Text(l10n.photoCrop)),
+          PopupMenuItem(value: 'replace', child: Text(l10n.photoReplace)),
+          PopupMenuItem(value: 'shape', child: Text(l10n.photoNextFrame)),
+        ],
         PopupMenuItem(value: 'up', enabled: canMoveUp, child: Text(l10n.blockMoveUp)),
         PopupMenuItem(value: 'down', enabled: canMoveDown, child: Text(l10n.blockMoveDown)),
         PopupMenuItem(value: 'remove', child: Text(l10n.blockRemove)),

@@ -12,6 +12,7 @@ import '../../entries/data/entry_repository.dart';
 import '../../entries/data/entry_style.dart';
 import '../../entries/data/photo_repository.dart';
 import '../../templates/application/template_providers.dart';
+import '../data/photo_picker.dart';
 
 /// Which entry the editor has open. Equal by [id] so the provider stays the
 /// same while the screen is open.
@@ -149,9 +150,10 @@ class EditorController extends AsyncNotifier<EditorState> {
     _change((e) => e.copyWith(style: e.style.withBackground(PageBackground.photo(id))));
   }
 
-  /// Puts a photo into an empty photo box.
-  Future<void> fillPhoto(String blockId, String path) async {
-    final id = await _photos.add(entryId: args.id, sourcePath: path);
+  /// Puts a photo into a photo box: an empty one, or in place of its photo
+  /// (a new crop, or a different photo).
+  Future<void> fillPhoto(String blockId, PickedPhoto photo) async {
+    final id = await _addPhoto(photo);
     _change(
       (e) => e.copyWith(
         blocks: [
@@ -164,13 +166,9 @@ class EditorController extends AsyncNotifier<EditorState> {
 
   /// Adds photos after the block with id [afterId], or at the end. There's
   /// always a paragraph after them so the user can keep writing.
-  Future<void> addPhotos(List<String> paths, {String? afterId}) async {
+  Future<void> addPhotos(List<PickedPhoto> picked, {String? afterId}) async {
     final photos = [
-      for (final path in paths)
-        PhotoBlock(
-          id: newId(),
-          photoId: await _photos.add(entryId: args.id, sourcePath: path),
-        ),
+      for (final photo in picked) PhotoBlock(id: newId(), photoId: await _addPhoto(photo)),
     ];
     if (photos.isEmpty) return;
     _change((e) {
@@ -182,6 +180,17 @@ class EditorController extends AsyncNotifier<EditorState> {
       return e.copyWith(blocks: blocks);
     });
   }
+
+  /// The uncropped photo behind [photoId], to crop again; null if its file
+  /// is gone (for example after the app was reinstalled).
+  Future<String?> uncroppedPhotoPath(String photoId) async =>
+      (await _photos.uncroppedOf(photoId))?.path;
+
+  Future<String> _addPhoto(PickedPhoto photo) => _photos.add(
+    entryId: args.id,
+    sourcePath: photo.path,
+    originalPath: photo.original == photo.path ? null : photo.original,
+  );
 
   /// Replaces the block with the same id.
   void updateBlock(Block block) =>

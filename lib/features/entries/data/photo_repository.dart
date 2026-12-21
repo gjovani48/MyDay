@@ -17,7 +17,8 @@ class PhotoRepository {
   /// Where a photo lives, relative to the documents folder.
   static String relativePath(String id) => 'photos/$id.jpg';
 
-  /// The uncropped version of a cover, kept so it can be repositioned.
+  /// The uncropped version of a cover or page photo, kept so it can be
+  /// repositioned or cropped again.
   static String originalRelativePath(String id) => 'photos/${id}_original.jpg';
 
   static File fileIn(Directory documents, String id) =>
@@ -51,7 +52,16 @@ class PhotoRepository {
     return id;
   }
 
-  /// The uncropped file behind a cover, or null if there isn't one.
+  /// The photo as it was before any crop: its original, else the photo
+  /// itself. Null if neither file is there any more.
+  Future<File?> uncroppedOf(String id) async {
+    final original = await originalOf(id);
+    if (original != null) return original;
+    final file = fileIn(await _documentsDir(), id);
+    return await file.exists() ? file : null;
+  }
+
+  /// The uncropped file behind a photo, or null if there isn't one.
   Future<File?> originalOf(String id) async {
     final file = File('${(await _documentsDir()).path}/${originalRelativePath(id)}');
     return await file.exists() ? file : null;

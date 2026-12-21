@@ -211,12 +211,50 @@ void main() {
       final editor = await openEditor();
       final first = stateOf().entry.blocks.single;
       final path = writeTestPhoto(documents, 'a.png');
-      await editor.addPhotos([path, path], afterId: first.id);
+      final photo = (path: path, original: path);
+      await editor.addPhotos([photo, photo], afterId: first.id);
 
       final blocks = stateOf().entry.blocks;
       expect(blocks.map((b) => b.type), ['paragraph', 'photo', 'photo', 'paragraph']);
       expect(blocks.first.id, first.id);
       expect(storedFiles(), hasLength(2));
+      await editor.save();
+    });
+
+    test('a cropped photo keeps its original, to crop again later', () async {
+      final editor = await openEditor();
+      final original = writeTestPhoto(documents, 'original.png');
+      final cropped = writeTestPhoto(documents, 'cropped.png');
+      await editor.addPhotos([(path: cropped, original: original)]);
+      final block = stateOf().entry.blocks.whereType<PhotoBlock>().single;
+
+      expect(storedFiles(), ['${block.photoId}.jpg', '${block.photoId}_original.jpg']);
+      expect(await editor.uncroppedPhotoPath(block.photoId), endsWith('_original.jpg'));
+
+      // Cropping again swaps in a new photo; the old one goes on close.
+      final again = await editor.uncroppedPhotoPath(block.photoId);
+      await editor.fillPhoto(block.id, (path: cropped, original: again!));
+      final recropped = stateOf().entry.blocks.whereType<PhotoBlock>().single;
+      expect(recropped.id, block.id);
+      expect(recropped.photoId, isNot(block.photoId));
+      await editor.close();
+
+      final id = recropped.photoId;
+      expect(storedFiles(), ['$id.jpg', '${id}_original.jpg']);
+    });
+
+    test('an uncropped photo is its own original', () async {
+      final editor = await openEditor();
+      final path = writeTestPhoto(documents, 'a.png');
+      await editor.addPhotos([(path: path, original: path)]);
+      final block = stateOf().entry.blocks.whereType<PhotoBlock>().single;
+
+      expect(storedFiles(), ['${block.photoId}.jpg']);
+      expect(await editor.uncroppedPhotoPath(block.photoId), endsWith('${block.photoId}.jpg'));
+
+      // A photo whose file is gone (say, after a reinstall) can't be cropped.
+      File('${documents.path}/photos/${block.photoId}.jpg').deleteSync();
+      expect(await editor.uncroppedPhotoPath(block.photoId), isNull);
       await editor.save();
     });
 
@@ -244,7 +282,8 @@ void main() {
 
     test('captions are searchable and copied to the photo', () async {
       final editor = await openEditor();
-      await editor.addPhotos([writeTestPhoto(documents, 'a.png')]);
+      final path = writeTestPhoto(documents, 'a.png');
+      await editor.addPhotos([(path: path, original: path)]);
       final photo = stateOf().entry.blocks.whereType<PhotoBlock>().single;
       editor.updateBlock(photo.copyWith(caption: 'Lighthouse'));
       await editor.close();

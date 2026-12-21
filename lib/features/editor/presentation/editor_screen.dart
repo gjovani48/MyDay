@@ -24,7 +24,7 @@ import '../../onboarding/application/tips.dart';
 import '../../onboarding/presentation/coach_mark.dart';
 import '../../templates/application/template_providers.dart';
 import '../application/editor_controller.dart';
-import '../data/photo_picker.dart';
+import 'photo_actions.dart';
 import 'widgets/block_widgets.dart';
 import 'widgets/mood_sheet.dart';
 import 'widgets/save_indicator.dart';
@@ -144,10 +144,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   void _openStyle(StyleTab tab) =>
       showStyleSheet(context, args: widget.args, tab: tab, insertPhotosAfter: _lastBlockId);
 
-  Future<void> _fillPhoto(String blockId) => runPhotoAction(context, () async {
-    final path = await ref.read(photoPickerProvider).pickOne();
-    if (path != null && mounted) await _controller.fillPhoto(blockId, path);
-  });
+  Future<void> _fillPhoto(String blockId) => pickPhotoInto(context, ref, widget.args, blockId);
 
   /// The story is made from the saved page, so save first.
   Future<void> _shareStory() async {
@@ -432,6 +429,10 @@ class _EditorBody extends ConsumerWidget {
                                         onRemove: () => controller.removeBlock(block.id),
                                         onMove: (d) => controller.moveBlock(block.id, d),
                                         onPickPhoto: () => onFillPhoto(block.id),
+                                        onCropPhoto: () => switch (block) {
+                                          PhotoBlock b => recropPhoto(context, ref, args, b),
+                                          _ => null,
+                                        },
                                       ),
                                     ),
                                   ),

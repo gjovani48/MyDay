@@ -930,4 +930,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appLockFailed => 'Couldn\'t unlock. Try again.';
+
+  @override
+  String get cropPhotoTitle => 'Crop photo';
+
+  @override
+  String get photoCrop => 'Crop or rotate';
+
+  @override
+  String get photoReplace => 'Replace photo';
 }

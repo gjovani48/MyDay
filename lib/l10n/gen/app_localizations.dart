@@ -1734,6 +1734,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t unlock. Try again.'**
   String get appLockFailed;
+
+  /// No description provided for @cropPhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop photo'**
+  String get cropPhotoTitle;
+
+  /// No description provided for @photoCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop or rotate'**
+  String get photoCrop;
+
+  /// No description provided for @photoReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace photo'**
+  String get photoReplace;
 }
 
 class _AppLocalizationsDelegate

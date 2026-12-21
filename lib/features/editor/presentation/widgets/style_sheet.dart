@@ -13,6 +13,7 @@ import '../../../entries/presentation/page_photo.dart';
 import '../../../templates/application/template_providers.dart';
 import '../../application/editor_controller.dart';
 import '../../data/photo_picker.dart';
+import '../photo_actions.dart';
 import 'style_labels.dart';
 
 enum StyleTab { font, background, cover, photos }
@@ -36,26 +37,6 @@ Future<void> showStyleSheet(
       child: _StyleSheet(args: args, tab: tab, insertPhotosAfter: insertPhotosAfter),
     ),
   );
-}
-
-/// Runs a photo action and explains if it fails, most often because the user
-/// turned off camera or photo access.
-Future<void> runPhotoAction(BuildContext context, Future<void> Function() action) async {
-  try {
-    await action();
-  } on Exception {
-    if (!context.mounted) return;
-    // A dialog, because a snack bar would be hidden behind the sheet.
-    await showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        content: Text(context.l10n.photoError),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.close)),
-        ],
-      ),
-    );
-  }
 }
 
 class _StyleSheet extends ConsumerWidget {
@@ -341,20 +322,13 @@ class _PhotosTab extends ConsumerWidget {
     final controller = ref.read(editorControllerProvider(args).notifier);
     final entry = ref.watch(editorControllerProvider(args)).requireValue.entry;
     final photos = entry.blocks.whereType<PhotoBlock>().where((b) => b.hasPhoto).toList();
-    final picker = ref.read(photoPickerProvider);
 
     return ListView(
       padding: _tabPadding,
       children: [
         _PhotoSourceButtons(
-          onGallery: () => runPhotoAction(
-            context,
-            () async => controller.addPhotos(await picker.pickMany(), afterId: insertAfter),
-          ),
-          onCamera: () => runPhotoAction(context, () async {
-            final path = await picker.pickOne(camera: true);
-            await controller.addPhotos([?path], afterId: insertAfter);
-          }),
+          onGallery: () => addPagePhotos(context, ref, args, afterId: insertAfter),
+          onCamera: () => addPagePhotos(context, ref, args, camera: true, afterId: insertAfter),
         ),
         const SizedBox(height: Space.lg),
         if (photos.isEmpty) Text(l10n.noPhotosYet, style: context.text.bodySmall),
@@ -384,6 +358,11 @@ class _PhotosTab extends ConsumerWidget {
                       onSelected: (half) => controller.updateBlock(photo.copyWith(halfWidth: half)),
                     ),
                   ),
+                ),
+                IconButton(
+                  tooltip: l10n.photoCrop,
+                  icon: const Icon(Icons.crop_rotate_rounded),
+                  onPressed: () => recropPhoto(context, ref, args, photo),
                 ),
                 IconButton(
                   tooltip: l10n.blockRemove,
