@@ -891,4 +891,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tipSkip => 'Skip tips';
+
+  @override
+  String get settingsPrivacy => 'Privacy';
+
+  @override
+  String get appLockSetting => 'App lock';
+
+  @override
+  String get appLockSettingHelp =>
+      'Ask for Face ID, fingerprint or your phone\'s passcode to open MyDay';
+
+  @override
+  String get appLockNotSetUp =>
+      'Set up a passcode on your phone first, then turn on app lock.';
+
+  @override
+  String get appLockTurnOnReason => 'Turn on app lock for MyDay';
+
+  @override
+  String get appLockTurnOffReason => 'Turn off app lock for MyDay';
+
+  @override
+  String get appLockReason => 'Unlock your diary';
+
+  @override
+  String get appLockTitle => 'MyDay is locked';
+
+  @override
+  String get appLockBody => 'Your diary is private. Unlock to keep writing.';
+
+  @override
+  String get appLockUnlock => 'Unlock';
+
+  @override
+  String get appLockLockedOut =>
+      'Too many tries. Unlock your phone, then try again.';
+
+  @override
+  String get appLockFailed => 'Couldn\'t unlock. Try again.';
 }

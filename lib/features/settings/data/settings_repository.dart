@@ -18,6 +18,9 @@ class SettingsRepository {
   /// Which coach marks were seen, as JSON (see `TipsState`).
   static const tipsKey = 'tips';
 
+  /// 'true' when MyDay asks for Face ID, fingerprint or passcode to open.
+  static const appLockKey = 'appLock';
+
   Stream<String?> watch(String key) => (_db.select(
     _db.settings,
   )..where((s) => s.key.equals(key))).map((row) => row.value).watchSingleOrNull();

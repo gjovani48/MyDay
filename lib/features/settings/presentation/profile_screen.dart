@@ -12,10 +12,11 @@ import '../../account/presentation/account_card.dart';
 import '../../backup/presentation/backup_card.dart';
 import '../../onboarding/application/tips.dart';
 import '../application/settings_providers.dart';
+import 'app_lock_tile.dart';
 
-/// Profile and settings: name, theme, account and cloud backup, and the
-/// backup file. The default page style, app lock and the tutorial replay
-/// come in later milestones.
+/// Profile and settings: name, theme, app lock, account and cloud backup,
+/// the backup file and the tutorial replay. The default page style comes
+/// later.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -64,6 +65,10 @@ class ProfileScreen extends ConsumerWidget {
                   textStyle: context.text.labelMedium,
                 ),
               ),
+              const SizedBox(height: Space.xl),
+              Text(l10n.settingsPrivacy, style: context.text.titleMedium),
+              const SizedBox(height: Space.md),
+              const Card(clipBehavior: Clip.antiAlias, child: AppLockTile()),
               const SizedBox(height: Space.xl),
               Text(l10n.settingsAccount, style: context.text.titleMedium),
               const SizedBox(height: Space.md),

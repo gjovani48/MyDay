@@ -39,6 +39,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>MyDay uses the camera so you can add photos to your diary pages.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>MyDay uses Face ID to unlock your diary when app lock is on.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>MyDay saves the stories you make to your photos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

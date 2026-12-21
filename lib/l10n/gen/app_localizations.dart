@@ -1662,6 +1662,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skip tips'**
   String get tipSkip;
+
+  /// No description provided for @settingsPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get settingsPrivacy;
+
+  /// No description provided for @appLockSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get appLockSetting;
+
+  /// No description provided for @appLockSettingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for Face ID, fingerprint or your phone\'s passcode to open MyDay'**
+  String get appLockSettingHelp;
+
+  /// No description provided for @appLockNotSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a passcode on your phone first, then turn on app lock.'**
+  String get appLockNotSetUp;
+
+  /// No description provided for @appLockTurnOnReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on app lock for MyDay'**
+  String get appLockTurnOnReason;
+
+  /// No description provided for @appLockTurnOffReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off app lock for MyDay'**
+  String get appLockTurnOffReason;
+
+  /// No description provided for @appLockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock your diary'**
+  String get appLockReason;
+
+  /// No description provided for @appLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'MyDay is locked'**
+  String get appLockTitle;
+
+  /// No description provided for @appLockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your diary is private. Unlock to keep writing.'**
+  String get appLockBody;
+
+  /// No description provided for @appLockUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get appLockUnlock;
+
+  /// No description provided for @appLockLockedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Unlock your phone, then try again.'**
+  String get appLockLockedOut;
+
+  /// No description provided for @appLockFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t unlock. Try again.'**
+  String get appLockFailed;
 }
 
 class _AppLocalizationsDelegate

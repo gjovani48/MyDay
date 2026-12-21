@@ -153,7 +153,9 @@ void main() {
     await tester.tap(find.text('Automatic backup'));
     await tester.pumpAndSettle();
 
-    final tile = tester.widget<SwitchListTile>(find.byType(SwitchListTile));
+    final tile = tester.widget<SwitchListTile>(
+      find.widgetWithText(SwitchListTile, 'Automatic backup'),
+    );
     expect(tile.value, isFalse);
   });
 }

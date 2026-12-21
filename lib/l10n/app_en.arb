@@ -294,5 +294,17 @@
   "tipSaved": "Saved. Every change is kept as you write, so there's no Save button.",
   "tipShare": "Share this page as a story, or save it to Photos.",
   "tipGotIt": "Got it",
-  "tipSkip": "Skip tips"
+  "tipSkip": "Skip tips",
+  "settingsPrivacy": "Privacy",
+  "appLockSetting": "App lock",
+  "appLockSettingHelp": "Ask for Face ID, fingerprint or your phone's passcode to open MyDay",
+  "appLockNotSetUp": "Set up a passcode on your phone first, then turn on app lock.",
+  "appLockTurnOnReason": "Turn on app lock for MyDay",
+  "appLockTurnOffReason": "Turn off app lock for MyDay",
+  "appLockReason": "Unlock your diary",
+  "appLockTitle": "MyDay is locked",
+  "appLockBody": "Your diary is private. Unlock to keep writing.",
+  "appLockUnlock": "Unlock",
+  "appLockLockedOut": "Too many tries. Unlock your phone, then try again.",
+  "appLockFailed": "Couldn't unlock. Try again."
 }

@@ -10,6 +10,7 @@ import 'app/app.dart';
 import 'core/firebase/firebase_ready.dart';
 import 'core/sync/sync_controller.dart';
 import 'features/onboarding/application/onboarding_providers.dart';
+import 'features/settings/application/app_lock.dart';
 import 'features/settings/application/settings_providers.dart';
 import 'features/entries/application/entries_providers.dart';
 import 'firebase_options.dart';
@@ -34,10 +35,13 @@ Future<void> main() async {
   final container = ProviderContainer(
     overrides: [firebaseReadyProvider.overrideWithValue(firebaseReady)],
   );
-  // One quick read so the first screen is right: the tour, or Home.
-  if (await needsWelcomeTour(container.read(settingsRepositoryProvider))) {
+  // Quick reads so the first screen is right: the tour or Home, and the
+  // lock screen over it when app lock is on.
+  final settings = container.read(settingsRepositoryProvider);
+  if (await needsWelcomeTour(settings)) {
     container.read(firstLaunchProvider.notifier).set(true);
   }
+  if (await appLockIsOn(settings)) container.read(appLockProvider.notifier).lock();
   runApp(UncontrolledProviderScope(container: container, child: const MyDayApp()));
   container.read(startupCleanupProvider);
   // Starts cloud backup; it does nothing until someone signs in.

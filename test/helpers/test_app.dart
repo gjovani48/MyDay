@@ -21,18 +21,20 @@ AppDatabase memoryDatabase() {
   return AppDatabase(NativeDatabase.memory());
 }
 
-/// Overrides that point the app at [db] and a fixed clock. Coach marks are
-/// off unless [tips] is true, so they don't cover what other tests tap.
+/// Overrides that point the app at [db] and a fixed clock ([now], or a
+/// [clock] the test moves). Coach marks are off unless [tips] is true, so
+/// they don't cover what other tests tap.
 List<Override> testOverrides(
   AppDatabase db, {
   DateTime? now,
+  DateTime Function()? clock,
   Directory? documents,
   bool tips = false,
 }) => [
   coachMarksEnabledProvider.overrideWithValue(tips),
   documentsDirProvider.overrideWithValue(AsyncData(documents ?? Directory.systemTemp)),
   databaseProvider.overrideWithValue(db),
-  clockProvider.overrideWithValue(() => now ?? testNow),
+  clockProvider.overrideWithValue(clock ?? () => now ?? testNow),
 ];
 
 /// Writes a real 1 x 1 photo to [dir] and returns its path.
