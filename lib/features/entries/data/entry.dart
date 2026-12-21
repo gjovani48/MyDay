@@ -77,6 +77,42 @@ class Entry {
       if (b is PhotoBlock && b.hasPhoto) b.photoId,
   };
 
+  /// The page as plain JSON, for backup files. Times are UTC.
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'entryDate': toDayKey(entryDate),
+    'title': title,
+    'mood': mood,
+    'templateId': templateId,
+    'style': style.toJson(),
+    'coverPhotoId': coverPhotoId,
+    'blocks': [for (final b in blocks) b.toJson()],
+    'createdAt': createdAt.toUtc().toIso8601String(),
+    'updatedAt': updatedAt.toUtc().toIso8601String(),
+    'deletedAt': deletedAt?.toUtc().toIso8601String(),
+  };
+
+  /// Reads [toJson]'s output. Throws if a required value is missing.
+  factory Entry.fromJson(Map<String, dynamic> json) {
+    DateTime time(String key) => DateTime.parse(json[key] as String).toLocal();
+    return Entry(
+      id: json['id'] as String,
+      entryDate: fromDayKey(json['entryDate'] as String),
+      title: json['title'] as String? ?? '',
+      mood: (json['mood'] as num?)?.toInt(),
+      templateId: json['templateId'] as String?,
+      style: EntryStyle.fromJson((json['style'] as Map? ?? const {}).cast<String, dynamic>()),
+      coverPhotoId: json['coverPhotoId'] as String?,
+      blocks: [
+        for (final b in json['blocks'] as List? ?? const [])
+          Block.fromJson((b as Map).cast<String, dynamic>()),
+      ],
+      createdAt: time('createdAt'),
+      updatedAt: time('updatedAt'),
+      deletedAt: json['deletedAt'] == null ? null : time('deletedAt'),
+    );
+  }
+
   Entry copyWith({
     DateTime? entryDate,
     String? title,

@@ -18,7 +18,7 @@ class PhotoRepository {
   static String relativePath(String id) => 'photos/$id.jpg';
 
   /// The uncropped version of a cover, kept so it can be repositioned.
-  static String _relativeOriginalPath(String id) => 'photos/${id}_original.jpg';
+  static String originalRelativePath(String id) => 'photos/${id}_original.jpg';
 
   static File fileIn(Directory documents, String id) =>
       File('${documents.path}/${relativePath(id)}');
@@ -34,7 +34,7 @@ class PhotoRepository {
     await Directory('${documents.path}/photos').create(recursive: true);
     final file = await File(sourcePath).copy(fileIn(documents, id).path);
     if (originalPath != null) {
-      await File(originalPath).copy('${documents.path}/${_relativeOriginalPath(id)}');
+      await File(originalPath).copy('${documents.path}/${originalRelativePath(id)}');
     }
     final (width, height) = await _sizeOf(file);
     await _db
@@ -53,7 +53,7 @@ class PhotoRepository {
 
   /// The uncropped file behind a cover, or null if there isn't one.
   Future<File?> originalOf(String id) async {
-    final file = File('${(await _documentsDir()).path}/${_relativeOriginalPath(id)}');
+    final file = File('${(await _documentsDir()).path}/${originalRelativePath(id)}');
     return await file.exists() ? file : null;
   }
 
@@ -80,7 +80,7 @@ class PhotoRepository {
     await (_db.delete(_db.photos)..where((p) => p.id.isIn(ids))).go();
     final documents = await _documentsDir();
     for (final id in ids) {
-      for (final path in [relativePath(id), _relativeOriginalPath(id)]) {
+      for (final path in [relativePath(id), originalRelativePath(id)]) {
         final file = File('${documents.path}/$path');
         if (await file.exists()) await file.delete();
       }

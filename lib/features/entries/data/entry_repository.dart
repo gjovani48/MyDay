@@ -105,6 +105,17 @@ class EntryRepository {
     return query.map(_fromRow).watch();
   }
 
+  /// Every page that isn't deleted, oldest first (for backup files).
+  Future<List<Entry>> allLive() =>
+      (_liveEntries()..orderBy([(e) => OrderingTerm.asc(e.entryDate)])).map(_fromRow).get();
+
+  /// When each page, deleted ones included, was last changed.
+  Future<Map<String, DateTime>> updatedTimes() async {
+    final e = _db.entries;
+    final rows = await (_db.selectOnly(e)..addColumns([e.id, e.updatedAt])).get();
+    return {for (final r in rows) r.read(e.id)!: r.read(e.updatedAt)!};
+  }
+
   Future<Entry?> getEntry(String id) async {
     final row = await (_db.select(_db.entries)..where((e) => e.id.equals(id))).getSingleOrNull();
     return row == null ? null : _fromRow(row);

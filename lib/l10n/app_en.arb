@@ -234,5 +234,20 @@
   "themeLight": "Light",
   "themeDark": "Dark",
   "settingsAbout": "About MyDay",
-  "aboutBody": "A personal diary. Your pages stay on this phone."
+  "aboutBody": "A personal diary. Your pages stay on this phone.",
+  "settingsBackup": "Backup file",
+  "backupExport": "Export backup file",
+  "backupExportHelp": "All your pages and photos in one .myday file. Keep it in Files or send it to yourself.",
+  "backupImport": "Import backup file",
+  "backupImportHelp": "Add pages from a .myday file. Nothing on this phone is deleted.",
+  "backupImportTitle": "Import this backup?",
+  "backupImportBody": "{count, plural, =0{No pages} =1{1 page} other{{count} pages}} from {date}. Pages you already have stay. If a page is in both, the newer version is kept.",
+  "@backupImportBody": {"placeholders": {"count": {"type": "int"}, "date": {"type": "String"}}},
+  "backupImportConfirm": "Import",
+  "backupImported": "{added, plural, =0{} =1{Added 1 page. } other{Added {added} pages. }}{updated, plural, =0{} =1{Updated 1 page.} other{Updated {updated} pages.}}",
+  "@backupImported": {"placeholders": {"added": {"type": "int"}, "updated": {"type": "int"}}},
+  "backupImportNothingNew": "Your diary already has everything in this backup.",
+  "backupNotMyDay": "This file isn't a MyDay backup, or it's damaged.",
+  "backupExportFailed": "Couldn't make the backup. Try again.",
+  "backupImportFailed": "Couldn't import the backup. Nothing was changed."
 }

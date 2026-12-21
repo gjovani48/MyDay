@@ -1326,6 +1326,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A personal diary. Your pages stay on this phone.'**
   String get aboutBody;
+
+  /// No description provided for @settingsBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup file'**
+  String get settingsBackup;
+
+  /// No description provided for @backupExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export backup file'**
+  String get backupExport;
+
+  /// No description provided for @backupExportHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'All your pages and photos in one .myday file. Keep it in Files or send it to yourself.'**
+  String get backupExportHelp;
+
+  /// No description provided for @backupImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import backup file'**
+  String get backupImport;
+
+  /// No description provided for @backupImportHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add pages from a .myday file. Nothing on this phone is deleted.'**
+  String get backupImportHelp;
+
+  /// No description provided for @backupImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import this backup?'**
+  String get backupImportTitle;
+
+  /// No description provided for @backupImportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No pages} =1{1 page} other{{count} pages}} from {date}. Pages you already have stay. If a page is in both, the newer version is kept.'**
+  String backupImportBody(int count, String date);
+
+  /// No description provided for @backupImportConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get backupImportConfirm;
+
+  /// No description provided for @backupImported.
+  ///
+  /// In en, this message translates to:
+  /// **'{added, plural, =0{} =1{Added 1 page. } other{Added {added} pages. }}{updated, plural, =0{} =1{Updated 1 page.} other{Updated {updated} pages.}}'**
+  String backupImported(int added, int updated);
+
+  /// No description provided for @backupImportNothingNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Your diary already has everything in this backup.'**
+  String get backupImportNothingNew;
+
+  /// No description provided for @backupNotMyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'This file isn\'t a MyDay backup, or it\'s damaged.'**
+  String get backupNotMyDay;
+
+  /// No description provided for @backupExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t make the backup. Try again.'**
+  String get backupExportFailed;
+
+  /// No description provided for @backupImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t import the backup. Nothing was changed.'**
+  String get backupImportFailed;
 }
 
 class _AppLocalizationsDelegate

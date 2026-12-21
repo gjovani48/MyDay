@@ -678,4 +678,73 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutBody => 'A personal diary. Your pages stay on this phone.';
+
+  @override
+  String get settingsBackup => 'Backup file';
+
+  @override
+  String get backupExport => 'Export backup file';
+
+  @override
+  String get backupExportHelp =>
+      'All your pages and photos in one .myday file. Keep it in Files or send it to yourself.';
+
+  @override
+  String get backupImport => 'Import backup file';
+
+  @override
+  String get backupImportHelp =>
+      'Add pages from a .myday file. Nothing on this phone is deleted.';
+
+  @override
+  String get backupImportTitle => 'Import this backup?';
+
+  @override
+  String backupImportBody(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+      zero: 'No pages',
+    );
+    return '$_temp0 from $date. Pages you already have stay. If a page is in both, the newer version is kept.';
+  }
+
+  @override
+  String get backupImportConfirm => 'Import';
+
+  @override
+  String backupImported(int added, int updated) {
+    String _temp0 = intl.Intl.pluralLogic(
+      added,
+      locale: localeName,
+      other: 'Added $added pages. ',
+      one: 'Added 1 page. ',
+      zero: '',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      updated,
+      locale: localeName,
+      other: 'Updated $updated pages.',
+      one: 'Updated 1 page.',
+      zero: '',
+    );
+    return '$_temp0$_temp1';
+  }
+
+  @override
+  String get backupImportNothingNew =>
+      'Your diary already has everything in this backup.';
+
+  @override
+  String get backupNotMyDay =>
+      'This file isn\'t a MyDay backup, or it\'s damaged.';
+
+  @override
+  String get backupExportFailed => 'Couldn\'t make the backup. Try again.';
+
+  @override
+  String get backupImportFailed =>
+      'Couldn\'t import the backup. Nothing was changed.';
 }
