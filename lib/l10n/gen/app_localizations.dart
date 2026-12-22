@@ -163,17 +163,11 @@ abstract class AppLocalizations {
   /// **'This week'**
   String get thisWeek;
 
-  /// No description provided for @pageOfStory.
+  /// No description provided for @homeDateLine.
   ///
   /// In en, this message translates to:
-  /// **'Page {count} of your story'**
-  String pageOfStory(int count);
-
-  /// No description provided for @storyStartsToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Your story starts today'**
-  String get storyStartsToday;
+  /// **'{date} · Day {day}'**
+  String homeDateLine(String date, int day);
 
   /// No description provided for @tagline.
   ///
@@ -1171,29 +1165,17 @@ abstract class AppLocalizations {
   /// **'Rate {value} of 5'**
   String setRating(int value);
 
-  /// No description provided for @journalVolume.
+  /// No description provided for @pagesThisYear.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{VOL. {year} · 1 PAGE} other{VOL. {year} · {count} PAGES}}'**
-  String journalVolume(String year, int count);
+  /// **'{count, plural, =0{No pages yet this year} =1{1 page this year} other{{count} pages this year}}'**
+  String pagesThisYear(int count);
 
-  /// No description provided for @journalVolumeSemantics.
+  /// No description provided for @openMonth.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 page in your diary} other{{count} pages in your diary}}'**
-  String journalVolumeSemantics(int count);
-
-  /// No description provided for @monthRibbon.
-  ///
-  /// In en, this message translates to:
-  /// **'MONTH'**
-  String get monthRibbon;
-
-  /// No description provided for @openMonthNamed.
-  ///
-  /// In en, this message translates to:
-  /// **'Open {month} calendar'**
-  String openMonthNamed(String month);
+  /// **'Open month calendar'**
+  String get openMonth;
 
   /// No description provided for @journalNote.
   ///

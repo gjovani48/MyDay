@@ -11,10 +11,8 @@ void main() {
   testWidgets('empty diary shows the greeting and a start button', (tester) async {
     await pumpMyDay(tester);
     expect(find.text('Good morning'), findsOneWidget); // testNow is 9:30
-    expect(find.text('Day 354'), findsOneWidget);
+    expect(find.text('Sun, Dec 20 · Day 354'), findsOneWidget);
     expect(find.text('This week'), findsOneWidget);
-    expect(find.text('Your story starts today'), findsOneWidget);
-    expect(find.bySemanticsLabel('Sunday, December 20'), findsOneWidget);
     expect(find.text('Your first page is waiting'), findsOneWidget);
   });
 

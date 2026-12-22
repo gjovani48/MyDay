@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_shell.dart';
 import '../../../app/routes.dart';
-import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../app/widgets/journal_paper.dart';
 import '../../../core/utils/clock.dart';
@@ -50,62 +49,42 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
         if (isSameDay(e.entryDate, _selected)) e,
     ]..sort((a, b) => a.createdAt.compareTo(b.createdAt));
 
-    final pages = ref.watch(pageNumbersProvider).value?.length ?? 0;
+    final pagesThisYear = ref.watch(yearPageCountProvider(today.year)).value ?? 0;
 
     return Scaffold(
       body: DotGridPaper(
         child: ListView(
           padding: EdgeInsets.only(
-            top: MediaQuery.paddingOf(context).top,
+            top: MediaQuery.paddingOf(context).top + Space.sm,
             bottom: navBarInset(context),
           ),
           children: [
             Padding(
-              padding: const EdgeInsets.only(left: Space.screen, right: Space.lg),
+              padding: const EdgeInsets.only(left: Space.screen, right: Space.xs),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.only(top: Space.md),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Semantics(
-                            label: l10n.journalVolumeSemantics(pages),
-                            excludeSemantics: true,
-                            child: Text(
-                              l10n.journalVolume('${_selected.year}', pages),
-                              style: context.text.labelSmall
-                                  ?.copyWith(fontSize: 11, letterSpacing: 3)
-                                  .weight(FontWeight.w800),
-                            ),
-                          ),
-                          const SizedBox(height: Space.xs),
-                          Text(l10n.tabJournal, style: context.text.headlineSmall),
-                          const SizedBox(height: Space.xs),
-                          const ExcludeSemantics(child: _StitchLine()),
-                        ],
-                      ),
+                    child: Text(
+                      l10n.tabJournal,
+                      style: context.text.headlineSmall?.copyWith(fontSize: 28),
                     ),
                   ),
-                  Padding(
-                    padding: EdgeInsets.only(top: Space.md, right: Space.sm),
-                    child: CircleButton(
-                      icon: Icons.search_rounded,
-                      tooltip: l10n.search,
-                      onPressed: () => context.push(Routes.search),
-                    ),
+                  IconButton(
+                    icon: const Icon(Icons.search_rounded, size: 22),
+                    tooltip: l10n.search,
+                    onPressed: () => context.push(Routes.search),
                   ),
-                  DateRibbon(
-                    top: '${_selected.year}',
-                    middle: DateFormat.MMM(locale).format(_selected),
-                    bottom: l10n.monthRibbon,
-                    semanticLabel: l10n.openMonthNamed(DateFormat.MMMM(locale).format(_selected)),
-                    onTap: _openMonth,
+                  IconButton(
+                    icon: const Icon(Icons.calendar_month_outlined, size: 22),
+                    tooltip: l10n.openMonth,
+                    onPressed: _openMonth,
                   ),
                 ],
               ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+              child: SunriseCaption(l10n.pagesThisYear(pagesThisYear)),
             ),
             const SizedBox(height: Space.md),
             Padding(
@@ -171,34 +150,4 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
       ),
     );
   }
-}
-
-/// A dashed honey line under the title, like stitching.
-class _StitchLine extends StatelessWidget {
-  const _StitchLine();
-
-  @override
-  Widget build(BuildContext context) =>
-      CustomPaint(size: const Size(120, 8), painter: _StitchPainter(context.colors.honey));
-}
-
-class _StitchPainter extends CustomPainter {
-  const _StitchPainter(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round;
-    final y = size.height / 2;
-    for (var x = 2.0; x < size.width - 2; x += 11) {
-      canvas.drawLine(Offset(x, y), Offset(x + 6, y), paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_StitchPainter old) => old.color != color;
 }

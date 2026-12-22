@@ -48,6 +48,14 @@ final weekEntriesProvider = StreamProvider.autoDispose.family<List<Entry>, DateT
       .watchDays(first, DateTime(first.year, first.month, first.day + 6)),
 );
 
+/// How many pages are dated in a year.
+final yearPageCountProvider = StreamProvider.autoDispose.family<int, int>(
+  (ref, year) => ref
+      .watch(entryRepositoryProvider)
+      .watchDays(DateTime(year), DateTime(year, 12, 31))
+      .map((entries) => entries.length),
+);
+
 /// Page numbers by entry id.
 final pageNumbersProvider = StreamProvider.autoDispose<Map<String, int>>(
   (ref) => ref.watch(entryRepositoryProvider).watchPageNumbers(),

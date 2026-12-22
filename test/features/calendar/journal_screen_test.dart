@@ -62,8 +62,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Page friday'), findsOneWidget);
 
-    expect(find.textContaining('VOL. 2026 · '), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('Open December calendar'));
+    expect(find.textContaining('this year'), findsOneWidget);
+    await tester.tap(find.byTooltip('Open month calendar'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Previous month'));
     await tester.pumpAndSettle();
