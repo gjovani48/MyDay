@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -32,52 +34,52 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       body: DotGridPaper(
-        child: SafeArea(
-          bottom: false,
-          child: ListView(
-            padding: EdgeInsets.only(top: Space.sm, bottom: navBarInset(context)),
-            children: [
-              _Padded(child: _Header(now: now)),
-              const SizedBox(height: 18),
-              _Padded(
-                child: _WeekCard(
-                  now: now,
-                  week: week,
-                  written: {for (final e in thisWeek) toDayKey(e.entryDate)},
-                ),
+        child: ListView(
+          padding: EdgeInsets.only(
+            top: MediaQuery.paddingOf(context).top,
+            bottom: navBarInset(context),
+          ),
+          children: [
+            _Padded(child: _Header(now: now)),
+            const SizedBox(height: 18),
+            _Padded(
+              child: _WeekCard(
+                now: now,
+                week: week,
+                written: {for (final e in thisWeek) toDayKey(e.entryDate)},
               ),
-              const SizedBox(height: Space.lg),
-              ...switch (recent) {
-                AsyncData(value: final list) when list.isEmpty => const [_EmptyHome()],
-                AsyncData(value: final list) => [
-                  _Padded(
-                    child: _SectionTitle(
-                      l10n.recentPages,
-                      trailing: TextButton.icon(
-                        onPressed: () => context.go(Routes.journal),
-                        iconAlignment: IconAlignment.end,
-                        icon: const Icon(Icons.arrow_forward_rounded, size: 16),
-                        label: Text(l10n.seeAll, style: context.text.labelMedium),
-                      ),
+            ),
+            const SizedBox(height: Space.lg),
+            ...switch (recent) {
+              AsyncData(value: final list) when list.isEmpty => const [_EmptyHome()],
+              AsyncData(value: final list) => [
+                _Padded(
+                  child: _SectionTitle(
+                    l10n.recentPages,
+                    trailing: TextButton.icon(
+                      onPressed: () => context.go(Routes.journal),
+                      iconAlignment: IconAlignment.end,
+                      icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+                      label: Text(l10n.seeAll, style: context.text.labelMedium),
                     ),
                   ),
-                  _RecentPages(entries: list),
-                ],
-                AsyncError() => [_Padded(child: Text(l10n.loadError))],
-                _ => const <Widget>[],
-              },
-              const SizedBox(height: Space.lg),
-              _Padded(
-                child: _TodaysPages(
-                  today: now,
-                  written: [
-                    for (final e in thisWeek)
-                      if (isSameDay(e.entryDate, now)) e,
-                  ],
                 ),
+                _RecentPages(entries: list),
+              ],
+              AsyncError() => [_Padded(child: Text(l10n.loadError))],
+              _ => const <Widget>[],
+            },
+            const SizedBox(height: Space.lg),
+            _Padded(
+              child: _TodaysPages(
+                today: now,
+                written: [
+                  for (final e in thisWeek)
+                    if (isSameDay(e.entryDate, now)) e,
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -132,28 +134,41 @@ class _Header extends ConsumerWidget {
       size: 30,
     );
 
+    final locale = Localizations.localeOf(context).toString();
+    final pages = ref.watch(pageNumbersProvider).value?.length ?? 0;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            MarginNote(l10n.homeNote),
-            IconButton(
-              tooltip: l10n.tabProfile,
-              onPressed: () => context.go(Routes.profile),
-              style: IconButton.styleFrom(
-                backgroundColor: colors.charcoal,
-                foregroundColor: colors.onCharcoal,
-                fixedSize: const Size.square(kTouchTarget),
-              ),
-              icon: name.isEmpty
-                  ? const Icon(Icons.person_outline_rounded)
-                  : Text(
-                      name.characters.first.toUpperCase(),
-                      style: context.text.titleMedium?.copyWith(color: colors.onCharcoal),
-                    ),
+            DateRibbon(
+              top: DateFormat.E(locale).format(now).toUpperCase(),
+              middle: '${now.day}',
+              bottom: DateFormat.MMM(locale).format(now).toUpperCase(),
+              semanticLabel: DateFormat.MMMMEEEEd(locale).format(now),
             ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(top: Space.sm),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.dayNumber(dayOfYear(now)),
+                      style: scribbleStyle(colors.scribble, weight: FontWeight.w700),
+                    ),
+                    Text(
+                      pages == 0 ? l10n.storyStartsToday : l10n.pageOfStory(pages),
+                      style: context.text.labelSmall?.weight(FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            _SunAvatar(name: name),
           ],
         ),
         const SizedBox(height: Space.md),
@@ -182,7 +197,7 @@ class _Header extends ConsumerWidget {
   }
 }
 
-/// "Day 354", days written this week, and the sunrise arc.
+/// Days written this week, and the sunrise arc.
 class _WeekCard extends ConsumerWidget {
   const _WeekCard({required this.now, required this.week, required this.written});
 
@@ -229,7 +244,7 @@ class _WeekCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n.dayNumber(dayOfYear(now)),
+                      l10n.thisWeek,
                       style: scribbleStyle(colors.mutedInk, weight: FontWeight.w700),
                     ),
                     Semantics(
@@ -265,6 +280,71 @@ class _WeekCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The profile button: the name's first letter, or a person, in a charcoal
+/// circle under a rising sun's rays.
+class _SunAvatar extends StatelessWidget {
+  const _SunAvatar({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return SizedBox.square(
+      dimension: 58,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: ExcludeSemantics(child: CustomPaint(painter: _RaysPainter(colors.honey))),
+          ),
+          Positioned(
+            left: 5,
+            top: 8,
+            child: IconButton(
+              tooltip: context.l10n.tabProfile,
+              onPressed: () => context.go(Routes.profile),
+              style: IconButton.styleFrom(
+                backgroundColor: colors.charcoal,
+                foregroundColor: colors.onCharcoal,
+                fixedSize: const Size.square(kTouchTarget),
+                side: BorderSide(color: colors.paper, width: 3),
+              ),
+              icon: name.isEmpty
+                  ? const Icon(Icons.person_outline_rounded)
+                  : Text(
+                      name.characters.first.toUpperCase(),
+                      style: context.text.titleMedium?.copyWith(color: colors.onCharcoal),
+                    ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RaysPainter extends CustomPainter {
+  const _RaysPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, 32);
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round;
+    for (final degrees in const [-144, -117, -90, -63, -36]) {
+      final direction = Offset.fromDirection(degrees * pi / 180);
+      canvas.drawLine(center + direction * 27, center + direction * 32, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RaysPainter old) => old.color != color;
 }
 
 class _RecentPages extends ConsumerWidget {

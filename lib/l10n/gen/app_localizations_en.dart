@@ -51,7 +51,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeNote => 'One page\nat a time';
+  String get thisWeek => 'This week';
+
+  @override
+  String pageOfStory(int count) {
+    return 'Page $count of your story';
+  }
+
+  @override
+  String get storyStartsToday => 'Your story starts today';
 
   @override
   String get tagline => 'Every day deserves a page.';
@@ -577,13 +585,37 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get journalHint => 'Look back. Write forward.';
+  String journalVolume(String year, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'VOL. $year · $count PAGES',
+      one: 'VOL. $year · 1 PAGE',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String journalVolumeSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages in your diary',
+      one: '1 page in your diary',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get monthRibbon => 'MONTH';
+
+  @override
+  String openMonthNamed(String month) {
+    return 'Open $month calendar';
+  }
 
   @override
   String get journalNote => 'Good\nday :)';
-
-  @override
-  String get openMonth => 'Open month calendar';
 
   @override
   String photoCount(int count) {

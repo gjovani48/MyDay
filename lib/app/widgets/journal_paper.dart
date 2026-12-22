@@ -113,6 +113,113 @@ class _RibbonPainter extends CustomPainter {
   bool shouldRepaint(_RibbonPainter old) => old.color != color;
 }
 
+/// A wide charcoal ribbon hanging from just under the status bar (so the
+/// phone's clock stays readable), with three lines stamped on it: today's date
+/// on Home, the month on Journal.
+class DateRibbon extends StatelessWidget {
+  const DateRibbon({
+    super.key,
+    required this.top,
+    required this.middle,
+    required this.bottom,
+    required this.semanticLabel,
+    this.onTap,
+  });
+
+  static const width = 62.0;
+  static const height = 72.0;
+
+  final String top;
+  final String middle;
+  final String bottom;
+  final String semanticLabel;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final onRibbon = colors.onCharcoal;
+    final small = context.text.labelSmall
+        ?.copyWith(fontSize: 10, height: 1.2, letterSpacing: 2)
+        .weight(FontWeight.w800);
+    // Honey reads on the dark ribbon only; the dark theme's ribbon is pale.
+    final accent = Theme.of(context).brightness == Brightness.light ? colors.honey : colors.sage;
+
+    final ribbon = SizedBox(
+      width: width,
+      height: height,
+      child: CustomPaint(
+        painter: _DateRibbonPainter(colors.charcoal, onRibbon),
+        // The ribbon is a fixed size, so its words don't grow with the text
+        // size; screen readers get [semanticLabel].
+        child: MediaQuery.withNoTextScaling(
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(top, style: small?.copyWith(color: onRibbon.withValues(alpha: 0.75))),
+                  Text(
+                    middle,
+                    style: context.text.headlineSmall
+                        ?.copyWith(fontSize: 26, height: 1.05, color: onRibbon)
+                        .weight(FontWeight.w800),
+                  ),
+                  Text(bottom, style: small?.copyWith(color: accent)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    return Semantics(
+      container: true,
+      label: semanticLabel,
+      button: onTap != null,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: onTap == null
+          ? ribbon
+          : GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: ribbon),
+    );
+  }
+}
+
+class _DateRibbonPainter extends CustomPainter {
+  const _DateRibbonPainter(this.color, this.stitch);
+
+  final Color color;
+  final Color stitch;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const notch = 16.0;
+    final path = Path()
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width, size.height - notch)
+      ..lineTo(size.width / 2, size.height)
+      ..lineTo(0, size.height - notch)
+      ..close();
+    canvas.drawShadow(path, const Color(0x66243029), 8, false);
+    canvas.drawPath(path, Paint()..color = color);
+    final dash = Paint()
+      ..color = stitch.withValues(alpha: 0.18)
+      ..strokeWidth = 1;
+    for (final x in [6.0, size.width - 6]) {
+      for (var y = 0.0; y < size.height - notch - 6; y += 7) {
+        canvas.drawLine(Offset(x, y), Offset(x, y + 3), dash);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DateRibbonPainter old) => old.color != color || old.stitch != stitch;
+}
+
 /// A short handwritten note with a honey highlighter swipe. Decoration only:
 /// screen readers skip it.
 class MarginNote extends StatelessWidget {

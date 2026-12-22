@@ -157,11 +157,23 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1-day streak} other{{count}-day streak}}'**
   String streakDays(int count);
 
-  /// No description provided for @homeNote.
+  /// No description provided for @thisWeek.
   ///
   /// In en, this message translates to:
-  /// **'One page\nat a time'**
-  String get homeNote;
+  /// **'This week'**
+  String get thisWeek;
+
+  /// No description provided for @pageOfStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {count} of your story'**
+  String pageOfStory(int count);
+
+  /// No description provided for @storyStartsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Your story starts today'**
+  String get storyStartsToday;
 
   /// No description provided for @tagline.
   ///
@@ -1159,23 +1171,35 @@ abstract class AppLocalizations {
   /// **'Rate {value} of 5'**
   String setRating(int value);
 
-  /// No description provided for @journalHint.
+  /// No description provided for @journalVolume.
   ///
   /// In en, this message translates to:
-  /// **'Look back. Write forward.'**
-  String get journalHint;
+  /// **'{count, plural, =1{VOL. {year} · 1 PAGE} other{VOL. {year} · {count} PAGES}}'**
+  String journalVolume(String year, int count);
+
+  /// No description provided for @journalVolumeSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page in your diary} other{{count} pages in your diary}}'**
+  String journalVolumeSemantics(int count);
+
+  /// No description provided for @monthRibbon.
+  ///
+  /// In en, this message translates to:
+  /// **'MONTH'**
+  String get monthRibbon;
+
+  /// No description provided for @openMonthNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {month} calendar'**
+  String openMonthNamed(String month);
 
   /// No description provided for @journalNote.
   ///
   /// In en, this message translates to:
   /// **'Good\nday :)'**
   String get journalNote;
-
-  /// No description provided for @openMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'Open month calendar'**
-  String get openMonth;
 
   /// No description provided for @photoCount.
   ///
