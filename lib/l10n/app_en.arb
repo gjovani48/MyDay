@@ -299,6 +299,8 @@
   "tipGotIt": "Got it",
   "tipSkip": "Skip tips",
   "settingsPrivacy": "Privacy",
+  "crashReportsSetting": "Send crash reports",
+  "crashReportsSettingHelp": "Helps fix problems. Reports never include your pages, photos or name.",
   "appLockSetting": "App lock",
   "appLockSettingHelp": "Ask for Face ID, fingerprint or your phone's passcode to open MyDay",
   "appLockNotSetUp": "Set up a passcode on your phone first, then turn on app lock.",

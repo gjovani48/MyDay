@@ -12,7 +12,9 @@ import '../../account/presentation/account_card.dart';
 import '../../backup/presentation/backup_card.dart';
 import '../../onboarding/application/tips.dart';
 import '../application/settings_providers.dart';
+import '../../../core/firebase/firebase_ready.dart';
 import 'app_lock_tile.dart';
+import 'crash_reports_tile.dart';
 
 /// Profile and settings: name, theme, app lock, account and cloud backup,
 /// the backup file and the tutorial replay. The default page style comes
@@ -68,7 +70,19 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(height: Space.xl),
               Text(l10n.settingsPrivacy, style: context.text.titleMedium),
               const SizedBox(height: Space.md),
-              const Card(clipBehavior: Clip.antiAlias, child: AppLockTile()),
+              Card(
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: [
+                    const AppLockTile(),
+                    // Reports need Firebase; without it there's nothing to send.
+                    if (ref.watch(firebaseReadyProvider)) ...[
+                      Divider(height: 1, color: context.colors.line),
+                      const CrashReportsTile(),
+                    ],
+                  ],
+                ),
+              ),
               const SizedBox(height: Space.xl),
               Text(l10n.settingsAccount, style: context.text.titleMedium),
               const SizedBox(height: Space.md),

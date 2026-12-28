@@ -1675,6 +1675,18 @@ abstract class AppLocalizations {
   /// **'Privacy'**
   String get settingsPrivacy;
 
+  /// No description provided for @crashReportsSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Send crash reports'**
+  String get crashReportsSetting;
+
+  /// No description provided for @crashReportsSettingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Helps fix problems. Reports never include your pages, photos or name.'**
+  String get crashReportsSettingHelp;
+
   /// No description provided for @appLockSetting.
   ///
   /// In en, this message translates to:

@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
+import 'core/crash/crash_reports.dart';
 import 'core/firebase/firebase_ready.dart';
 import 'core/sync/sync_controller.dart';
 import 'features/onboarding/application/onboarding_providers.dart';
@@ -32,8 +34,14 @@ Future<void> main() async {
     firebaseReady = true;
   } catch (_) {}
 
+  final CrashReporter crashReporter = firebaseReady
+      ? CrashlyticsReporter(FirebaseCrashlytics.instance)
+      : const NoCrashReporter();
   final container = ProviderContainer(
-    overrides: [firebaseReadyProvider.overrideWithValue(firebaseReady)],
+    overrides: [
+      firebaseReadyProvider.overrideWithValue(firebaseReady),
+      crashReporterProvider.overrideWithValue(crashReporter),
+    ],
   );
   // Quick reads so the first screen is right: the tour or Home, and the
   // lock screen over it when app lock is on.
@@ -42,6 +50,11 @@ Future<void> main() async {
     container.read(firstLaunchProvider.notifier).set(true);
   }
   if (await appLockIsOn(settings)) container.read(appLockProvider.notifier).lock();
+  try {
+    await crashReporter.setEnabled(await crashReportsAreOn(settings));
+  } catch (_) {}
+  // In debug builds errors stay in the console as usual.
+  if (firebaseReady && !kDebugMode) reportErrorsTo(crashReporter);
   runApp(UncontrolledProviderScope(container: container, child: const MyDayApp()));
   container.read(startupCleanupProvider);
   // Starts cloud backup; it does nothing until someone signs in.

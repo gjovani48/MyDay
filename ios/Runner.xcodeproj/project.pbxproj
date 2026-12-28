@@ -161,6 +161,7 @@
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
+				9B89F4FB3FBFD3096FC9FDB2 /* Upload Crashlytics symbols */,
 			);
 			buildRules = (
 			);
@@ -269,6 +270,30 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
+		};
+		9B89F4FB3FBFD3096FC9FDB2 /* Upload Crashlytics symbols */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist",
+				"$(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)",
+			);
+			name = "Upload Crashlytics symbols";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Sends the debug symbols of release builds to Crashlytics, so native crash\n# reports show function names. Never sends page text.\n[ \"$CONFIGURATION\" = \"Release\" ] || exit 0\nfor dir in \"${BUILD_DIR%/Build/*}/SourcePackages\" \"$PROJECT_DIR/../build/ios/SourcePackages\"; do\n  run=\"$dir/checkouts/firebase-ios-sdk/Crashlytics/run\"\n  if [ -x \"$run\" ]; then exec \"$run\"; fi\ndone\necho \"warning: Crashlytics upload script not found; symbols not uploaded\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

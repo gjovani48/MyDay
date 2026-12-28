@@ -21,6 +21,9 @@ class SettingsRepository {
   /// 'true' when MyDay asks for Face ID, fingerprint or passcode to open.
   static const appLockKey = 'appLock';
 
+  /// 'false' stops crash reports; they're sent otherwise.
+  static const crashReportsKey = 'crashReports';
+
   Stream<String?> watch(String key) => (_db.select(
     _db.settings,
   )..where((s) => s.key.equals(key))).map((row) => row.value).watchSingleOrNull();

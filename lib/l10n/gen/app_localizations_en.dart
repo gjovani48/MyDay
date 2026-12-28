@@ -910,6 +910,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPrivacy => 'Privacy';
 
   @override
+  String get crashReportsSetting => 'Send crash reports';
+
+  @override
+  String get crashReportsSettingHelp =>
+      'Helps fix problems. Reports never include your pages, photos or name.';
+
+  @override
   String get appLockSetting => 'App lock';
 
   @override
