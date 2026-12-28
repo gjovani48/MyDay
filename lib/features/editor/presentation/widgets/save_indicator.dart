@@ -31,6 +31,8 @@ class SaveIndicator extends StatelessWidget {
           ? const SizedBox.shrink()
           : Semantics(
               key: ValueKey(status),
+              // Its own node, so it's announced apart from the date button.
+              container: true,
               liveRegion: true,
               label: label,
               excludeSemantics: true,

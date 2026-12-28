@@ -260,33 +260,42 @@ class _Header extends StatelessWidget {
           Expanded(
             child: editor == null
                 ? const SizedBox.shrink()
-                : Column(
-                    children: [
-                      Semantics(
-                        button: true,
-                        hint: l10n.changeDate,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(Radii.button),
-                          onTap: () => onPickDate(editor.entry.entryDate),
+                // The date and Saved under it are one 48 px button, so it's
+                // easy to hit.
+                : Center(
+                    child: Semantics(
+                      button: true,
+                      hint: l10n.changeDate,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(Radii.button),
+                        onTap: () => onPickDate(editor.entry.entryDate),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: kTouchTarget),
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(Space.md, Space.sm, Space.md, 2),
-                            child: Text(
-                              DateFormat.MMMEd(locale).format(editor.entry.entryDate),
-                              style: context.text.titleSmall,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                            padding: const EdgeInsets.fromLTRB(Space.md, Space.xs, Space.md, 2),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  DateFormat.MMMEd(locale).format(editor.entry.entryDate),
+                                  style: context.text.titleSmall,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                CoachMark(
+                                  showcaseKey: savedTip,
+                                  scope: TipScopes.editor,
+                                  tip: Tip.saved,
+                                  text: l10n.tipSaved,
+                                  child: SaveIndicator(status: editor.status),
+                                ),
+                              ],
                             ),
                           ),
                         ),
                       ),
-                      CoachMark(
-                        showcaseKey: savedTip,
-                        scope: TipScopes.editor,
-                        tip: Tip.saved,
-                        text: l10n.tipSaved,
-                        child: SaveIndicator(status: editor.status),
-                      ),
-                    ],
+                    ),
                   ),
           ),
           if (editor != null) ...[
@@ -389,6 +398,7 @@ class _EditorBody extends ConsumerWidget {
                           hintStyle: styles.title.copyWith(color: styles.hint.color),
                           autofocus: isNew,
                           maxLines: 3,
+                          minHeight: kTouchTarget,
                           textInputAction: TextInputAction.next,
                           onChanged: controller.setTitle,
                         ),
@@ -451,7 +461,7 @@ class _EditorBody extends ConsumerWidget {
                         context.l10n.dayNumber(dayOfYear(entry.entryDate)),
                       ].join(' · '),
                       textAlign: TextAlign.center,
-                      style: scribbleStyle(Color(style.ink).withValues(alpha: 0.75), size: 17),
+                      style: scribbleStyle(styles.faded(0.75), size: 17),
                     ),
                   ),
                 ],

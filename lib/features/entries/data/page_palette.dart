@@ -74,3 +74,33 @@ int readableInk(int ink, Iterable<int> backgrounds) {
   final dark = pageInks['ink']!, light = pageInks['cream']!;
   return worst(dark) >= worst(light) ? dark : light;
 }
+
+/// Smallest contrast for icons and other marks that carry meaning (WCAG AA).
+const minIconContrast = 3.0;
+
+/// [ink] drawn at [alpha] over [background], as an opaque colour.
+int blendInk(int ink, double alpha, int background) {
+  int channel(int shift) {
+    final f = (ink >> shift) & 0xFF, b = (background >> shift) & 0xFF;
+    return (f * alpha + b * (1 - alpha)).round();
+  }
+
+  return 0xFF000000 | channel(16) << 16 | channel(8) << 8 | channel(0);
+}
+
+/// How see-through faded ink can be: [alpha], or less see-through when that
+/// would make it hard to read on any colour in [backgrounds]. Hints, the
+/// page number and ticked items stay lighter than writing, but readable.
+double readableAlpha(
+  int ink,
+  Iterable<int> backgrounds,
+  double alpha, {
+  double minimum = minContrast,
+}) {
+  bool readable(double a) =>
+      backgrounds.every((b) => contrastRatio(blendInk(ink, a, b), b) >= minimum);
+  for (var a = alpha; a < 1; a += 0.05) {
+    if (readable(a)) return a;
+  }
+  return 1;
+}

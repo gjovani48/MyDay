@@ -196,8 +196,13 @@ class _Message extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(Space.xxl),
-    child: Text(text, style: context.text.bodySmall, textAlign: TextAlign.center),
+  // Aligned so the text takes only the room it needs, not the whole area
+  // below the filters (screen readers outline it).
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.topCenter,
+    child: Padding(
+      padding: const EdgeInsets.all(Space.xxl),
+      child: Text(text, style: context.text.bodySmall, textAlign: TextAlign.center),
+    ),
   );
 }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/theme/tokens.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../entries/data/blocks.dart';
+import '../../../entries/data/page_palette.dart';
 import '../../../entries/presentation/data_blocks.dart';
 import '../../../entries/presentation/page_photo.dart';
 import '../../../entries/presentation/page_text_styles.dart';
@@ -103,7 +104,7 @@ class BlockView extends StatelessWidget {
       children: [
         Expanded(child: content),
         _BlockMenu(
-          ink: styles.body.color!,
+          ink: styles.faded(0.6, minimum: minIconContrast),
           photo: switch (block) {
             PhotoBlock b when b.hasPhoto => b,
             _ => null,
@@ -137,6 +138,7 @@ class PageTextField extends StatefulWidget {
     this.onSubmitted,
     this.focusNode,
     this.textAlign = TextAlign.start,
+    this.minHeight,
   });
 
   final String text;
@@ -152,6 +154,10 @@ class PageTextField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
   final FocusNode? focusNode;
   final TextAlign textAlign;
+
+  /// Makes the field at least this tall, with the text centred in it, so a
+  /// one-line field is as easy to tap as the controls beside it.
+  final double? minHeight;
 
   @override
   State<PageTextField> createState() => _PageTextFieldState();
@@ -183,6 +189,7 @@ class _PageTextFieldState extends State<PageTextField> {
       autofocus: widget.autofocus,
       style: widget.style,
       textAlign: widget.textAlign,
+      textAlignVertical: widget.minHeight == null ? null : TextAlignVertical.center,
       maxLines: widget.maxLines,
       minLines: 1,
       keyboardType: widget.maxLines == 1 ? TextInputType.text : TextInputType.multiline,
@@ -200,6 +207,7 @@ class _PageTextFieldState extends State<PageTextField> {
         enabledBorder: InputBorder.none,
         focusedBorder: InputBorder.none,
         contentPadding: EdgeInsets.zero,
+        constraints: widget.minHeight == null ? null : BoxConstraints(minHeight: widget.minHeight!),
       ),
     );
   }
@@ -306,7 +314,10 @@ class _ChecklistViewState extends State<ChecklistView> {
               Checkbox(
                 value: item.checked,
                 activeColor: context.colors.sage,
-                side: BorderSide(color: ink.withValues(alpha: 0.6), width: 1.5),
+                side: BorderSide(
+                  color: widget.styles.faded(0.6, minimum: minIconContrast),
+                  width: 1.5,
+                ),
                 semanticLabel: l10n.checklistItemDone,
                 onChanged: (v) => _update([
                   for (final it in items) it.id == item.id ? it.copyWith(checked: v ?? false) : it,
@@ -318,9 +329,10 @@ class _ChecklistViewState extends State<ChecklistView> {
                   focusNode: _nodeFor(item.id),
                   autofocus: widget.autofocus && i == 0,
                   maxLines: 1,
+                  minHeight: kTouchTarget,
                   style: widget.styles.body.copyWith(
                     decoration: item.checked ? TextDecoration.lineThrough : null,
-                    color: item.checked ? ink.withValues(alpha: 0.5) : ink,
+                    color: item.checked ? widget.styles.faded(0.5) : ink,
                   ),
                   hint: l10n.editorChecklistHint,
                   hintStyle: widget.styles.hint,
@@ -333,7 +345,11 @@ class _ChecklistViewState extends State<ChecklistView> {
               ),
               IconButton(
                 tooltip: l10n.removeChecklistItem,
-                icon: Icon(Icons.close_rounded, size: 18, color: ink.withValues(alpha: 0.5)),
+                icon: Icon(
+                  Icons.close_rounded,
+                  size: 18,
+                  color: widget.styles.faded(0.5, minimum: minIconContrast),
+                ),
                 onPressed: () => _remove(i),
               ),
             ],
@@ -387,7 +403,7 @@ class RatingView extends StatelessWidget {
                     star <= block.value ? Icons.star_rounded : Icons.star_outline_rounded,
                     color: star <= block.value
                         ? context.colors.honey
-                        : styles.body.color!.withValues(alpha: 0.4),
+                        : styles.faded(0.4, minimum: minIconContrast),
                   ),
                   // Tapping the current star again clears the rating.
                   onPressed: () => onChanged(block.copyWith(value: star == block.value ? 0 : star)),
@@ -449,7 +465,12 @@ class _PhotoView extends StatelessWidget {
               text: block.caption,
               style: captionStyle,
               hint: l10n.photoCaptionHint,
-              hintStyle: captionStyle.copyWith(color: ink.withValues(alpha: 0.5)),
+              hintStyle: captionStyle.copyWith(
+                // A polaroid's caption is on its white frame.
+                color: isPolaroid
+                    ? ink.withValues(alpha: readableAlpha(ink.toARGB32(), const [0xFFFFFFFF], 0.5))
+                    : styles.faded(0.5),
+              ),
               textAlign: TextAlign.center,
               onChanged: (t) => actions.onChanged(block.copyWith(caption: t)),
             )
@@ -491,6 +512,7 @@ class _StatsView extends StatelessWidget {
         StatsLayout(
           styles: styles,
           count: items.length,
+          tilePadding: const EdgeInsets.symmetric(horizontal: 10),
           value: (i) => Semantics(
             label: items[i].label,
             child: PageTextField(
@@ -499,6 +521,7 @@ class _StatsView extends StatelessWidget {
               hint: '–',
               hintStyle: styles.figure.copyWith(color: styles.hint.color),
               maxLines: 1,
+              minHeight: kTouchTarget,
               textInputAction: TextInputAction.next,
               onChanged: (t) => _set(i, value: t),
             ),
@@ -509,6 +532,7 @@ class _StatsView extends StatelessWidget {
             hint: l10n.statLabelHint,
             hintStyle: styles.label.copyWith(color: styles.hint.color),
             maxLines: 2,
+            minHeight: kTouchTarget,
             onChanged: (t) => _set(i, label: t),
           ),
         ),
@@ -653,7 +677,7 @@ class _BlockMenu extends StatelessWidget {
     final l10n = context.l10n;
     return PopupMenuButton<String>(
       tooltip: l10n.blockOptions,
-      icon: Icon(Icons.more_vert_rounded, size: 20, color: ink.withValues(alpha: 0.6)),
+      icon: Icon(Icons.more_vert_rounded, size: 20, color: ink),
       onSelected: (value) => switch (value) {
         'crop' => onCrop(),
         'replace' => onReplace(),

@@ -14,10 +14,15 @@ class StatsLayout extends StatelessWidget {
     required this.count,
     required this.value,
     required this.label,
+    this.tilePadding = const EdgeInsets.symmetric(horizontal: 10, vertical: Space.sm),
   });
 
   final PageTextStyles styles;
   final int count;
+
+  /// Room inside each tile. The editor leaves out the top and bottom, as its
+  /// fields are tall enough to tap.
+  final EdgeInsets tilePadding;
   final Widget Function(int index) value;
   final Widget Function(int index) label;
 
@@ -39,7 +44,7 @@ class StatsLayout extends StatelessWidget {
                   for (var i = start; i < start + perRow && i < count; i++)
                     Expanded(
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: Space.sm),
+                        padding: tilePadding,
                         decoration: BoxDecoration(
                           color: ink.withValues(alpha: 0.06),
                           borderRadius: BorderRadius.circular(Radii.photo),
