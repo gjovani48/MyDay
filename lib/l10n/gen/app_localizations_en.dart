@@ -197,6 +197,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteEntryConfirmBody => 'It will be removed from your diary.';
 
   @override
+  String get pageDeleted => 'Page deleted';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
   String get cancel => 'Cancel';
 
   @override

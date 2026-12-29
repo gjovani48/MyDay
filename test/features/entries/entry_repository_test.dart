@@ -111,6 +111,35 @@ void main() {
     expect(tombstone?.deletedAt, now);
   });
 
+  test('Undo brings a deleted page back, and queues it for backup', () async {
+    await repo.saveEntry(entry(id: 'a', date: DateTime(2026, 12, 20)));
+    await repo.deleteEntry('a');
+    for (final q in await repo.queue.entries()) {
+      await repo.queue.remove([q.rowId]);
+    }
+
+    await repo.restoreEntry('a');
+
+    final page = await repo.getEntry('a');
+    expect(page?.deletedAt, isNull);
+    expect(await repo.watchAll().first, hasLength(1));
+    // Later than the deletion even within the same second, so other phones
+    // take the restored page over their tombstone.
+    expect(page!.updatedAt.difference(now), greaterThanOrEqualTo(const Duration(seconds: 1)));
+    expect((await repo.queue.entries()).map((q) => q.entryId), ['a']);
+  });
+
+  test('Undo on a page that is not deleted changes nothing', () async {
+    await repo.saveEntry(entry(id: 'a', date: DateTime(2026, 12, 20)));
+    final before = await repo.getEntry('a');
+
+    await repo.restoreEntry('a');
+    await repo.restoreEntry('missing');
+
+    expect((await repo.getEntry('a'))?.updatedAt, before?.updatedAt);
+    expect(await repo.getEntry('missing'), isNull);
+  });
+
   test('tombstones older than 30 days are purged', () async {
     await repo.saveEntry(entry(id: 'old', date: DateTime(2026, 10, 1)));
     await repo.saveEntry(entry(id: 'recent', date: DateTime(2026, 12, 1)));

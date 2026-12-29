@@ -78,6 +78,9 @@ class EditorController extends AsyncNotifier<EditorState> {
   /// Whether the entry has a row in the database.
   bool _persisted = false;
 
+  /// Deleted with [delete]: its photos are kept for Undo.
+  bool _deleted = false;
+
   /// What a new page looked like before the user touched it, so a template
   /// page with nothing written on it isn't saved.
   String? _untouched;
@@ -272,9 +275,11 @@ class EditorController extends AsyncNotifier<EditorState> {
         await _repository.deleteEntry(entry.id);
         _persisted = false;
       }
-      // Clear out replaced and removed photos, unless the save failed: the
-      // version in the database may still need them.
-      if (entry != null && _unsaved == null) {
+      // Clear out replaced and removed photos, unless the save failed (the
+      // version in the database may still need them) or the page was
+      // deleted (Undo brings it back with its photos; they go when the page
+      // is purged after 30 days).
+      if (entry != null && _unsaved == null && !_deleted) {
         await _photos.deleteUnused(entry.id, _persisted ? entry.photoIds : const {});
       }
     } finally {
@@ -290,6 +295,7 @@ class EditorController extends AsyncNotifier<EditorState> {
     if (entry != null && _persisted) {
       await _repository.deleteEntry(entry.id);
       _persisted = false;
+      _deleted = true;
     }
   }
 

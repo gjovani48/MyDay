@@ -280,6 +280,23 @@ void main() {
       expect(storedFiles(), isEmpty);
     });
 
+    test('stay with a deleted page, so Undo brings it back whole', () async {
+      final editor = await openEditor();
+      final path = writeTestPhoto(documents, 'a.png');
+      await editor.addPhotos([(path: path, original: path)]);
+      await editor.save();
+      final photo = stateOf().entry.blocks.whereType<PhotoBlock>().single;
+
+      await editor.delete();
+      await editor.close();
+      expect(storedFiles(), ['${photo.photoId}.jpg']);
+
+      await repo.restoreEntry('entry-1');
+      final page = await repo.getEntry('entry-1');
+      expect(page?.deletedAt, isNull);
+      expect(page?.blocks.whereType<PhotoBlock>().single.photoId, photo.photoId);
+    });
+
     test('captions are searchable and copied to the photo', () async {
       final editor = await openEditor();
       final path = writeTestPhoto(documents, 'a.png');

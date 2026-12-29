@@ -173,8 +173,27 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       ),
     );
     if (ok != true || !mounted) return;
+    // The message is shown on the screen below, after this one closes.
+    final messenger = ScaffoldMessenger.of(context);
+    final repository = ref.read(entryRepositoryProvider);
+    // With VoiceOver or TalkBack on it stays until closed, so there's time to
+    // reach Undo; otherwise it goes after 6 s.
+    final screenReader = MediaQuery.accessibleNavigationOf(context);
+    final id = widget.args.id;
     await _controller.delete();
-    if (mounted) Navigator.of(context).pop();
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l10n.pageDeleted),
+          duration: const Duration(seconds: 6),
+          persist: screenReader,
+          showCloseIcon: screenReader,
+          action: SnackBarAction(label: l10n.undo, onPressed: () => repository.restoreEntry(id)),
+        ),
+      );
   }
 
   @override

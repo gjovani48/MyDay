@@ -147,6 +147,25 @@ class EntryRepository {
     await queue.addEntry(id);
   });
 
+  /// Brings back a page removed with [deleteEntry] (Undo), and queues it so
+  /// the cloud gets it back too. Its time is set after the deletion's, so
+  /// every phone takes the restored page over the deleted one.
+  Future<void> restoreEntry(String id) => _db.transaction(() async {
+    final row = await (_db.select(_db.entries)..where((e) => e.id.equals(id))).getSingleOrNull();
+    final deletedAt = row?.deletedAt;
+    if (deletedAt == null) return;
+    final now = _clock();
+    // Times are compared to the second, so be at least a second later.
+    final later = deletedAt.add(const Duration(seconds: 1));
+    await (_db.update(_db.entries)..where((e) => e.id.equals(id))).write(
+      EntriesCompanion(
+        deletedAt: const Value(null),
+        updatedAt: Value(now.isBefore(later) ? later : now),
+      ),
+    );
+    await queue.addEntry(id);
+  });
+
   /// Keeps the cloud's copy of each page where it is newer than this phone's
   /// (compared to the second, as the database stores times). Pages the cloud
   /// already has at least as new leave the backup queue. Nothing is queued,

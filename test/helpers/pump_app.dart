@@ -54,6 +54,9 @@ Future<T> readDb<T>(WidgetTester tester, Future<T> Function() read) async =>
 Future<void> openBlankPage(WidgetTester tester) async {
   await tester.tap(find.bySemanticsLabel('New page'));
   await tester.pumpAndSettle();
+  // On a small phone with large text it can be below the fold.
+  await tester.ensureVisible(find.bySemanticsLabel('Blank page'));
+  await tester.pumpAndSettle();
   await tester.tap(find.bySemanticsLabel('Blank page'));
   await tester.pumpAndSettle();
 }

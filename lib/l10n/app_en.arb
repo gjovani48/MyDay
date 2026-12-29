@@ -69,6 +69,8 @@
   "deleteEntry": "Delete page",
   "deleteEntryConfirmTitle": "Delete this page?",
   "deleteEntryConfirmBody": "It will be removed from your diary.",
+  "pageDeleted": "Page deleted",
+  "undo": "Undo",
   "cancel": "Cancel",
   "delete": "Delete",
 

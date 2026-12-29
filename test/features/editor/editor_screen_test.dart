@@ -100,4 +100,50 @@ void main() {
     // Dark ink can't be read on a dark page, so it switched by itself.
     expect(entry.style.ink, pageInks['cream']);
   });
+
+  testWidgets('deleting a page offers Undo, which brings it back', (tester) async {
+    final db = await pumpMyDay(tester);
+    final repo = EntryRepository(db);
+    await openBlankPage(tester);
+    await tester.enterText(find.widgetWithText(TextField, 'Title'), 'Rainy walk');
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('More options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete page'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+    await tester.pumpAndSettle();
+
+    // Back on Home: the page is gone, and the message offers Undo.
+    expect(find.text('Page deleted'), findsOneWidget);
+    expect(await readDb(tester, () => repo.watchAll().first), isEmpty);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    final pages = await readDb(tester, () => repo.watchAll().first);
+    expect(pages.single.title, 'Rainy walk');
+    await tester.pumpAndSettle();
+    expect(find.text('Rainy walk'), findsWidgets);
+  });
+
+  testWidgets('the Undo message goes away by itself', (tester) async {
+    await pumpMyDay(tester);
+    await openBlankPage(tester);
+    await tester.enterText(find.widgetWithText(TextField, 'Title'), 'Short-lived');
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('More options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete page'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Page deleted'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 7));
+    await tester.pumpAndSettle();
+    expect(find.text('Page deleted'), findsNothing);
+  });
 }

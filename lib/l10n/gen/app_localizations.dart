@@ -421,6 +421,18 @@ abstract class AppLocalizations {
   /// **'It will be removed from your diary.'**
   String get deleteEntryConfirmBody;
 
+  /// No description provided for @pageDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Page deleted'**
+  String get pageDeleted;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
   /// No description provided for @cancel.
   ///
   /// In en, this message translates to:
