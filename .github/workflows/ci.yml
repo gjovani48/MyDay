@@ -1,0 +1,73 @@
+# Checks every push to main and every pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A newer push to the same branch cancels the run still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: Analyze and test the app
+    # macOS, because the picture (golden) tests are drawn on a Mac and
+    # differ by a few pixels elsewhere.
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.2
+          channel: stable
+          cache: true
+
+      # The real Firebase settings are kept out of the repo. Tests never
+      # start Firebase, so the example file is enough to build them.
+      - name: Use the example Firebase settings
+        run: cp lib/firebase_options.dart.example lib/firebase_options.dart
+
+      - run: flutter pub get
+
+      - name: Check the generated translations are up to date
+        run: |
+          flutter gen-l10n
+          git diff --exit-code lib/l10n/gen
+
+      - run: flutter analyze
+
+      - run: flutter test
+
+  rules:
+    name: Test the Firebase security rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: firebase
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: firebase/package-lock.json
+
+      # The Firebase emulators need Java 21 or newer.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - run: npm ci
+
+      - run: npm test
