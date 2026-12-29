@@ -56,6 +56,32 @@ class FirestoreCloudStore implements CloudStore {
         'lastBackupAt': FieldValue.serverTimestamp(),
       })
       .timeout(_timeout);
+
+  @override
+  Future<void> deleteAll(String uid) async {
+    final user = _firestore.collection('users').doc(uid);
+    // Photo files will live in Cloud Storage once photo backup is built;
+    // they must be deleted here too.
+    for (final name in ['entries', 'photos']) {
+      while (true) {
+        final batch = await user
+            .collection(name)
+            .limit(_deleteBatchSize)
+            .get(const GetOptions(source: Source.server))
+            .timeout(_timeout);
+        if (batch.docs.isEmpty) break;
+        final deletes = _firestore.batch();
+        for (final doc in batch.docs) {
+          deletes.delete(doc.reference);
+        }
+        await deletes.commit().timeout(_timeout);
+      }
+    }
+    await user.delete().timeout(_timeout);
+  }
+
+  /// Documents per delete batch (Firestore allows 500 writes a batch).
+  static const _deleteBatchSize = 400;
 }
 
 const _times = ['createdAt', 'updatedAt', 'deletedAt'];

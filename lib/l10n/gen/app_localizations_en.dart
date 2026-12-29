@@ -840,6 +840,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your pages stay on this phone. Cloud backup stops until you sign in again.';
 
   @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountBody =>
+      'This deletes your MyDay account and the backup of your pages in the cloud. It can\'t be undone.\n\nThe pages on this phone stay here, and MyDay keeps working without an account. Google will ask you to confirm it\'s you.';
+
+  @override
+  String get deletingAccount => 'Deleting your account…';
+
+  @override
+  String get accountDeleted =>
+      'Your account is deleted. Your pages are still on this phone.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Couldn\'t delete your account. Check your connection and try again.';
+
+  @override
+  String get deleteAccountWrongAccount =>
+      'That\'s a different Google account. Nothing was deleted. Try again with the account you signed in with.';
+
+  @override
   String get tourSkip => 'Skip';
 
   @override

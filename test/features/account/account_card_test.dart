@@ -1,8 +1,11 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:myday/core/database/app_database.dart';
 import 'package:myday/core/sync/sync_controller.dart';
 import 'package:myday/features/account/application/account_providers.dart';
+import 'package:myday/features/account/data/auth_service.dart';
+import 'package:myday/features/account/presentation/account_card.dart';
 import 'package:myday/features/entries/data/blocks.dart';
 import 'package:myday/features/entries/data/entry.dart';
 import 'package:myday/features/entries/data/entry_repository.dart';
@@ -157,5 +160,112 @@ void main() {
       find.widgetWithText(SwitchListTile, 'Automatic backup'),
     );
     expect(tile.value, isFalse);
+  });
+
+  group('delete account', () {
+    /// Signed in with a backed-up page, then Delete account and its
+    /// confirmation tapped.
+    Future<AppDatabase> deleteAccount(WidgetTester tester, {bool confirm = true}) async {
+      auth.current = jov;
+      final db = await openProfile(tester, pages: [page]);
+      expect(cloud.count(jov.uid), 1);
+
+      await tester.ensureVisible(find.text('Delete account'));
+      await tester.tap(find.text('Delete account'));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete your account?'), findsOneWidget);
+      await tester.tap(
+        confirm ? find.widgetWithText(FilledButton, 'Delete account') : find.text('Cancel'),
+      );
+      await tester.pumpAndSettle();
+      return db;
+    }
+
+    testWidgets('deletes the cloud backup and the account, and keeps the pages', (tester) async {
+      final db = await deleteAccount(tester);
+
+      expect(cloud.count(jov.uid), 0);
+      expect(cloud.profiles, isEmpty);
+      expect(auth.deletedAccounts, [jov.uid]);
+      expect(
+        find.text('Your account is deleted. Your pages are still on this phone.'),
+        findsOneWidget,
+      );
+      expect(find.text('Back up to the cloud'), findsOneWidget);
+      expect(await tester.runAsync(() => EntryRepository(db).allLive()), hasLength(1));
+      expect(await tester.runAsync(() => db.select(db.profile).get()), isEmpty);
+      expect(find.text('Deleting your account…'), findsNothing);
+    });
+
+    testWidgets('Cancel deletes nothing', (tester) async {
+      await deleteAccount(tester, confirm: false);
+
+      expect(cloud.count(jov.uid), 1);
+      expect(auth.deletedAccounts, isEmpty);
+      expect(find.text('Jov Garcia'), findsOneWidget);
+    });
+
+    testWidgets('backing out of Google deletes nothing', (tester) async {
+      auth.identity = IdentityCheck.cancelled;
+      await deleteAccount(tester);
+
+      expect(cloud.count(jov.uid), 1);
+      expect(cloud.requests, isNot(contains('delete all')));
+      expect(auth.deletedAccounts, isEmpty);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(find.text('Deleting your account…'), findsNothing);
+    });
+
+    testWidgets('confirming with another Google account deletes nothing', (tester) async {
+      auth.identity = IdentityCheck.wrongAccount;
+      await deleteAccount(tester);
+
+      expect(cloud.count(jov.uid), 1);
+      expect(auth.deletedAccounts, isEmpty);
+      expect(find.textContaining("That's a different Google account."), findsOneWidget);
+    });
+
+    testWidgets('without a connection it says so, and stays signed in', (tester) async {
+      auth.current = jov;
+      await openProfile(tester, pages: [page]);
+      cloud.failNext = Exception('offline');
+
+      await tester.ensureVisible(find.text('Delete account'));
+      await tester.tap(find.text('Delete account'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete account'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text("Couldn't delete your account. Check your connection and try again."),
+        findsOneWidget,
+      );
+      expect(auth.deletedAccounts, isEmpty);
+      expect(cloud.count(jov.uid), 1);
+      expect(find.text('Jov Garcia'), findsOneWidget);
+    });
+
+    testWidgets('no page is backed up while the account is being deleted', (tester) async {
+      auth.current = jov;
+      final db = await openProfile(tester, pages: [page]);
+      auth.whileDeleting = () async {
+        // An edit and a tap on Back up now, mid-way.
+        await EntryRepository(db).saveEntry(page.copyWith(title: 'Edited'));
+        final container = ProviderScope.containerOf(tester.element(find.byType(AccountCard)));
+        await container.read(syncControllerProvider.notifier).backUpNow();
+      };
+      final puts = cloud.requests.where((r) => r.startsWith('put')).length;
+
+      await tester.ensureVisible(find.text('Delete account'));
+      await tester.tap(find.text('Delete account'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete account'));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 10));
+
+      expect(cloud.requests.where((r) => r.startsWith('put')).length, puts);
+      expect(cloud.count(jov.uid), 0);
+    });
   });
 }

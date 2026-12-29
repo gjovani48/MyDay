@@ -79,4 +79,12 @@ class FakeCloudStore implements CloudStore {
     _maybeFail();
     profiles[account.uid] = account;
   }
+
+  @override
+  Future<void> deleteAll(String uid) async {
+    requests.add('delete all');
+    _maybeFail();
+    _docs.remove(uid);
+    profiles.remove(uid);
+  }
 }

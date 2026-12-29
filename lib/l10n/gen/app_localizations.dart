@@ -1549,6 +1549,48 @@ abstract class AppLocalizations {
   /// **'Your pages stay on this phone. Cloud backup stops until you sign in again.'**
   String get signOutBody;
 
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes your MyDay account and the backup of your pages in the cloud. It can\'t be undone.\n\nThe pages on this phone stay here, and MyDay keeps working without an account. Google will ask you to confirm it\'s you.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deletingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your account…'**
+  String get deletingAccount;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is deleted. Your pages are still on this phone.'**
+  String get accountDeleted;
+
+  /// No description provided for @deleteAccountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete your account. Check your connection and try again.'**
+  String get deleteAccountFailed;
+
+  /// No description provided for @deleteAccountWrongAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s a different Google account. Nothing was deleted. Try again with the account you signed in with.'**
+  String get deleteAccountWrongAccount;
+
   /// No description provided for @tourSkip.
   ///
   /// In en, this message translates to:

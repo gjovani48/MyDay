@@ -64,6 +64,8 @@ class SyncController extends Notifier<SyncPhase> {
   var _failures = 0;
   var _running = false;
   var _again = false;
+  var _paused = false;
+  Completer<void>? _runDone;
 
   /// Serialises account changes so a quick sign-out and in can't overlap.
   Future<void> _accountWork = Future.value();
@@ -139,12 +141,13 @@ class SyncController extends Notifier<SyncPhase> {
   Future<void> backUpNow() async {
     final sync = ref.read(syncServiceProvider);
     final account = _account;
-    if (sync == null || account == null) return;
+    if (sync == null || account == null || _paused) return;
     if (_running) {
       _again = true;
       return;
     }
     _running = true;
+    _runDone = Completer<void>();
     _editTimer?.cancel();
     _retryTimer?.cancel();
     state = SyncPhase.running;
@@ -164,10 +167,27 @@ class SyncController extends Notifier<SyncPhase> {
       }
     } finally {
       _running = false;
+      _runDone?.complete();
     }
     if (ok && _again) {
       _again = false;
       await backUpNow();
+    }
+  }
+
+  /// Runs [work] with backups stopped, once any backup on its way has
+  /// finished, so nothing is uploaded while the cloud copy is deleted.
+  Future<T> withBackupsPaused<T>(Future<T> Function() work) async {
+    _paused = true;
+    _editTimer?.cancel();
+    _retryTimer?.cancel();
+    try {
+      while (_running) {
+        await _runDone?.future;
+      }
+      return await work();
+    } finally {
+      _paused = false;
     }
   }
 }

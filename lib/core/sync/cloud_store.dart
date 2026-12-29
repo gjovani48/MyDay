@@ -40,4 +40,7 @@ abstract class CloudStore {
 
   /// Saves the person's name and provider and marks a backup as done now.
   Future<void> putProfile(Account account);
+
+  /// Deletes everything kept for [uid]: pages, photo details and profile.
+  Future<void> deleteAll(String uid);
 }

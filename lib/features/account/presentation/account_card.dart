@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -8,6 +10,7 @@ import '../../../app/theme/tokens.dart';
 import '../../../core/sync/sync_controller.dart';
 import '../../../l10n/l10n.dart';
 import '../application/account_providers.dart';
+import '../application/delete_account.dart';
 import '../data/auth_service.dart';
 
 /// Sign in, or the account with its cloud backup, on the Profile screen.
@@ -67,6 +70,66 @@ class _SignedIn extends ConsumerWidget {
       ),
     );
     if (confirmed == true) await ref.read(authServiceProvider).signOut();
+  }
+
+  Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final alert = context.colors.alert;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.deleteAccountTitle),
+        content: Text(l10n.deleteAccountBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: alert,
+              foregroundColor: context.colors.onCharcoal,
+            ),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.deleteAccount),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    // This card disappears once the account is gone, so hold on to what's
+    // needed afterwards.
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context, rootNavigator: true);
+    unawaited(
+      showDialog<void>(
+        context: context,
+        useRootNavigator: true,
+        barrierDismissible: false,
+        builder: (context) => PopScope(
+          canPop: false,
+          child: AlertDialog(
+            content: Row(
+              children: [
+                const SizedBox.square(
+                  dimension: 24,
+                  child: CircularProgressIndicator(strokeWidth: 2.5),
+                ),
+                const SizedBox(width: Space.lg),
+                Expanded(child: Text(l10n.deletingAccount)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final result = await ref.read(deleteAccountProvider)();
+    navigator.pop();
+    final message = switch (result) {
+      DeleteAccountResult.deleted => l10n.accountDeleted,
+      DeleteAccountResult.wrongAccount => l10n.deleteAccountWrongAccount,
+      DeleteAccountResult.failed => l10n.deleteAccountFailed,
+      DeleteAccountResult.cancelled => null,
+    };
+    if (message != null) messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -129,6 +192,15 @@ class _SignedIn extends ConsumerWidget {
             leading: const Icon(Icons.logout_rounded),
             title: Text(l10n.signOut),
             onTap: () => _signOut(context, ref),
+          ),
+          Divider(height: 1, color: context.colors.line),
+          ListTile(
+            minTileHeight: 56,
+            iconColor: context.colors.alert,
+            textColor: context.colors.alert,
+            leading: const Icon(Icons.delete_outline_rounded),
+            title: Text(l10n.deleteAccount),
+            onTap: () => _deleteAccount(context, ref),
           ),
         ],
       ),

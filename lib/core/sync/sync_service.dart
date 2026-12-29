@@ -53,6 +53,13 @@ class SyncService {
   /// After signing out. The pages stay on the phone.
   Future<void> signedOut() => _profile.clear();
 
+  /// After the account was deleted: forgets it and how far its backup got.
+  /// The pages stay on the phone.
+  Future<void> accountDeleted(String uid) async {
+    await _profile.clear();
+    await _settings.remove(_cursorKey(uid));
+  }
+
   /// Downloads, then uploads. Throws if the cloud can't be reached; the
   /// caller tries again later. Pages already sent stay sent.
   Future<SyncResult> run(Account account) async {

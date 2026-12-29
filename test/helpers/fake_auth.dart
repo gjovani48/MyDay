@@ -13,6 +13,13 @@ class FakeAuth implements AuthService {
   /// Who signs in next; null acts like backing out of Google's sheet.
   Account? next = jov;
   Object? error;
+
+  /// How Google's "confirm it's you" check goes.
+  IdentityCheck identity = IdentityCheck.confirmed;
+  final deletedAccounts = <String>[];
+
+  /// Called during [deleteAccount], to act while it's on its way.
+  Future<void> Function()? whileDeleting;
   final _changes = StreamController<Account?>.broadcast();
 
   @override
@@ -32,6 +39,20 @@ class FakeAuth implements AuthService {
 
   @override
   Future<void> signOut() async {
+    current = null;
+    _changes.add(null);
+  }
+
+  @override
+  Future<IdentityCheck> confirmIdentity() async {
+    if (current == null) throw StateError('Not signed in');
+    return identity;
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    await whileDeleting?.call();
+    deletedAccounts.add(current!.uid);
     current = null;
     _changes.add(null);
   }
