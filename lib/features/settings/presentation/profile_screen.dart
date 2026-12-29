@@ -10,6 +10,7 @@ import '../../../app/widgets/sunrise.dart';
 import '../../../l10n/l10n.dart';
 import '../../account/presentation/account_card.dart';
 import '../../backup/presentation/backup_card.dart';
+import '../../entries/application/default_style.dart';
 import '../../onboarding/application/tips.dart';
 import '../application/settings_providers.dart';
 import '../../../core/firebase/firebase_ready.dart';
@@ -67,6 +68,27 @@ class ProfileScreen extends ConsumerWidget {
                   textStyle: context.text.labelMedium,
                 ),
               ),
+              // Only once a default style was saved from a page.
+              if (ref.watch(savedDefaultStyleProvider).value != null) ...[
+                const SizedBox(height: Space.md),
+                Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    minTileHeight: 64,
+                    leading: const Icon(Icons.format_paint_outlined),
+                    title: Text(l10n.defaultStyleSetting),
+                    subtitle: Text(l10n.defaultStyleSettingHelp),
+                    trailing: TextButton(
+                      onPressed: () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        await resetDefaultStyle(ref.read(settingsRepositoryProvider));
+                        messenger.showSnackBar(SnackBar(content: Text(l10n.defaultStyleWasReset)));
+                      },
+                      child: Text(l10n.defaultStyleReset),
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: Space.xl),
               Text(l10n.settingsPrivacy, style: context.text.titleMedium),
               const SizedBox(height: Space.md),

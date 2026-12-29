@@ -238,6 +238,26 @@ class EntryStyle {
     _ => ink,
   };
 
+  /// The parts of this style that suit any page, for "Save as my default
+  /// style": font, size, ink, background and cover frame. A designed
+  /// template's title font, accent, centring and artwork stay with it, and a
+  /// background photo belongs to its own page, so those fall back to lined
+  /// paper (with the ink made readable on it).
+  EntryStyle asDefault() {
+    final plain = EntryStyle(
+      font: font,
+      fontSize: fontSize,
+      ink: ink,
+      background: background,
+      coverStyle: coverStyle,
+    );
+    return switch (background.kind) {
+      BackgroundKind.photo ||
+      BackgroundKind.design => plain.withBackground(const PageBackground.paper('lined')),
+      _ => plain,
+    };
+  }
+
   Map<String, dynamic> toJson() => {
     ...extra,
     'font': font,

@@ -5,12 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/clock.dart';
 import '../../../core/utils/ids.dart';
+import '../../entries/application/default_style.dart';
 import '../../entries/application/entries_providers.dart';
 import '../../entries/data/blocks.dart';
 import '../../entries/data/entry.dart';
 import '../../entries/data/entry_repository.dart';
 import '../../entries/data/entry_style.dart';
 import '../../entries/data/photo_repository.dart';
+import '../../settings/application/settings_providers.dart';
 import '../../templates/application/template_providers.dart';
 import '../data/photo_picker.dart';
 
@@ -108,7 +110,11 @@ class EditorController extends AsyncNotifier<EditorState> {
               .firstOrNull;
     final entry =
         template?.createEntry(id: args.id, date: date, now: _now()) ??
-        Entry.blank(id: args.id, date: date, now: _now());
+        Entry.blank(
+          id: args.id,
+          date: date,
+          now: _now(),
+        ).copyWith(style: await readDefaultStyle(ref.read(settingsRepositoryProvider)));
     _untouched = _contentOf(entry);
     return EditorState(entry: entry, status: SaveStatus.idle);
   }

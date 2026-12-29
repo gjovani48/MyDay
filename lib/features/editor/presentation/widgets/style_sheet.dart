@@ -4,12 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/theme/page_fonts.dart';
 import '../../../../app/theme/tokens.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../entries/application/default_style.dart';
 import '../../../entries/data/blocks.dart';
 import '../../../entries/data/entry_style.dart';
 import '../../../entries/data/page_designs.dart';
 import '../../../entries/data/page_palette.dart';
 import '../../../entries/presentation/page_background.dart';
 import '../../../entries/presentation/page_photo.dart';
+import '../../../settings/application/settings_providers.dart';
 import '../../../templates/application/template_providers.dart';
 import '../../application/editor_controller.dart';
 import '../../data/photo_picker.dart';
@@ -84,6 +86,44 @@ class _StyleSheet extends ConsumerWidget {
 
 const _tabPadding = EdgeInsets.fromLTRB(Space.screen, Space.lg, Space.screen, Space.xxl);
 
+/// "Save as my default style": new blank pages start with this page's font,
+/// size, ink, background and cover frame. Says so once they do.
+class _DefaultStyleButton extends ConsumerWidget {
+  const _DefaultStyleButton(this.args);
+
+  final EditorArgs args;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final style = ref.watch(editorControllerProvider(args)).requireValue.entry.style;
+    final saved = ref.watch(savedDefaultStyleProvider).value ?? const EntryStyle();
+    final isDefault = defaultStyleJson(style) == defaultStyleJson(saved);
+    return Padding(
+      padding: const EdgeInsets.only(top: Space.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Divider(height: 1, color: context.colors.line),
+          const SizedBox(height: Space.lg),
+          Semantics(
+            liveRegion: true,
+            child: OutlinedButton.icon(
+              icon: Icon(isDefault ? Icons.check_rounded : Icons.bookmark_add_outlined, size: 18),
+              label: Text(isDefault ? l10n.isDefaultStyle : l10n.saveDefaultStyle),
+              onPressed: isDefault
+                  ? null
+                  : () => saveDefaultStyle(ref.read(settingsRepositoryProvider), style),
+            ),
+          ),
+          const SizedBox(height: Space.sm),
+          Text(l10n.saveDefaultStyleHelp, style: context.text.bodySmall),
+        ],
+      ),
+    );
+  }
+}
+
 class _Label extends StatelessWidget {
   const _Label(this.text);
 
@@ -151,6 +191,7 @@ class _FontTab extends ConsumerWidget {
         ),
         const SizedBox(height: Space.sm),
         Text(l10n.inkHelp, style: context.text.bodySmall),
+        _DefaultStyleButton(args),
       ],
     );
   }
@@ -225,6 +266,7 @@ class _BackgroundTab extends ConsumerWidget {
             }),
           ),
         ),
+        _DefaultStyleButton(args),
       ],
     );
   }
@@ -305,6 +347,7 @@ class _CoverTab extends ConsumerWidget {
           onCamera: () =>
               runPhotoAction(context, () async => cropAndSet(await picker.pickOne(camera: true))),
         ),
+        _DefaultStyleButton(args),
       ],
     );
   }

@@ -344,6 +344,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inkColor => 'Ink colour';
 
   @override
+  String get saveDefaultStyle => 'Save as my default style';
+
+  @override
+  String get isDefaultStyle => 'This is your default style';
+
+  @override
+  String get saveDefaultStyleHelp =>
+      'New blank pages start with this font, size, ink, background and cover frame. Templates keep their own look.';
+
+  @override
+  String get defaultStyleSetting => 'Default page style';
+
+  @override
+  String get defaultStyleSettingHelp =>
+      'New blank pages use the style you saved.';
+
+  @override
+  String get defaultStyleReset => 'Reset';
+
+  @override
+  String get defaultStyleWasReset => 'Blank pages use MyDay\'s style again.';
+
+  @override
   String get inkHelp =>
       'Only inks that are easy to read on this background are shown.';
 

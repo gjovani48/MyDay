@@ -709,6 +709,48 @@ abstract class AppLocalizations {
   /// **'Ink colour'**
   String get inkColor;
 
+  /// No description provided for @saveDefaultStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as my default style'**
+  String get saveDefaultStyle;
+
+  /// No description provided for @isDefaultStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your default style'**
+  String get isDefaultStyle;
+
+  /// No description provided for @saveDefaultStyleHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'New blank pages start with this font, size, ink, background and cover frame. Templates keep their own look.'**
+  String get saveDefaultStyleHelp;
+
+  /// No description provided for @defaultStyleSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Default page style'**
+  String get defaultStyleSetting;
+
+  /// No description provided for @defaultStyleSettingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'New blank pages use the style you saved.'**
+  String get defaultStyleSettingHelp;
+
+  /// No description provided for @defaultStyleReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get defaultStyleReset;
+
+  /// No description provided for @defaultStyleWasReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Blank pages use MyDay\'s style again.'**
+  String get defaultStyleWasReset;
+
   /// No description provided for @inkHelp.
   ///
   /// In en, this message translates to:

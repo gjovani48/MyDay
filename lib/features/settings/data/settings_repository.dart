@@ -21,6 +21,10 @@ class SettingsRepository {
   /// 'true' when MyDay asks for Face ID, fingerprint or passcode to open.
   static const appLockKey = 'appLock';
 
+  /// The style new blank pages start with, as `EntryStyle` JSON. MyDay's
+  /// own style when not set.
+  static const defaultStyleKey = 'defaultStyle';
+
   /// 'false' stops crash reports; they're sent otherwise.
   static const crashReportsKey = 'crashReports';
 
