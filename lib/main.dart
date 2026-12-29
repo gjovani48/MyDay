@@ -8,13 +8,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
+import 'app/startup.dart';
 import 'core/crash/crash_reports.dart';
 import 'core/firebase/firebase_ready.dart';
-import 'core/sync/sync_controller.dart';
-import 'features/onboarding/application/onboarding_providers.dart';
-import 'features/settings/application/app_lock.dart';
-import 'features/settings/application/settings_providers.dart';
-import 'features/entries/application/entries_providers.dart';
 import 'firebase_options.dart';
 
 Future<void> main() async {
@@ -43,22 +39,11 @@ Future<void> main() async {
       crashReporterProvider.overrideWithValue(crashReporter),
     ],
   );
-  // Quick reads so the first screen is right: the tour or Home, and the
-  // lock screen over it when app lock is on.
-  final settings = container.read(settingsRepositoryProvider);
-  if (await needsWelcomeTour(settings)) {
-    container.read(firstLaunchProvider.notifier).set(true);
-  }
-  if (await appLockIsOn(settings)) container.read(appLockProvider.notifier).lock();
-  try {
-    await crashReporter.setEnabled(await crashReportsAreOn(settings));
-  } catch (_) {}
+  await prepareFirstScreen(container);
   // In debug builds errors stay in the console as usual.
   if (firebaseReady && !kDebugMode) reportErrorsTo(crashReporter);
   runApp(UncontrolledProviderScope(container: container, child: const MyDayApp()));
-  container.read(startupCleanupProvider);
-  // Starts cloud backup; it does nothing until someone signs in.
-  container.read(syncControllerProvider);
+  startBackgroundWork(container);
 }
 
 /// Shows the font licences in Settings > About MyDay > View licenses.

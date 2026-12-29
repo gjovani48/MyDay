@@ -132,8 +132,12 @@ class SyncController extends Notifier<SyncPhase> {
   }
 
   Future<void> _runIfAuto() async {
-    final auto = await ref.read(autoBackupProvider.future);
-    if (auto) await backUpNow();
+    // Read from the database, not autoBackupProvider: a stream provider that
+    // no screen is watching is paused, and waiting on it never ends.
+    final setting = await ref
+        .read(settingsRepositoryProvider)
+        .get(SettingsRepository.autoBackupKey);
+    if (setting != 'false') await backUpNow();
   }
 
   /// Backs up now ("Back up now", or after signing in). Does nothing when
