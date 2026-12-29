@@ -42,6 +42,10 @@ class TemplatePickerScreen extends ConsumerStatefulWidget {
 }
 
 class _TemplatePickerScreenState extends ConsumerState<TemplatePickerScreen> {
+  /// Recently used tiles are smaller than the grid's, in the same shape.
+  static const _recentTileWidth = 128.0;
+  static const _recentPreviewHeight = 114.0;
+
   /// Null shows every group.
   TemplateGroup? _group;
 
@@ -83,6 +87,10 @@ class _TemplatePickerScreenState extends ConsumerState<TemplatePickerScreen> {
     final isTab = widget.date == null;
     final total = async.value?.length ?? 0;
     final isPremium = _group == TemplateGroup.premium;
+    // Only on the All view, so a chosen group shows just that group.
+    final recent = _group == null
+        ? ref.watch(recentTemplatesProvider).value ?? const <PageTemplate>[]
+        : const <PageTemplate>[];
 
     return Scaffold(
       body: DotGridPaper(
@@ -157,6 +165,30 @@ class _TemplatePickerScreenState extends ConsumerState<TemplatePickerScreen> {
                 sliver: SliverList.list(
                   children: [
                     _BlankPageRow(onTap: _start),
+                    if (recent.isNotEmpty) ...[
+                      const SizedBox(height: 18),
+                      Text(l10n.recentlyUsedTemplates, style: context.text.titleMedium),
+                      const SizedBox(height: Space.md),
+                      SizedBox(
+                        height: _recentPreviewHeight + labelHeight,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          // Up to the screen's edges, past the side margin.
+                          clipBehavior: Clip.none,
+                          itemCount: recent.length,
+                          separatorBuilder: (_, _) => const SizedBox(width: Space.md),
+                          itemBuilder: (context, i) => SizedBox(
+                            width: _recentTileWidth,
+                            child: _TemplateTile(
+                              key: ValueKey('recent-${recent[i].id}'),
+                              template: recent[i],
+                              date: _date,
+                              onTap: () => _preview(recent[i]),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 18),
                     Text(
                       _group == null ? l10n.allTemplates : templateGroupLabel(l10n, _group!),

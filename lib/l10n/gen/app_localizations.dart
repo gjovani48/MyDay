@@ -1045,6 +1045,12 @@ abstract class AppLocalizations {
   /// **'{count} ways\nto begin'**
   String templateNote(int count);
 
+  /// No description provided for @recentlyUsedTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently used'**
+  String get recentlyUsedTemplates;
+
   /// No description provided for @allTemplates.
   ///
   /// In en, this message translates to:

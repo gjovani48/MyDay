@@ -70,6 +70,23 @@ class EntryRepository {
           .map(_fromRow)
           .watch();
 
+  /// The templates of the newest pages, newest first, each once: the
+  /// "Recently used" row in the template picker. Blank pages and deleted
+  /// pages don't count.
+  Stream<List<String>> watchRecentTemplateIds({int limit = 4}) {
+    final e = _db.entries;
+    final query = _db.selectOnly(e)
+      ..addColumns([e.templateId])
+      ..where(e.deletedAt.isNull() & e.templateId.isNotNull())
+      ..orderBy([OrderingTerm.desc(e.createdAt)])
+      // Enough recent pages to find [limit] different templates in practice.
+      ..limit(200);
+    return query
+        .map((row) => row.read(e.templateId)!)
+        .watch()
+        .map((ids) => ids.toSet().take(limit).toList());
+  }
+
   /// Each page's number in the diary, oldest first, like a bound book.
   Stream<Map<String, int>> watchPageNumbers() {
     final e = _db.entries;

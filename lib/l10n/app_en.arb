@@ -181,6 +181,7 @@
   "templatePickerHint": "Pick a template or start blank.",
   "templateNote": "{count} ways\nto begin",
   "@templateNote": {"placeholders": {"count": {"type": "int"}}},
+  "recentlyUsedTemplates": "Recently used",
   "allTemplates": "All templates",
   "blankPage": "Blank page",
   "blankPageHint": "Your default style, nothing else",

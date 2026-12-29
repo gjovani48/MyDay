@@ -26,6 +26,7 @@ void main() {
     String text = '',
     int? mood,
     DateTime? createdAt,
+    String? templateId,
   }) {
     final created = createdAt ?? now;
     return Entry(
@@ -33,6 +34,7 @@ void main() {
       entryDate: date,
       title: title,
       mood: mood,
+      templateId: templateId,
       blocks: [ParagraphBlock(id: '$id-p', text: text)],
       createdAt: created,
       updatedAt: created,
@@ -138,6 +140,44 @@ void main() {
 
     expect((await repo.getEntry('a'))?.updatedAt, before?.updatedAt);
     expect(await repo.getEntry('missing'), isNull);
+  });
+
+  test(
+    'recently used templates: newest first, each once, without blank or deleted pages',
+    () async {
+      final day = DateTime(2026, 12, 20);
+      DateTime at(int hour) => DateTime(2026, 12, 20, hour);
+      await repo.saveEntry(entry(id: '1', date: day, createdAt: at(1), templateId: 'gratitude'));
+      await repo.saveEntry(entry(id: '2', date: day, createdAt: at(2), templateId: 'travel-day'));
+      await repo.saveEntry(entry(id: '3', date: day, createdAt: at(3), templateId: 'gratitude'));
+      await repo.saveEntry(
+        entry(id: '4', date: day, createdAt: at(4), templateId: 'dream-journal'),
+      );
+      await repo.deleteEntry('4');
+      await repo.saveEntry(entry(id: '5', date: day, createdAt: at(5)));
+
+      expect(await repo.watchRecentTemplateIds().first, ['gratitude', 'travel-day']);
+    },
+  );
+
+  test('recently used templates stop at the limit', () async {
+    final ids = ['a', 'b', 'c', 'd', 'e', 'f'];
+    for (final (i, id) in ids.indexed) {
+      await repo.saveEntry(
+        entry(
+          id: id,
+          date: DateTime(2026, 12, 20),
+          createdAt: DateTime(2026, 12, 20, i),
+          templateId: 'template-$id',
+        ),
+      );
+    }
+    expect(await repo.watchRecentTemplateIds().first, [
+      'template-f',
+      'template-e',
+      'template-d',
+      'template-c',
+    ]);
   });
 
   test('tombstones older than 30 days are purged', () async {

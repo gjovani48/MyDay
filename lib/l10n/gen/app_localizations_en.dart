@@ -518,6 +518,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get recentlyUsedTemplates => 'Recently used';
+
+  @override
   String get allTemplates => 'All templates';
 
   @override

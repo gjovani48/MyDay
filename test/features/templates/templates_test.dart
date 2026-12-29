@@ -4,11 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:myday/app/theme/page_fonts.dart';
 import 'package:myday/features/entries/data/blocks.dart';
+import 'package:myday/features/entries/data/entry_repository.dart';
 import 'package:myday/features/entries/data/page_palette.dart';
 import 'package:myday/features/templates/data/page_template.dart';
 import 'package:myday/features/templates/data/template_repository.dart';
 
 import '../../helpers/pump_app.dart';
+import '../../helpers/test_app.dart';
 
 final day = DateTime(2026, 12, 20);
 
@@ -87,6 +89,58 @@ void main() {
     expect(find.bySemanticsLabel('Dear diary'), findsNothing);
     expect(find.bySemanticsLabel('Blank page'), findsOneWidget);
     expect(find.bySemanticsLabel('Gratitude'), findsOneWidget);
+  });
+
+  testWidgets('templates used for recent pages come first, on the All view', (tester) async {
+    final db = memoryDatabase();
+    for (final (i, id) in ['gratitude', 'travel-day'].indexed) {
+      final template = await TemplateRepository().load(id);
+      final at = DateTime(2026, 12, 19, 10 + i);
+      await tester.runAsync(
+        () => EntryRepository(db).saveEntry(template.createEntry(id: 'p$i', date: at, now: at)),
+      );
+    }
+    await pumpMyDay(tester, db: db);
+    await tester.tap(find.bySemanticsLabel('New page'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Recently used'), findsOneWidget);
+    final recentRow = find.ancestor(
+      of: find.byKey(const ValueKey('recent-travel-day')),
+      matching: find.byType(ListView),
+    );
+    final names = tester
+        .widgetList<Text>(find.descendant(of: recentRow, matching: find.byType(Text)))
+        .map((t) => t.data)
+        .where((n) => n == 'Travel day' || n == 'Gratitude')
+        .toList();
+    expect(names, ['Travel day', 'Gratitude']);
+
+    // Tapping one previews it, like any template.
+    await tester.tap(find.byKey(const ValueKey('recent-travel-day')));
+    await tester.pumpAndSettle();
+    expect(find.text('Use this template'), findsOneWidget);
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+
+    // A group shows only that group.
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Feelings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Recently used'), findsNothing);
+  });
+
+  testWidgets('a diary of blank pages has no Recently used row', (tester) async {
+    await pumpMyDay(tester);
+    await openBlankPage(tester);
+    await tester.enterText(find.widgetWithText(TextField, 'Title'), 'Plain');
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('New page'));
+    await tester.pumpAndSettle();
+    expect(find.text('Recently used'), findsNothing);
   });
 
   testWidgets('premium templates can be narrowed down by feel', (tester) async {
